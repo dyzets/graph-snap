@@ -398,6 +398,7 @@
     "finished": "Finished node · filled, ringed",
     "selected": "Chosen edge · thick",
     "reached": "Reached node · dark outline",
-    "rejected": "Rejected edge · dotted"
+    "rejected": "Rejected edge · dotted",
+    "component": "Component · own color and name"
   }
 }

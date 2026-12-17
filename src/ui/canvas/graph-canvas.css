@@ -175,9 +175,34 @@
   stroke-width: 2px;
 }
 
+/* Once a component is complete, its nodes share a color, and its name is written below. */
+.component-0 {
+  --finished: var(--blue);
+}
+
+.component-1 {
+  --finished: var(--component-1);
+}
+
+.component-2 {
+  --finished: var(--component-2);
+}
+
+.component-3 {
+  --finished: var(--component-3);
+}
+
+.component-4 {
+  --finished: var(--component-4);
+}
+
+.component-5 {
+  --finished: var(--component-5);
+}
+
 .node.run-finished .node-circle {
-  fill: var(--blue);
-  stroke: var(--blue);
+  fill: var(--finished, var(--blue));
+  stroke: var(--finished, var(--blue));
   stroke-width: 2px;
 }
 
@@ -197,7 +222,7 @@
 }
 
 .node-ring {
-  stroke: var(--blue);
+  stroke: var(--finished, var(--blue));
 }
 
 .node-halo {
@@ -214,7 +239,7 @@
 }
 
 .node.run-finished .node-value {
-  fill: var(--blue);
+  fill: var(--finished, var(--blue));
 }
 
 /*

@@ -1,5 +1,6 @@
 import { memo, useMemo, useRef } from "react";
 import { useStore } from "zustand";
+import { componentName } from "../../core/component-name.ts";
 import { nodeLabel } from "../../core/node-label.ts";
 import { t } from "../../i18n/index.ts";
 import { INITIAL_STATE } from "../../player/state.ts";
@@ -7,7 +8,12 @@ import type { EditorSession } from "../editor-session.ts";
 import { useRunState } from "../player/use-run-state.ts";
 import { type EdgeShape, edgeShapes, NODE_RADIUS } from "./edge-geometry.ts";
 import "./graph-canvas.css";
-import { type EdgeMark, edgeMark, nodeMarks } from "./run-marks.ts";
+import {
+  componentOf,
+  type EdgeMark,
+  edgeMark,
+  nodeMarks,
+} from "./run-marks.ts";
 import { useCanvasGestures } from "./use-canvas-gestures.ts";
 import { useElementSize } from "./use-element-size.ts";
 import { WeightEditor } from "./WeightEditor.tsx";
@@ -93,6 +99,7 @@ export function GraphCanvas({ session }: { readonly session: EditorSession }) {
                     color={node.color}
                     marks={nodeMarks(run, node.id)}
                     value={run.labels.get(node.id)}
+                    component={componentOf(run, node.id)}
                     pinned={pos.pinned}
                     selected={node.id === selectedNode}
                   />
@@ -182,6 +189,7 @@ const NodeCircle = memo(function NodeCircle({
   color,
   marks,
   value,
+  component,
   pinned,
   selected,
 }: {
@@ -193,6 +201,7 @@ const NodeCircle = memo(function NodeCircle({
   readonly marks: string;
   /** Such as the distance found so far. */
   readonly value: string | undefined;
+  readonly component: number | undefined;
   readonly pinned: boolean;
   readonly selected: boolean;
 }) {
@@ -219,6 +228,11 @@ const NodeCircle = memo(function NodeCircle({
         // A new element for a new value, so that it appears again.
         <text key={value} className="node-value" y={-NODE_RADIUS - 16}>
           {value}
+        </text>
+      )}
+      {component !== undefined && (
+        <text className="node-value node-component" y={NODE_RADIUS + 24}>
+          {componentName(component)}
         </text>
       )}
       {pinned && (

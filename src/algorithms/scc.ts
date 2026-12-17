@@ -1,3 +1,4 @@
+import { componentName } from "../core/component-name.ts";
 import type { EdgeId, Graph, NodeId } from "../core/graph.ts";
 import { nodeLabel } from "../core/node-label.ts";
 import { adjacency } from "./adjacency.ts";
@@ -41,8 +42,6 @@ export const scc: Algorithm<ParamValues> = {
   params: [],
   run,
 };
-
-const componentName = (group: number): string => `C${String(group + 1)}`;
 
 function* run(graph: Graph): Generator<StepEvent, AlgoResult> {
   const n = graph.nodes.size;
