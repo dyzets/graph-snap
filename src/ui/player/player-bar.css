@@ -1,0 +1,41 @@
+.player-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.player-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.player-button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.player-position {
+  font: 13px var(--mono);
+  white-space: nowrap;
+}
+
+.player-slider {
+  flex: 1;
+  min-width: 120px;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.player-speed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}

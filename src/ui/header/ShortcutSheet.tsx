@@ -5,7 +5,7 @@ import type { EditorSession } from "../editor-session.ts";
 import { MOD_KEY } from "../mod-key.ts";
 import "./shortcut-sheet.css";
 
-/** Every mouse and keyboard action of spec 3.2. */
+/** Every mouse and keyboard action of spec 3.2 and 4.4. */
 const rows = () => [
   [t("shortcuts.dragNode"), t("shortcuts.moveNode")],
   [t("shortcuts.doubleBackground"), t("shortcuts.addNode")],
@@ -17,6 +17,9 @@ const rows = () => [
   ["F", t("shortcuts.fit")],
   [`${MOD_KEY}+Z`, t("shortcuts.undo")],
   [`${MOD_KEY}+Shift+Z`, t("shortcuts.redo")],
+  ["← →", t("shortcuts.step")],
+  [t("shortcuts.space"), t("shortcuts.play")],
+  ["Home, End", t("shortcuts.ends")],
   ["?", t("shortcuts.sheet")],
 ];
 

@@ -11,9 +11,42 @@
 }
 
 .app-canvas {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-canvas-area {
   position: relative;
   flex: 1;
-  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+
+/* Medium screens: both panels share the left side, so the canvas keeps its room. */
+@media (min-width: 801px) and (max-width: 1150px) {
+  .app-main {
+    display: grid;
+    grid-template: minmax(380px, 1fr) minmax(0, 1fr) / 300px 1fr;
+  }
+
+  .app-canvas {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .app-main > .input-panel,
+  .app-main > .algorithm-panel {
+    width: auto;
+    min-height: 0;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .app-main > .algorithm-panel {
+    border-top: 1px solid var(--line);
+  }
 }
 
 /* Narrow screens: the panels stack and the page scrolls. */
@@ -29,7 +62,17 @@
 
   .app-canvas {
     flex: none;
-    height: 70dvh;
+  }
+
+  .app-canvas-area {
+    flex: none;
+    height: 60dvh;
+  }
+
+  .app-main > .algorithm-panel {
+    width: auto;
+    border-top: 1px solid var(--line);
+    border-left: 0;
   }
 }
 

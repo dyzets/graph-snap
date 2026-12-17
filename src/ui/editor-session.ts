@@ -14,6 +14,8 @@ import {
 import { createTextSync, type TextSync } from "./input/text-sync.ts";
 import { type ForceLayout, startForceLayout } from "./layout/force-layout.ts";
 import { noticeLostLines } from "./lost-lines.ts";
+import { createAlgorithmRunner } from "./player/algorithm-runner.ts";
+import { createPlayer, type Player } from "./player/player.ts";
 import { createThemeStore, type ThemeStore } from "./theme.ts";
 
 export interface EditorSession {
@@ -23,6 +25,7 @@ export interface EditorSession {
   readonly forceLayout: ForceLayout;
   readonly textSync: TextSync;
   readonly theme: ThemeStore;
+  readonly player: Player;
   /** Undo and redo of the whole app, including typing not read yet (D6, D18). */
   readonly undo: () => void;
   readonly redo: () => void;
@@ -84,6 +87,7 @@ export function startEditorSession(): EditorSession {
     forceLayout,
     textSync,
     theme,
+    player: createPlayer(store, createAlgorithmRunner()),
     undo: () => {
       textSync.flush();
       store.getState().undo();

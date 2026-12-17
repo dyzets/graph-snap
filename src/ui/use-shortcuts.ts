@@ -5,7 +5,41 @@ import type { EditorSession } from "./editor-session.ts";
 const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+    ["TEXTAREA", "SELECT"].includes(target.tagName) ||
+    // The step slider takes no text, and its keys do the same as the player's.
+    (target instanceof HTMLInputElement && target.type !== "range"));
+
+/** The player's keys (spec 4.4). Returns whether the key was one of them. */
+function pressPlayerKey(
+  { player }: EditorSession,
+  key: string,
+  target: EventTarget | null,
+): boolean {
+  const { step, steps, goTo, togglePlay } = player.playback.getState();
+  // Without a run these keys scroll the page as usual.
+  if (steps === 0) return false;
+  switch (key) {
+    case "arrowleft":
+      goTo(step - 1);
+      return true;
+    case "arrowright":
+      goTo(step + 1);
+      return true;
+    case "home":
+      goTo(0);
+      return true;
+    case "end":
+      goTo(steps - 1);
+      return true;
+    case " ":
+      // On a button, Space presses that button.
+      if (target instanceof HTMLButtonElement) return false;
+      togglePlay();
+      return true;
+    default:
+      return false;
+  }
+}
 
 /** Keys that work anywhere on the page (spec 3.2). */
 export function useShortcuts(session: EditorSession): void {
@@ -24,6 +58,10 @@ export function useShortcuts(session: EditorSession): void {
         return;
       }
       if (isTyping(event.target)) return;
+      if (pressPlayerKey(session, key, event.target)) {
+        event.preventDefault();
+        return;
+      }
       if (key === "?") view.setState({ shortcutsOpen: true });
       else if (key === "f") view.setState({ manual: undefined });
       else if (key === "escape") view.setState({ selection: undefined });

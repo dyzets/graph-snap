@@ -21,7 +21,7 @@
     "shortcuts": "Keyboard shortcuts (?)"
   },
   "footer": {
-    "keys": "{{mod}}+Z undo · F fit · ? shortcuts"
+    "keys": "← → step · Space play · {{mod}}+Z undo · ? shortcuts"
   },
   "shortcuts": {
     "heading": "Mouse and keyboard",
@@ -43,6 +43,10 @@
     "fit": "Fit the graph to the view",
     "undo": "Undo, also for text",
     "redo": "Redo",
+    "step": "Previous or next step of a run",
+    "play": "Play or pause a run",
+    "ends": "First or last step of a run",
+    "space": "Space",
     "sheet": "Show this list"
   },
   "input": {
@@ -142,7 +146,7 @@
   },
   "algo": {
     "param": {
-      "source": "Source node"
+      "source": "Source"
     },
     "ds": {
       "queue": "Queue"
@@ -156,12 +160,12 @@
     "bfs": {
       "name": "BFS",
       "code": {
-        "init": "d[s] ← 0, every other d[v] ← ∞, queue ← [s]",
-        "loop": "while the queue is not empty:",
-        "take": "  u ← take the first node of the queue",
+        "init": "all d[v] ← ∞; d[s] ← 0; queue ← [s]",
+        "loop": "while queue is not empty:",
+        "take": "  u ← take the front of queue",
         "edges": "  for each edge u → v:",
         "seen": "    if d[v] ≠ ∞: skip v",
-        "reach": "    else: d[v] ← d[u] + 1, add v to the queue"
+        "reach": "    else: d[v] ← d[u] + 1; add v"
       },
       "step": {
         "start": "Start at {{source}}: its distance is 0, and it enters the queue.",
@@ -171,6 +175,44 @@
         "finish": "All edges of {{u}} are done, so {{u}} is finished."
       },
       "summary": "The queue is empty. Nodes reached from {{source}}: {{reached}} of {{n}}."
+    },
+    "problem": {
+      "noNodes": "The graph has no nodes yet.",
+      "needsDirected": "This algorithm needs a directed graph. Turn on Directed.",
+      "needsUndirected": "This algorithm needs an undirected graph. Turn off Directed.",
+      "negative": "There is a negative edge. Bellman–Ford will be available in a later version."
     }
+  },
+  "player": {
+    "heading": "Algorithm",
+    "algorithm": "Algorithm",
+    "none": "None",
+    "run": "Run",
+    "cancel": "Cancel",
+    "intro": "Press Run to go through the algorithm step by step.",
+    "stale": "Graph changed. Run again.",
+    "failed": "The algorithm could not run. Check your connection and press Run again.",
+    "truncated": "This run is too long to show step by step, so only its result is shown.",
+    "stepOf": "Step {{step}} of {{steps}}",
+    "result": "Result",
+    "pseudocode": "Pseudocode",
+    "empty": "empty",
+    "node": "Node",
+    "state": "State",
+    "values": "Values by node",
+    "current": "current",
+    "finished": "finished",
+    "reached": "reached",
+    "bar": "Player",
+    "first": "First step (Home)",
+    "previous": "Previous step (Left arrow)",
+    "play": "Play (Space)",
+    "pause": "Pause (Space)",
+    "next": "Next step (Right arrow)",
+    "last": "Last step (End)",
+    "position": "Step {{step}} / {{steps}}",
+    "noSteps": "No steps yet",
+    "slider": "Step",
+    "speed": "Speed"
   }
 }
