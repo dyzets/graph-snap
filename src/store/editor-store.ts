@@ -37,6 +37,8 @@ export interface EditorStoreState {
   readonly past: readonly HistoryEntry[];
   readonly future: readonly HistoryEntry[];
   readonly typingOpen: boolean;
+  /** Force layout is moving nodes; autosave waits for it to stop (spec 7.3). */
+  readonly layoutRunning: boolean;
 
   /** The only way to change the graph. Refuses a result over the size limit (D34). */
   dispatch(command: Command, options?: DispatchOptions): DispatchResult;
@@ -56,6 +58,7 @@ export interface EditorStoreState {
   updateLayout(
     positions: ReadonlyMap<NodeId, { readonly x: number; readonly y: number }>,
   ): void;
+  setLayoutRunning(running: boolean): void;
 }
 
 export type EditorStore = StoreApi<EditorStoreState>;
@@ -77,11 +80,14 @@ const EMPTY: EditorState = {
 };
 
 export interface EditorStoreOptions {
+  /** What the editor opens with; not an undo step. Empty when left out. */
+  readonly initial?: EditorState;
   /** Milliseconds; replaceable in tests. */
   readonly now?: () => number;
 }
 
 export function createEditorStore({
+  initial = EMPTY,
   now = Date.now,
 }: EditorStoreOptions = {}): EditorStore {
   let lastKeystroke = -Infinity;
@@ -178,14 +184,17 @@ export function createEditorStore({
       };
     };
 
-    const initialView = readText("", {}, false).view;
+    const emptyView = readText("", {}, false).view;
+    const initialView =
+      initial === EMPTY ? emptyView : writeText(initial.graph, emptyView, {});
     return {
-      editor: EMPTY,
+      editor: initial,
       textView: initialView,
       committedView: initialView,
       past: [],
       future: [],
       typingOpen: false,
+      layoutRunning: false,
 
       dispatch: (command, options) =>
         commit(
@@ -259,6 +268,10 @@ export function createEditorStore({
           layout.set(id, { x, y, pinned: layout.get(id)?.pinned ?? false });
         }
         set({ editor: { ...editor, layout } });
+      },
+
+      setLayoutRunning: (running) => {
+        if (get().layoutRunning !== running) set({ layoutRunning: running });
       },
     };
   });
