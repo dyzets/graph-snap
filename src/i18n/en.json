@@ -3,6 +3,11 @@
     "title": "GraphSnap",
     "tagline": "Graph editor — coming soon."
   },
+  "autosave": {
+    "error": {
+      "corrupt": "The saved graph could not be read, so a sample graph was opened instead."
+    }
+  },
   "command": {
     "addNode": "Add node",
     "removeNode": "Delete node",
