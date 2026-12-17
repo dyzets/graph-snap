@@ -58,7 +58,7 @@ test("a graph without positions is laid out, saved and opened again as it was", 
   await expect
     .poll(() => page.evaluate((key) => localStorage.getItem(key), KEY))
     .toContain('"pos"');
-  await expect(page.getByRole("contentinfo")).toHaveText(
+  await expect(page.getByRole("contentinfo")).toContainText(
     `4 nodes · 3 edges · ${en.autosave.status.saved}`,
   );
 

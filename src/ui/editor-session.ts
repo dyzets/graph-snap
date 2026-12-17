@@ -14,6 +14,7 @@ import {
 import { createTextSync, type TextSync } from "./input/text-sync.ts";
 import { type ForceLayout, startForceLayout } from "./layout/force-layout.ts";
 import { noticeLostLines } from "./lost-lines.ts";
+import { createThemeStore, type ThemeStore } from "./theme.ts";
 
 export interface EditorSession {
   readonly store: EditorStore;
@@ -21,6 +22,7 @@ export interface EditorSession {
   readonly view: ViewStore;
   readonly forceLayout: ForceLayout;
   readonly textSync: TextSync;
+  readonly theme: ThemeStore;
   /** Undo and redo of the whole app, including typing not read yet (D6, D18). */
   readonly undo: () => void;
   readonly redo: () => void;
@@ -54,6 +56,15 @@ export function startEditorSession(): EditorSession {
   });
 
   const textSync = createTextSync(store);
+  const theme = createThemeStore(
+    browserStorage,
+    matchMedia("(prefers-color-scheme: dark)"),
+    (chosen) => {
+      const root = document.documentElement;
+      if (chosen === undefined) delete root.dataset["theme"];
+      else root.dataset["theme"] = chosen;
+    },
+  );
   noticeLostLines(store, view);
 
   const saveNow = () => {
@@ -72,6 +83,7 @@ export function startEditorSession(): EditorSession {
     view,
     forceLayout,
     textSync,
+    theme,
     undo: () => {
       textSync.flush();
       store.getState().undo();
