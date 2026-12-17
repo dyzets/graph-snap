@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push makes an older PR run pointless, but a run on main may be deploying.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -30,6 +31,11 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run size
+      # Hand the exact build that passed these checks to the deploy job.
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist/
 
   e2e:
     name: e2e (chromium)
@@ -52,3 +58,23 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  deploy:
+    name: deploy to github pages
+    # Only when everything is green on main (spec 8.2).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@v6
+      - id: deployment
+        uses: actions/deploy-pages@v5
