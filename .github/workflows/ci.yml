@@ -29,6 +29,9 @@ jobs:
       - run: npm run format:check
       # Property tests run 500 cases each here; the nightly workflow runs 10,000 (D10).
       - run: npm test
+      # Only a warning: the speed of CI machines varies too much to fail on (spec 8.1).
+      - run: npm run bench
+        continue-on-error: true
       - run: npm run build
       - run: npm run size
       # Hand the exact build that passed these checks to the deploy job.

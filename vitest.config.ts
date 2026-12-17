@@ -7,5 +7,10 @@ export default defineConfig({
     include: ["tests/{unit,property,contract}/**/*.test.ts"],
     environment: "node",
     setupFiles: ["tests/setup/fast-check.ts"],
+    benchmark: {
+      include: ["tests/bench/**/*.bench.ts"],
+      // Vitest's module loading adds a little time, which only makes the limits stricter.
+      suppressExportGetterWarnings: true,
+    },
   },
 });
