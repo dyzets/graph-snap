@@ -146,22 +146,27 @@
   },
   "algo": {
     "param": {
-      "source": "Source"
+      "source": "Source",
+      "target": "Target"
     },
     "ds": {
       "queue": "Queue",
-      "stack": "Stack, top first"
+      "stack": "Stack, top first",
+      "priorityQueue": "Priority queue, (dist, node)"
     },
     "table": {
       "d": "d[]",
       "in": "in[]",
-      "out": "out[]"
+      "out": "out[]",
+      "dist": "dist[]"
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
       "back": "Back edge: it leads to a node that is still open.",
       "forward": "Forward edge: it leads to a descendant that was visited before.",
-      "cross": "Cross edge: it leads to a finished node in another branch."
+      "cross": "Cross edge: it leads to a finished node in another branch.",
+      "longer": "There is another way that is not longer.",
+      "notOnPath": "Not on the path to the target."
     },
     "bfs": {
       "name": "BFS",
@@ -208,6 +213,33 @@
         "leave": "All edges of {{u}} are done. Leave {{u}} at time {{time}}."
       },
       "summary": "The stack is empty. Nodes visited from {{source}}: {{visited}} of {{n}}."
+    },
+    "warning": {
+      "unweighted": "Unweighted graph: every edge has weight 1."
+    },
+    "dijkstra": {
+      "name": "Dijkstra",
+      "code": {
+        "init": "all dist[v] ← ∞; dist[s] ← 0; push s",
+        "loop": "while queue is not empty:",
+        "take": "  (x, u) ← pop the smallest",
+        "outdated": "  if x > dist[u]: skip it",
+        "target": "  if u is the target: stop",
+        "edges": "  for each edge u → v, weight w:",
+        "compare": "    if dist[u] + w < dist[v]:",
+        "relax": "      dist[v] ← dist[u] + w; push v"
+      },
+      "step": {
+        "start": "Start at {{source}}: its distance is 0, and it enters the queue.",
+        "take": "Take {{u}}, the nearest in the queue. Its distance {{d}} is final.",
+        "outdated": "Take {{u}} with {{x}}. That is outdated, since dist[{{u}}] is already {{d}}. Skip it.",
+        "reach": "Edge {{u}} → {{v}}: {{d}} + {{w}} = {{sum}}, the first way to {{v}}. Set dist[{{v}}] to {{sum}}.",
+        "improve": "Edge {{u}} → {{v}}: {{d}} + {{w}} = {{sum}}, less than {{old}}. Set dist[{{v}}] to {{sum}} and drop the edge from {{p}}.",
+        "keep": "Edge {{u}} → {{v}}: {{d}} + {{w}} = {{sum}}, not less than dist[{{v}}] = {{old}}. No change."
+      },
+      "summary": "The queue is empty. Nodes reached from {{source}}: {{reached}} of {{n}}.",
+      "path": "Shortest path from {{source}} to {{target}}: {{path}}, length {{d}}.",
+      "noPath": "The queue is empty: no path leads from {{source}} to {{target}}."
     }
   },
   "player": {

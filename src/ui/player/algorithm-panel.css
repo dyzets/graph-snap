@@ -81,6 +81,12 @@
   text-transform: uppercase;
 }
 
+.step-box-note {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .algorithm-panel .pseudocode {
   padding: 6px 0;
   overflow-x: auto;

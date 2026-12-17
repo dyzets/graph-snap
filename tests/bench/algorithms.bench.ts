@@ -20,7 +20,10 @@ for (const algorithm of algorithms) {
       directed: algorithm.requires.directed ?? false,
     });
     const params = Object.fromEntries(
-      algorithm.params.map(({ key }, i) => [key, i]),
+      // Without the optional ones, such as a target, which would end the run early.
+      algorithm.params
+        .filter(({ optional = false }) => !optional)
+        .map(({ key }, i) => [key, i]),
     );
     const { latency } = await bench(algorithm.id, () => {
       collect(algorithm.run(graph, params));
