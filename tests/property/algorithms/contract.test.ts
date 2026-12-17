@@ -6,6 +6,8 @@ import type {
   ParamValues,
 } from "../../../src/algorithms/types.ts";
 import type { Graph } from "../../../src/core/graph.ts";
+import { INITIAL_STATE, reduce } from "../../../src/player/state.ts";
+import { createTimeline } from "../../../src/player/timeline.ts";
 import {
   collect,
   englishOf,
@@ -106,6 +108,41 @@ describe.each(algorithms)("$id follows the rules of spec 4.3", (algorithm) => {
         // The worker sends the run through structured clone (D3, D22).
         expect(structuredClone(run)).toStrictEqual(run);
         expect(graph).toStrictEqual(before);
+      }),
+    );
+  });
+
+  it("shows the result at the last step, also after jumping back (spec 8.2)", async () => {
+    await fc.assert(
+      fc.property(inputArb(algorithm), fc.nat(), ([graph, params], jump) => {
+        const { events, result } = collect(algorithm.run(graph, params));
+        const { steps, stateAt } = createTimeline(events);
+        const k = jump % steps;
+        const nextStep = events
+          .map(({ t }, i) => (t === "step" ? i : -1))
+          .filter((i) => i >= 0)[k + 1];
+        expect(stateAt(k)).toStrictEqual(
+          events.slice(0, nextStep).reduce(reduce, INITIAL_STATE),
+        );
+
+        const last = stateAt(steps - 1);
+        expect(last).toStrictEqual(events.reduce(reduce, INITIAL_STATE));
+        const { treeEdges, dist, groups } = result;
+        if (treeEdges !== undefined) {
+          const selected = [...last.edges]
+            .filter(([, status]) => status === "selected")
+            .map(([e]) => e);
+          expect(new Set(selected)).toEqual(new Set(treeEdges));
+        }
+        if (dist !== undefined) {
+          const reached = dist.flatMap((d, v): [number, string][] =>
+            d === null ? [] : [[v, String(d)]],
+          );
+          expect(last.labels).toEqual(new Map(reached));
+        }
+        if (groups !== undefined) {
+          expect(last.groups).toEqual(new Map(groups.entries()));
+        }
       }),
     );
   });
