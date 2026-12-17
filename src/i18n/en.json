@@ -18,5 +18,19 @@
     "import": "Import graph",
     "openLink": "Open link",
     "replaceGraph": "Replace graph"
+  },
+  "graphJson": {
+    "error": {
+      "notAnObject": "This is not GraphSnap data.",
+      "unsupportedVersion": "This graph uses format version {{version}}, which this version of GraphSnap cannot open.",
+      "badField": "The field \"{{field}}\" is missing or not valid.",
+      "tooManyNodes": "The graph has {{count}} nodes; the limit is {{max}}.",
+      "tooManyEdges": "The graph has {{count}} edges; the limit is {{max}}.",
+      "wrongLength": "The field \"{{field}}\" has {{actual}} entries instead of {{expected}}.",
+      "badEntry": "Entry {{position}} of \"{{field}}\" is not valid.",
+      "badColor": "Entry {{position}} of \"{{field}}\" has a color that is not in the form #RRGGBB.",
+      "nodeOutOfRange": "Entry {{position}} of \"edges\" uses a node that does not exist.",
+      "missingWeight": "Entry {{position}} of \"edges\" has no weight, but the graph is weighted."
+    }
   }
 }
