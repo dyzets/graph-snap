@@ -109,4 +109,10 @@ describe("stateOfResult", () => {
     });
     expect(stateOfResult({ summary })).toStrictEqual(INITIAL_STATE);
   });
+
+  it("shows a path rather than a tree", () => {
+    const summary = { msg: "done" };
+    const { edges } = stateOfResult({ summary, path: [7], treeEdges: [7, 8] });
+    expect([...edges.keys()]).toEqual([7]);
+  });
 });

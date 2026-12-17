@@ -142,10 +142,7 @@ function StepBox({
 }) {
   const shown = useStore(player.state, (s) => s.shown);
   const { step, steps, playing } = useStore(player.playback);
-  const warnings =
-    shown.kind === "run" && step >= steps - 1
-      ? (shown.result.warnings ?? [])
-      : [];
+  const warnings = shown.kind === "run" ? (shown.result.warnings ?? []) : [];
 
   return (
     <div
@@ -169,7 +166,9 @@ function StepBox({
         <p>{t("player.truncated")}</p>
       )}
       {warnings.map((warning) => (
-        <p key={warning}>{translate({ msg: warning })}</p>
+        <p key={warning} className="step-box-note">
+          {translate({ msg: warning })}
+        </p>
       ))}
     </div>
   );

@@ -1,6 +1,7 @@
 import type { AlgoResult, EdgeKind, StepEvent } from "../algorithms/types.ts";
 import type { EdgeId, NodeId } from "../core/graph.ts";
 import type { I18nKey, I18nMessage } from "../core/i18n-key.ts";
+import { showNumber } from "../core/show-number.ts";
 
 /** What the canvas and the side panel show at one moment of a run (spec 4.4). */
 export interface PlayerState {
@@ -44,15 +45,16 @@ export const INITIAL_STATE: PlayerState = {
 
 /** The final picture of a run that was too long to keep its steps (spec 4.4). */
 export function stateOfResult({
+  path,
   treeEdges = [],
   dist = [],
 }: AlgoResult): PlayerState {
   return {
     ...INITIAL_STATE,
-    edges: new Map(treeEdges.map((e) => [e, "selected"])),
+    edges: new Map((path ?? treeEdges).map((e) => [e, "selected"])),
     labels: new Map(
       dist.flatMap((d, v): [NodeId, string][] =>
-        d === null ? [] : [[v, String(d)]],
+        d === null ? [] : [[v, showNumber(d)]],
       ),
     ),
   };

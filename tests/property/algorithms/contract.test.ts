@@ -6,6 +6,7 @@ import type {
   ParamValues,
 } from "../../../src/algorithms/types.ts";
 import type { Graph } from "../../../src/core/graph.ts";
+import { showNumber } from "../../../src/core/show-number.ts";
 import { INITIAL_STATE, reduce } from "../../../src/player/state.ts";
 import { createTimeline } from "../../../src/player/timeline.ts";
 import {
@@ -16,13 +17,26 @@ import {
 } from "../../support/algorithm-run.ts";
 import { graphArb } from "../../support/arbitraries.ts";
 
+const withoutNegative = (graph: Graph): Graph => ({
+  ...graph,
+  edges: new Map(
+    [...graph.edges].map(([id, edge]) => [
+      id,
+      edge.w === undefined ? edge : { ...edge, w: Math.abs(edge.w) },
+    ]),
+  ),
+});
+
 /** A graph the algorithm accepts, with a node for every parameter. */
 function inputArb({
-  requires: { directed },
+  requires: { directed, nonNegative = false },
   params,
 }: AnyAlgorithm): fc.Arbitrary<[Graph, ParamValues]> {
   return graphArb(directed === undefined ? {} : { directed })
     .filter((graph) => graph.nodes.size > 0)
+    .map((graph) =>
+      nonNegative && graph.weighted ? withoutNegative(graph) : graph,
+    )
     .chain((graph) => {
       const node = fc.nat({ max: graph.nodes.size - 1 });
       const values = params.map(({ key, optional = false }) =>
@@ -127,16 +141,17 @@ describe.each(algorithms)("$id follows the rules of spec 4.3", (algorithm) => {
 
         const last = stateAt(steps - 1);
         expect(last).toStrictEqual(events.reduce(reduce, INITIAL_STATE));
-        const { treeEdges, dist, groups } = result;
-        if (treeEdges !== undefined) {
+        const { path, treeEdges, dist, groups } = result;
+        const marked = path ?? treeEdges;
+        if (marked !== undefined) {
           const selected = [...last.edges]
             .filter(([, status]) => status === "selected")
             .map(([e]) => e);
-          expect(new Set(selected)).toEqual(new Set(treeEdges));
+          expect(new Set(selected)).toEqual(new Set(marked));
         }
         if (dist !== undefined) {
           const reached = dist.flatMap((d, v): [number, string][] =>
-            d === null ? [] : [[v, String(d)]],
+            d === null ? [] : [[v, showNumber(d)]],
           );
           expect(last.labels).toEqual(new Map(reached));
         }

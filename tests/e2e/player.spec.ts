@@ -207,3 +207,53 @@ test("runs DFS, with its times, stack and edge kinds", async ({ page }) => {
   await expect(page.locator(".node-value")).toHaveText(["1/6", "2/5", "3/4"]);
   expect(await distances(page)).toEqual([1, 6, 2, 5, 3, 4, "", ""].map(String));
 });
+
+test("runs Dijkstra to every node, or only to a target", async ({ page }) => {
+  await page
+    .getByRole("combobox", { name: en.player.algorithm })
+    .selectOption(en.algo.dijkstra.name);
+  const target = page.getByLabel(en.algo.param.target);
+  await expect(target.locator("option:checked")).toHaveText(en.player.none);
+
+  await run(page).click();
+  await expect(stepBox(page)).toContainText("Start at 1");
+  await expect(
+    page
+      .getByRole("region", { name: en.algo.ds.priorityQueue })
+      .getByRole("listitem"),
+  ).toHaveText(["(0, 1)"]);
+  await page.keyboard.press("End");
+  await expect(stepBox(page)).toContainText("Nodes reached from 1: 6 of 6.");
+  expect(await distances(page)).toEqual(["0", "7", "9", "20", "20", "11"]);
+  await expect(page.locator(".edge.run-selected")).toHaveCount(5);
+
+  await target.selectOption("5");
+  await run(page).click();
+  await expect(stepBox(page)).toContainText("Start at 1");
+  await page.keyboard.press("End");
+  await expect(stepBox(page)).toContainText(
+    "Shortest path from 1 to 5: 1 → 3 → 6 → 5, length 20.",
+  );
+  await expect(page.locator(".edge.run-selected")).toHaveCount(3);
+});
+
+test("Dijkstra refuses a negative edge, and notes a graph without weights", async ({
+  page,
+}) => {
+  await page
+    .getByRole("combobox", { name: en.player.algorithm })
+    .selectOption(en.algo.dijkstra.name);
+  await paste(page, "3 2\n1 2 4\n2 3 -1");
+  await expect(page.locator(".node")).toHaveCount(3);
+  await expect(run(page)).toBeDisabled();
+  await expect(page.locator(".run-problem")).toHaveText(
+    en.algo.problem.negative,
+  );
+
+  await paste(page, PATH);
+  await expect(page.locator(".node")).toHaveCount(4);
+  await run(page).click();
+  await expect(stepBox(page)).toContainText(en.algo.warning.unweighted);
+  await page.keyboard.press("End");
+  expect(await distances(page)).toEqual(["0", "1", "2", "∞"]);
+});
