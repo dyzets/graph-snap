@@ -32,3 +32,14 @@
   width: 36px;
   padding: 0;
 }
+
+.btn-toggle {
+  min-width: 64px;
+  font-size: 12px;
+}
+
+.btn-toggle[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--onBlue);
+}

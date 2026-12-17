@@ -16,8 +16,32 @@
   "input": {
     "heading": "Input",
     "label": "Graph as text",
+    "directed": "Directed",
+    "weighted": "Weighted",
+    "numbering": "Numbering",
+    "base0": "0-based",
+    "base1": "1-based",
+    "on": "On",
+    "off": "Off",
     "placeholder": "Paste or type a graph, such as 3 2 and then one edge per line: 1 2",
     "linesLost": "The text was written again from the drawing, so its lines with errors are gone. Undo brings them back."
+  },
+  "detected": {
+    "heading": "Detected:",
+    "header": "Header",
+    "headers": {
+      "n-m": "n m header",
+      "n": "n header",
+      "none": "no header"
+    },
+    "auto": "{{value}} (auto)",
+    "base0": "0-indexed",
+    "base1": "1-indexed",
+    "weighted": "weighted",
+    "unweighted": "unweighted",
+    "directed": "directed",
+    "undirected": "undirected",
+    "switch": "Switch to {{value}}"
   },
   "canvas": {
     "heading": "Graph canvas",

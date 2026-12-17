@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
 import { t } from "../../i18n/index.ts";
 import type { EditorSession } from "../editor-session.ts";
+import { DetectedLine } from "./DetectedLine.tsx";
+import { FlagControls } from "./FlagControls.tsx";
 import "./input-panel.css";
 
 // CodeMirror is by far the largest library; the graph can show before it has loaded.
@@ -15,6 +17,8 @@ export function InputPanel({ session }: { readonly session: EditorSession }) {
       <Suspense fallback={<div className="text-box-loading" />}>
         <TextBox session={session} />
       </Suspense>
+      <DetectedLine session={session} />
+      <FlagControls session={session} />
     </section>
   );
 }
