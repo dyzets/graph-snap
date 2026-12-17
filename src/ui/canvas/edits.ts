@@ -1,0 +1,50 @@
+import {
+  addEdge,
+  addNode,
+  type Command,
+  removeEdge,
+  removeNode,
+  setWeight,
+} from "../../core/commands/index.ts";
+import type { EdgeId, NodeId } from "../../core/graph.ts";
+import type { Point } from "../../core/place-nodes.ts";
+import type { EditorSession } from "../editor-session.ts";
+
+type Stores = Pick<EditorSession, "store" | "view">;
+
+/** Sends a command; a refusal, as over the size limit, is shown to the user (D34). */
+function edit({ store, view }: Stores, command: Command): boolean {
+  const result = store.getState().dispatch(command);
+  view.setState({ notice: result.ok ? undefined : result.error });
+  return result.ok;
+}
+
+export function addNodeAt(stores: Stores, point: Point): void {
+  edit(stores, addNode(stores.store.getState().editor, "canvas", point));
+}
+
+/** In a weighted graph the new edge opens its weight editor at once (D20). */
+export function connect(stores: Stores, u: NodeId, v: NodeId): void {
+  const { editor } = stores.store.getState();
+  const id = editor.graph.nextEdgeId;
+  if (!edit(stores, addEdge(editor, "canvas", u, v))) return;
+  stores.view.setState({
+    selection: { kind: "edge", id },
+    editedEdge: editor.graph.weighted ? id : undefined,
+  });
+}
+
+export function changeWeight(stores: Stores, id: EdgeId, w: number): void {
+  const { editor } = stores.store.getState();
+  const edge = editor.graph.edges.get(id);
+  if (edge === undefined || edge.w === w) return;
+  edit(stores, setWeight(editor, "canvas", id, w));
+}
+
+export function deleteSelection(stores: Stores): void {
+  const { editor } = stores.store.getState();
+  const { selection } = stores.view.getState();
+  if (selection === undefined) return;
+  const remove = selection.kind === "node" ? removeNode : removeEdge;
+  edit(stores, remove(editor, "canvas", selection.id));
+}

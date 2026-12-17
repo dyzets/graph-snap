@@ -25,6 +25,14 @@ export interface TextLines {
 
 // Stricter than Number(), which also takes "0x10", "Infinity" and "".
 const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+
+/** Reads one number the way the text box does, or undefined when it is not one. */
+export function parseNumber(token: string): number | undefined {
+  // Adding 0 turns -0 into 0, so "-0" cannot become a strange node or weight.
+  const value = NUMBER.test(token) ? Number(token) + 0 : Number.NaN;
+  return Number.isFinite(value) ? value : undefined;
+}
+
 const MAX_TOKEN_SHOWN = 20;
 
 export const textCpError = (
@@ -64,9 +72,8 @@ function readLine(
 ): DataLine | Diagnostic {
   const numbers: number[] = [];
   for (const token of tokens) {
-    // Adding 0 turns -0 into 0, so "-0" cannot become a strange node or weight.
-    const value = NUMBER.test(token) ? Number(token) + 0 : Number.NaN;
-    if (!Number.isFinite(value)) {
+    const value = parseNumber(token);
+    if (value === undefined) {
       const shown =
         token.length > MAX_TOKEN_SHOWN
           ? `${token.slice(0, MAX_TOKEN_SHOWN)}…`

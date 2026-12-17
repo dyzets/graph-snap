@@ -61,6 +61,18 @@ export function toGraphPoint(
   };
 }
 
+/** The canvas pixel where a graph point is shown. */
+export function toPixel(
+  { center, scale }: Viewport,
+  { width, height }: Size,
+  point: Point,
+): Point {
+  return {
+    x: width / 2 + (point.x - center.x) * scale,
+    y: height / 2 + (point.y - center.y) * scale,
+  };
+}
+
 /** Zooms so that the graph point under `pixel` stays there. */
 export function zoomAt(
   viewport: Viewport,

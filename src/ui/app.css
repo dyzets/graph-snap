@@ -28,9 +28,16 @@
   min-height: 0;
 }
 
+.app-notice p {
+  margin: 0;
+}
+
 .app-notice {
   flex: none;
-  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 8px 16px;
   background: var(--warn);
   border-bottom: 1px solid var(--orange);

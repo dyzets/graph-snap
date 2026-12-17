@@ -1,4 +1,5 @@
 import {
+  type MouseEvent,
   type PointerEvent,
   type RefObject,
   useEffect,
@@ -6,42 +7,43 @@ import {
   useRef,
 } from "react";
 import { moveNodes } from "../../core/commands/index.ts";
-import type { EditorState, NodeId } from "../../core/graph.ts";
+import type { EditorState } from "../../core/graph.ts";
 import type { Point } from "../../core/place-nodes.ts";
 import type { EditorSession } from "../editor-session.ts";
-import { viewportOf } from "./view-store.ts";
+import { addNodeAt, connect } from "./edits.ts";
+import { type Selection, viewportOf } from "./view-store.ts";
 import { panBy, toGraphPoint, zoomAt } from "./viewport.ts";
 
 /** A press that moves less than this is a click, so clicking never pins a node. */
 const DRAG_THRESHOLD = 4;
 
-interface Pan {
-  readonly kind: "pan";
+interface Press {
   readonly pointerId: number;
-  last: Point;
-}
-
-interface NodeDrag {
-  readonly kind: "node";
-  readonly pointerId: number;
-  readonly id: NodeId;
-  /** The state when the node was pressed; undo goes back to its position there. */
+  readonly kind: "pan" | "move-node" | "draw-edge";
+  /** What was pressed; a click selects it. */
+  readonly target: Selection | undefined;
+  /** The state when the press began; undoing a drag goes back to its positions. */
   readonly before: EditorState;
-  readonly pressedAt: Point;
   /** From the pointer to the node's center, so the node does not jump to the pointer. */
   readonly grip: Point;
-  /** Where the node was dragged to; undefined until the press becomes a drag. */
-  to: Point | undefined;
+  last: Point;
+  dragging: boolean;
 }
 
+const plus = (a: Point, b: Point): Point => ({ x: a.x + b.x, y: a.y + b.y });
 const minus = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
 
-/** Wheel: zoom. Drag the background: pan. Drag a node: move and pin it (spec 3.2). */
+/**
+ * The mouse and touch actions of spec 3.2. Wheel: zoom. Drag: pan, or move and pin a node.
+ * Shift-drag from a node: add an edge. Click: select. Double-click: add a node or edit a
+ * weight.
+ */
 export function useCanvasGestures(
   svg: RefObject<SVGSVGElement | null>,
-  { store, view, forceLayout }: EditorSession,
+  session: EditorSession,
 ) {
-  const gesture = useRef<Pan | NodeDrag>(undefined);
+  const press = useRef<Press>(undefined);
+  const lastPointer = useRef("mouse");
 
   useEffect(() => {
     const element = svg.current;
@@ -49,13 +51,8 @@ export function useCanvasGestures(
     const onWheel = (event: WheelEvent) => {
       // The page must not scroll, nor zoom when a trackpad pinch arrives as Ctrl+wheel.
       event.preventDefault();
-      const { size, pixel } = locate(element, event);
-      const viewport = viewportOf(
-        view.getState(),
-        store.getState().editor.layout,
-        size,
-      );
-      view.setState({
+      const { size, pixel, viewport } = locate(session, element, event);
+      session.view.setState({
         manual: zoomAt(viewport, size, pixel, wheelFactor(event)),
       });
     };
@@ -64,101 +61,164 @@ export function useCanvasGestures(
     return () => {
       element.removeEventListener("wheel", onWheel);
     };
-  }, [svg, store, view]);
+  }, [svg, session]);
 
   return useMemo(() => {
-    const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
-      if (event.button !== 0 || gesture.current !== undefined) return;
-      const { size, pixel } = locate(event.currentTarget, event);
-      const { editor } = store.getState();
-      const { pointerId } = event;
-      const id = nodeAt(event.target);
-      const pos = id === undefined ? undefined : editor.layout.get(id);
+    const { store, view, forceLayout } = session;
 
-      event.currentTarget.setPointerCapture(pointerId);
-      if (id === undefined || pos === undefined) {
-        gesture.current = { kind: "pan", pointerId, last: pixel };
-        return;
-      }
-      const viewport = viewportOf(view.getState(), editor.layout, size);
-      gesture.current = {
-        kind: "node",
-        pointerId,
-        id,
+    const abort = () => {
+      press.current = undefined;
+      view.setState({ newEdge: undefined });
+      forceLayout.endDrag();
+    };
+
+    const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
+      lastPointer.current = event.pointerType;
+      if (event.button !== 0 || press.current !== undefined) return;
+      const { pixel, point } = locate(session, event.currentTarget, event);
+      const { editor } = store.getState();
+      const target = targetAt(event);
+      const pos =
+        target?.kind === "node" ? editor.layout.get(target.id) : undefined;
+
+      event.currentTarget.setPointerCapture(event.pointerId);
+      press.current = {
+        pointerId: event.pointerId,
+        kind:
+          pos === undefined
+            ? "pan"
+            : event.shiftKey
+              ? "draw-edge"
+              : "move-node",
+        target,
         before: editor,
-        pressedAt: pixel,
-        grip: minus(pos, toGraphPoint(viewport, size, pixel)),
-        to: undefined,
+        grip: pos === undefined ? { x: 0, y: 0 } : minus(pos, point),
+        last: pixel,
+        dragging: false,
       };
     };
 
     const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
-      const active = gesture.current;
+      const active = press.current;
       if (active?.pointerId !== event.pointerId) return;
-      const { size, pixel } = locate(event.currentTarget, event);
-      const { editor } = store.getState();
-      const viewport = viewportOf(view.getState(), editor.layout, size);
+      const at = locate(session, event.currentTarget, event);
+      const moved = minus(at.pixel, active.last);
 
-      if (active.kind === "pan") {
-        view.setState({ manual: panBy(viewport, minus(pixel, active.last)) });
-        active.last = pixel;
-        return;
-      }
-      if (editor.graph !== active.before.graph) {
-        // Changed under the drag, as by Ctrl+Z: the id may mean another node now.
-        forceLayout.endDrag();
-        gesture.current = undefined;
-        return;
-      }
-      if (active.to === undefined) {
-        const { x, y } = minus(pixel, active.pressedAt);
-        if (Math.hypot(x, y) < DRAG_THRESHOLD) return;
+      if (!active.dragging) {
+        if (Math.hypot(moved.x, moved.y) < DRAG_THRESHOLD) return;
+        active.dragging = true;
         // A view that follows the graph would run away from the pointer.
-        view.setState({ manual: viewport });
+        view.setState({ manual: at.viewport });
       }
-      const at = toGraphPoint(viewport, size, pixel);
-      active.to = { x: at.x + active.grip.x, y: at.y + active.grip.y };
-      forceLayout.dragTo(active.id, active.to);
+      if (active.kind === "pan") {
+        view.setState({ manual: panBy(at.viewport, moved) });
+        active.last = at.pixel;
+        return;
+      }
+      if (
+        active.target === undefined ||
+        store.getState().editor.graph !== active.before.graph
+      ) {
+        // Changed under the drag, as by Ctrl+Z: the id may mean another node now.
+        abort();
+        return;
+      }
+      const { id } = active.target;
+      if (active.kind === "draw-edge") {
+        view.setState({ newEdge: { from: id, to: at.point } });
+      } else {
+        forceLayout.dragTo(id, plus(at.point, active.grip));
+      }
     };
 
-    const onPointerEnd = (event: PointerEvent<SVGSVGElement>) => {
-      const active = gesture.current;
+    const onPointerUp = (event: PointerEvent<SVGSVGElement>) => {
+      const active = press.current;
       if (active?.pointerId !== event.pointerId) return;
-      gesture.current = undefined;
-      if (active.kind === "pan" || active.to === undefined) return;
+      press.current = undefined;
+      const { target, before, grip } = active;
 
+      if (!active.dragging) {
+        view.setState({ selection: target });
+        return;
+      }
+      view.setState({ newEdge: undefined });
       const s = store.getState();
-      if (s.editor.graph === active.before.graph) {
-        const to = new Map([[active.id, { ...active.to, pinned: true }]]);
-        s.dispatch(moveNodes(active.before, "canvas", to));
+      if (target !== undefined && s.editor.graph === before.graph) {
+        if (active.kind === "draw-edge") {
+          const end = targetAt(event);
+          if (end?.kind === "node") connect(session, target.id, end.id);
+        } else if (active.kind === "move-node") {
+          const { point } = locate(session, event.currentTarget, event);
+          const to = { ...plus(point, grip), pinned: true };
+          s.dispatch(moveNodes(before, "canvas", new Map([[target.id, to]])));
+        }
       }
       forceLayout.endDrag();
+    };
+
+    const onPointerCancel = (event: PointerEvent<SVGSVGElement>) => {
+      const active = press.current;
+      if (active?.pointerId !== event.pointerId) return;
+      // The browser took the pointer away: keep a moved node, but do not add an edge.
+      if (active.kind === "move-node") onPointerUp(event);
+      else abort();
+    };
+
+    const onDoubleClick = (event: MouseEvent<SVGSVGElement>) => {
+      // Touch does not edit the structure (D15).
+      if (lastPointer.current === "touch") return;
+      const target = targetAt(event);
+      if (target === undefined) {
+        const { point, viewport } = locate(session, event.currentTarget, event);
+        view.setState({ manual: viewport });
+        addNodeAt(session, point);
+      } else if (
+        target.kind === "edge" &&
+        store.getState().editor.graph.weighted
+      ) {
+        view.setState({ editedEdge: target.id });
+      }
     };
 
     return {
       onPointerDown,
       onPointerMove,
-      onPointerUp: onPointerEnd,
-      onPointerCancel: onPointerEnd,
+      onPointerUp,
+      onPointerCancel,
+      onDoubleClick,
     };
-  }, [store, view, forceLayout]);
+  }, [session]);
+}
+
+interface ClientPoint {
+  readonly clientX: number;
+  readonly clientY: number;
 }
 
 function locate(
+  { store, view }: EditorSession,
   element: Element,
-  event: { readonly clientX: number; readonly clientY: number },
+  { clientX, clientY }: ClientPoint,
 ) {
   const { left, top, width, height } = element.getBoundingClientRect();
-  return {
-    size: { width, height },
-    pixel: { x: event.clientX - left, y: event.clientY - top },
-  };
+  const size = { width, height };
+  const pixel = { x: clientX - left, y: clientY - top };
+  const viewport = viewportOf(
+    view.getState(),
+    store.getState().editor.layout,
+    size,
+  );
+  return { size, pixel, viewport, point: toGraphPoint(viewport, size, pixel) };
 }
 
-function nodeAt(target: EventTarget): NodeId | undefined {
-  if (!(target instanceof Element)) return undefined;
-  const id = target.closest("[data-node]")?.getAttribute("data-node");
-  return id == null ? undefined : Number(id);
+/** What is drawn at the pointer; event.target is the canvas itself while it is captured. */
+function targetAt({ clientX, clientY }: ClientPoint): Selection | undefined {
+  const element = document.elementFromPoint(clientX, clientY);
+  const node = element?.closest("[data-node]")?.getAttribute("data-node");
+  if (node != null) return { kind: "node", id: Number(node) };
+  const edge = element?.closest("[data-edge]")?.getAttribute("data-edge");
+  if (edge != null) return { kind: "edge", id: Number(edge) };
+  return undefined;
 }
 
 /** Browsers report the wheel in pixels, lines or pages; a pinch reports small steps. */

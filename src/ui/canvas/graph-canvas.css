@@ -13,6 +13,47 @@
   cursor: grabbing;
 }
 
+.canvas-hint {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* Touch cannot do what the hint says (D15), and narrow screens need the room. */
+@media (max-width: 900px), (pointer: coarse) {
+  .canvas-hint {
+    display: none;
+  }
+}
+
+.weight-editor {
+  position: absolute;
+  box-sizing: content-box;
+  height: 22px;
+  padding: 0 4px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  outline: 2px solid color-mix(in srgb, var(--blue) 35%, transparent);
+  background: var(--panel);
+  color: var(--text);
+  font: 500 13px var(--mono);
+  text-align: center;
+}
+
+.weight-editor[aria-invalid="true"] {
+  border: 2px dashed var(--orange);
+  outline-color: transparent;
+}
+
 .canvas-toolbar {
   position: absolute;
   top: 12px;
@@ -36,6 +77,30 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 2px;
+}
+
+.edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14px;
+}
+
+/* A soft band around the shape, unlike the solid and dashed markers of a run. */
+.edge.selected .edge-hit,
+.node-selection {
+  stroke: color-mix(in srgb, var(--blue) 35%, transparent);
+}
+
+.node-selection {
+  fill: none;
+  stroke-width: 10px;
+}
+
+.new-edge {
+  stroke: var(--blue);
+  stroke-width: 2px;
+  /* Must not hide the node under the pointer from the drop. */
+  pointer-events: none;
 }
 
 .edge-arrow {
