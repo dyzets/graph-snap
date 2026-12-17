@@ -1,0 +1,112 @@
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { algorithms } from "../../../src/algorithms/registry.ts";
+import type {
+  AnyAlgorithm,
+  ParamValues,
+} from "../../../src/algorithms/types.ts";
+import type { Graph } from "../../../src/core/graph.ts";
+import {
+  collect,
+  englishOf,
+  messageProblem,
+  type Run,
+} from "../../support/algorithm-run.ts";
+import { graphArb } from "../../support/arbitraries.ts";
+
+/** A graph the algorithm accepts, with a node for every parameter. */
+function inputArb({
+  requires: { directed },
+  params,
+}: AnyAlgorithm): fc.Arbitrary<[Graph, ParamValues]> {
+  return graphArb(directed === undefined ? {} : { directed })
+    .filter((graph) => graph.nodes.size > 0)
+    .chain((graph) => {
+      const node = fc.nat({ max: graph.nodes.size - 1 });
+      const values = params.map(({ key, optional = false }) =>
+        (optional ? fc.option(node, { nil: undefined }) : node).map(
+          (value): [string, number | undefined] => [key, value],
+        ),
+      );
+      return fc
+        .tuple(...values)
+        .map((pairs): [Graph, ParamValues] => [
+          graph,
+          Object.fromEntries(pairs),
+        ]);
+    });
+}
+
+/** Everything in a run that does not fit the graph or the rules of spec 4.3. */
+function problems(
+  graph: Graph,
+  { pseudocode }: AnyAlgorithm,
+  { events, result }: Run,
+): string[] {
+  const n = graph.nodes.size;
+  const found: string[] = [];
+  const check = (ok: boolean, what: string) => {
+    if (!ok) found.push(what);
+  };
+  const message = (problem: string | null) => {
+    if (problem !== null) found.push(problem);
+  };
+  const keyExists = (key: string) => {
+    check(englishOf(key) !== undefined, `${key} is not in en.json`);
+  };
+
+  check(events[0]?.t === "step", "the first event is not a step");
+  for (const event of events) {
+    const at = JSON.stringify(event);
+    if ("v" in event) check(graph.nodes.has(event.v), `no such node: ${at}`);
+    if ("e" in event) {
+      const edge = graph.edges.get(event.e);
+      check(edge !== undefined, `no such edge: ${at}`);
+      if ("from" in event && edge !== undefined) {
+        const along = event.from === edge.u && event.to === edge.v;
+        const against = event.from === edge.v && event.to === edge.u;
+        check(along || (against && !graph.directed), `wrong ends: ${at}`);
+      }
+    }
+    if (event.t === "step") message(messageProblem(event));
+    if (event.t === "line") check(event.n in pseudocode, `no such line: ${at}`);
+    if (event.t === "reject") keyExists(event.why);
+    if (event.t === "ds" || event.t === "table") keyExists(event.name);
+    if (event.t === "table") check(event.values.length === n, `length: ${at}`);
+  }
+  message(messageProblem(result.summary));
+  for (const warning of result.warnings ?? []) keyExists(warning);
+  check((result.dist?.length ?? n) === n, "dist has a wrong length");
+  check((result.groups?.length ?? n) === n, "groups has a wrong length");
+  return found;
+}
+
+describe("the algorithm registry", () => {
+  it("has a different id for every algorithm", () => {
+    const ids = algorithms.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+// Holds for every registered algorithm, so a new one is checked without new code here.
+describe.each(algorithms)("$id follows the rules of spec 4.3", (algorithm) => {
+  it("has its name, pseudocode and parameters in en.json", () => {
+    const { name, pseudocode, params } = algorithm;
+    const keys = [name, ...pseudocode, ...params.map((param) => param.name)];
+    expect(keys.filter((key) => englishOf(key) === undefined)).toEqual([]);
+  });
+
+  it("emits a well-formed sequence, the same every time, as plain data", async () => {
+    await fc.assert(
+      fc.property(inputArb(algorithm), ([graph, params]) => {
+        const before = structuredClone(graph);
+        const run = collect(algorithm.run(graph, params));
+        expect(problems(graph, algorithm, run)).toEqual([]);
+        expect(collect(algorithm.run(graph, params))).toStrictEqual(run);
+        // The worker sends the run through structured clone (D3, D22).
+        expect(structuredClone(run)).toStrictEqual(run);
+        expect(graph).toStrictEqual(before);
+      }),
+    );
+  });
+});
