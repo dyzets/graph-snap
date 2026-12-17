@@ -1,0 +1,30 @@
+import { expect, it } from "vitest";
+import { algorithms } from "../../src/algorithms/registry.ts";
+import { collect } from "../support/algorithm-run.ts";
+import { buildGraph, type EdgeSpec } from "../support/build-graph.ts";
+
+/** Spec 8.1: generating the events for 200 nodes and 1,000 edges. */
+const LIMIT_MS = 500;
+const N = 200;
+const EDGES = Array.from({ length: 1_000 }, (_, i): EdgeSpec => {
+  const u = i % N;
+  return [u, (u + 1 + 7 * Math.floor(i / N)) % N, i % 97];
+});
+
+for (const algorithm of algorithms) {
+  it(algorithm.id, async ({ bench }) => {
+    const graph = buildGraph({
+      n: N,
+      edges: EDGES,
+      weighted: true,
+      directed: algorithm.requires.directed ?? false,
+    });
+    const params = Object.fromEntries(
+      algorithm.params.map(({ key }, i) => [key, i]),
+    );
+    const { latency } = await bench(algorithm.id, () => {
+      collect(algorithm.run(graph, params));
+    }).run();
+    expect(latency.p99).toBeLessThan(LIMIT_MS);
+  });
+}

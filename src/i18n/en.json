@@ -139,5 +139,38 @@
     "warning": {
       "missingEdges": "The header expects {{expected}} edges; there are {{actual}}."
     }
+  },
+  "algo": {
+    "param": {
+      "source": "Source node"
+    },
+    "ds": {
+      "queue": "Queue"
+    },
+    "table": {
+      "d": "d[]"
+    },
+    "reject": {
+      "reached": "The node at the other end was already reached."
+    },
+    "bfs": {
+      "name": "BFS",
+      "code": {
+        "init": "d[s] ← 0, every other d[v] ← ∞, queue ← [s]",
+        "loop": "while the queue is not empty:",
+        "take": "  u ← take the first node of the queue",
+        "edges": "  for each edge u → v:",
+        "seen": "    if d[v] ≠ ∞: skip v",
+        "reach": "    else: d[v] ← d[u] + 1, add v to the queue"
+      },
+      "step": {
+        "start": "Start at {{source}}: its distance is 0, and it enters the queue.",
+        "take": "Take {{u}} from the queue. Its distance is {{d}}.",
+        "reach": "Edge {{u}} → {{v}} reaches {{v}} for the first time, at distance {{d}}. Add {{v}} to the queue.",
+        "seen": "Edge {{u}} → {{v}} leads to {{v}}, which was already reached.",
+        "finish": "All edges of {{u}} are done, so {{u}} is finished."
+      },
+      "summary": "The queue is empty. Nodes reached from {{source}}: {{reached}} of {{n}}."
+    }
   }
 }
