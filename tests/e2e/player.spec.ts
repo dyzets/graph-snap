@@ -342,3 +342,42 @@ test("runs Prim from a start node, and again for the rest", async ({
   await expect(page.locator(".edge.run-selected")).toHaveCount(3);
   await expect(page.locator(".edge.run-rejected")).toHaveCount(2);
 });
+
+test("shows the three steps before the current one, the latest first", async ({
+  page,
+}) => {
+  const past = page
+    .getByRole("list", { name: en.player.previousSteps })
+    .getByRole("listitem");
+  const height = async () =>
+    (
+      await page
+        .getByRole("heading", { name: en.player.pseudocode })
+        .boundingBox()
+    )?.y;
+  await paste(page, PATH);
+  await expect(page.locator(".node")).toHaveCount(4);
+  await expect(past).toHaveCount(0);
+
+  await run(page).click();
+  await expect(stepBox(page)).toContainText("Start at 1");
+  await expect(past).toHaveCount(0);
+  const start = await height();
+  await page.keyboard.press("ArrowRight");
+  await expect(past).toHaveText([/^1Start at 1/]);
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+  await expect(past).toHaveText([/^6/, /^5/, /^4/]);
+  // What is below stays where it was.
+  expect(await height()).toBe(start);
+
+  await page.keyboard.press("ArrowLeft");
+  await expect(past).toHaveText([/^5/, /^4/, /^3/]);
+  await page.keyboard.press("Home");
+  await expect(past).toHaveCount(0);
+
+  await button(page, en.input.directed).click();
+  await expect(stepBox(page)).toHaveText(en.player.stale);
+  await expect(
+    page.getByRole("list", { name: en.player.previousSteps }),
+  ).toHaveCount(0);
+});

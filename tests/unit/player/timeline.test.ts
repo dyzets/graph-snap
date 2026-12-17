@@ -25,6 +25,28 @@ describe("timeline", () => {
     ]);
   });
 
+  it("gives the descriptions of the steps before one, the latest first", () => {
+    const { stepsBefore } = createTimeline([
+      { t: "step", msg: "a", args: { u: 1 } },
+      { t: "line", n: 0 },
+      { t: "step", msg: "b" },
+      { t: "step", msg: "c" },
+      { t: "step", msg: "d" },
+    ]);
+    const before = (k: number, count: number) =>
+      stepsBefore(k, count).map(({ step, description: { msg, args } }) => [
+        step,
+        msg,
+        args,
+      ]);
+    expect(before(3, 2)).toEqual([
+      [2, "c", undefined],
+      [1, "b", undefined],
+    ]);
+    expect(before(1, 4)).toEqual([[0, "a", { u: 1 }]]);
+    expect(before(0, 4)).toEqual([]);
+  });
+
   it("is right at and around every snapshot", () => {
     const events = Array.from({ length: 151 }, (_, i): StepEvent => ({
       t: "step",
