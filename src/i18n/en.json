@@ -159,13 +159,15 @@
       "nextEdges": "Next edges, (weight, u–v)",
       "edgeHeap": "Heap, (weight, u–v)",
       "inTree": "Nodes in the tree, newest first",
+      "order": "Order so far",
       "sets": "Sets, newest first"
     },
     "table": {
       "d": "d[]",
       "in": "in[]",
       "out": "out[]",
-      "dist": "dist[]"
+      "dist": "dist[]",
+      "inDegree": "indeg[]"
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
@@ -175,7 +177,8 @@
       "longer": "There is another way that is not longer.",
       "notOnPath": "Not on the path to the target.",
       "cycle": "Its ends are already connected, so it would close a cycle.",
-      "selfLoop": "A self-loop cannot be in a tree."
+      "selfLoop": "A self-loop cannot be in a tree.",
+      "removed": "Removed: the node it starts from is already in the order."
     },
     "bfs": {
       "name": "BFS",
@@ -293,6 +296,30 @@
       },
       "tree": "Minimum spanning tree found. Edges: {{edges}}. Total weight: {{total}}.",
       "forest": "Minimum spanning forest found. Trees: {{trees}}. Edges: {{edges}}. Total weight: {{total}}."
+    },
+    "topo": {
+      "name": "Topological sort",
+      "code": {
+        "count": "indeg[v] ← number of edges into v",
+        "start": "queue ← all v with indeg[v] = 0",
+        "loop": "while queue is not empty:",
+        "take": "  u ← take the front; add u to order",
+        "edges": "  for each edge u → v:",
+        "decrease": "    indeg[v] ← indeg[v] − 1",
+        "enqueue": "    if indeg[v] = 0: add v to queue",
+        "cycle": "if a node is left: find a cycle",
+        "done": "else: return order"
+      },
+      "step": {
+        "count": "Count the edges that lead into each node: its in-degree.",
+        "start": "Add every node with in-degree 0 to the queue. Nodes added: {{count}}.",
+        "take": "Take {{u}} from the queue. It is number {{place}} in the order.",
+        "decrease": "Remove edge {{u}} → {{v}}. The in-degree of {{v}} is now {{left}}.",
+        "free": "Remove edge {{u}} → {{v}}. The in-degree of {{v}} is now 0, so add {{v}} to the queue.",
+        "left": "The queue is empty, but only {{taken}} of {{n}} nodes are in the order. The others must contain a cycle."
+      },
+      "order": "Topological order found. Nodes: {{n}}. Every edge leads from an earlier node to a later one.",
+      "cycle": "No topological order exists, because of the cycle {{cycle}}."
     }
   },
   "player": {

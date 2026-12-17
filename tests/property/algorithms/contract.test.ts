@@ -141,8 +141,8 @@ describe.each(algorithms)("$id follows the rules of spec 4.3", (algorithm) => {
 
         const last = stateAt(steps - 1);
         expect(last).toStrictEqual(events.reduce(reduce, INITIAL_STATE));
-        const { path, treeEdges, dist, groups } = result;
-        const marked = path ?? treeEdges;
+        const { path, treeEdges, dist, groups, order, cycle } = result;
+        const marked = path ?? cycle ?? treeEdges;
         if (marked !== undefined) {
           const selected = [...last.edges]
             .filter(([, status]) => status === "selected")
@@ -154,6 +154,11 @@ describe.each(algorithms)("$id follows the rules of spec 4.3", (algorithm) => {
             d === null ? [] : [[v, showNumber(d)]],
           );
           expect(last.labels).toEqual(new Map(reached));
+        }
+        if (order !== undefined) {
+          expect(last.labels).toEqual(
+            new Map(order.map((v, i) => [v, String(i + 1)])),
+          );
         }
         if (groups !== undefined) {
           expect(last.groups).toEqual(new Map(groups.entries()));
