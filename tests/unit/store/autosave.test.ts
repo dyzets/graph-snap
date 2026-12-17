@@ -69,6 +69,19 @@ describe("autosave", () => {
     expect(s().editor.layout.get(0)?.x).toBe(4);
   });
 
+  it("waits when layout starts from a listener that runs before it", () => {
+    const store = createEditorStore();
+    const s = () => store.getState();
+    store.subscribe((now, before) => {
+      if (now.editor !== before.editor) s().setLayoutRunning(true);
+    });
+    const save = vi.fn(() => true);
+    startAutosave(store, save);
+    s().dispatch(addNode(s().editor, "canvas"));
+    vi.advanceTimersByTime(AUTOSAVE_DELAY_MS);
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it("flush saves at once, even during layout, and cancels the timer", () => {
     const { s, save, edit, wait, autosave } = setup();
     edit();
