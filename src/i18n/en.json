@@ -2,5 +2,21 @@
   "app": {
     "title": "GraphSnap",
     "tagline": "Graph editor — coming soon."
+  },
+  "command": {
+    "addNode": "Add node",
+    "removeNode": "Delete node",
+    "addEdge": "Add edge",
+    "removeEdge": "Delete edge",
+    "setWeight": "Change weight",
+    "setFlags": "Change graph type",
+    "moveNodes": "Move nodes",
+    "pinNodes": "Pin nodes",
+    "unpinNodes": "Unpin nodes",
+    "setStyle": "Change style",
+    "editText": "Edit text",
+    "import": "Import graph",
+    "openLink": "Open link",
+    "replaceGraph": "Replace graph"
   }
 }
