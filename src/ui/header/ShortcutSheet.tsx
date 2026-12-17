@@ -41,8 +41,11 @@ export function ShortcutSheet({
       ref={dialog}
       className="shortcut-sheet"
       aria-labelledby="shortcuts-heading"
-      // Also fires when Escape closes the dialog.
-      onClose={close}
+      // Also fires when Escape closes the dialog. It comes a moment late, when the sheet may
+      // have been opened again.
+      onClose={(event) => {
+        if (!event.currentTarget.open) close();
+      }}
       onClick={(event) => {
         // The content fills the dialog, so only the backdrop hits the dialog itself.
         if (event.target === event.currentTarget) close();
