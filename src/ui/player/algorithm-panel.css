@@ -70,6 +70,50 @@
   line-height: 20px;
 }
 
+/* The steps before the current one hang below it, as one box. */
+.step-box:has(+ .step-history) {
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+.algorithm-panel .step-history {
+  box-sizing: border-box;
+  /* Room for three steps from the start, so that what is below does not jump. */
+  height: 128px;
+  padding: 0 12px 4px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--sunk);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.step-history li {
+  display: flex;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 41px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
+
+.step-history-number {
+  flex: none;
+  min-width: 2ch;
+  font-family: var(--mono);
+  text-align: right;
+}
+
+/* Two lines. Going back one step shows the few longer ones in full. */
+.step-history-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .step-box-stale {
   border-color: var(--orange);
   background: var(--warn);

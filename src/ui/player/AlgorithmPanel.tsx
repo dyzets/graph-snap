@@ -10,6 +10,7 @@ import { EdgeKinds } from "./EdgeKinds.tsx";
 import { NodeTable } from "./NodeTable.tsx";
 import { paramsFor, type Shown } from "./player.ts";
 import { RunButton } from "./RunButton.tsx";
+import { StepHistory } from "./StepHistory.tsx";
 import { useRunState } from "./use-run-state.ts";
 
 /** Pick and run an algorithm, and follow its current step (spec 3.3, 4.4). */
@@ -29,7 +30,10 @@ export function AlgorithmPanel({
         {t("player.heading")}
       </h2>
       <RunControls session={session} />
-      <StepBox session={session} description={now.description} />
+      <div>
+        <StepBox session={session} description={now.description} />
+        <StepHistory session={session} />
+      </div>
 
       <section aria-labelledby="pseudocode-heading">
         <h3 id="pseudocode-heading" className="panel-heading">

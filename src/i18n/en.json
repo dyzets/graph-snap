@@ -286,7 +286,7 @@
       "step": {
         "start": "Start at {{s}}: it is the first node of the tree.",
         "push": "Push the edges of {{u}} that lead out of the tree. Edges added to the heap: {{count}}.",
-        "choose": "Take edge {{u}}–{{v}}, the lightest in the heap, weight {{w}}. {{v}} is new, so choose the edge. Total: {{total}}.",
+        "choose": "Take {{u}}–{{v}}, the lightest edge, weight {{w}}. {{v}} is new, so choose it. Total: {{total}}.",
         "cycle": "Take edge {{u}}–{{v}}, weight {{w}}. {{v}} is already in the tree, so it would close a cycle. Reject it.",
         "selfLoop": "Edge {{u}}–{{u}}, weight {{w}}, is a self-loop. Reject it.",
         "restart": "The heap is empty, but not all nodes are in a tree: the graph is disconnected. Start a new tree at {{s}}."
@@ -306,6 +306,7 @@
     "failed": "The algorithm could not run. Check your connection and press Run again.",
     "truncated": "This run is too long to show step by step, so only its result is shown.",
     "stepOf": "Step {{step}} of {{steps}}",
+    "previousSteps": "Previous steps",
     "result": "Result",
     "pseudocode": "Pseudocode",
     "empty": "empty",
