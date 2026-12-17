@@ -4,9 +4,11 @@ export { type GraphFlags, setFlags } from "./flags.ts";
 export { moveNodes, setPinned } from "./layout.ts";
 export { addNode, removeNode } from "./nodes.ts";
 export {
+  isTextEdit,
   type ReplaceGraphCommand,
   replaceGraph,
   type TextChange,
+  type TextEditCommand,
 } from "./replace-graph.ts";
 export {
   type EdgeStyle,

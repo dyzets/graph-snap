@@ -54,3 +54,14 @@ export function replaceGraph(
   };
   return fwd;
 }
+
+export interface TextEditCommand extends ReplaceGraphCommand {
+  readonly text: TextChange;
+}
+
+/** A ReplaceGraph that came from typing and knows its text. */
+export function isTextEdit(command: Command): command is TextEditCommand {
+  return (
+    command.origin === "text" && "text" in command && command.text !== undefined
+  );
+}
