@@ -1,0 +1,10 @@
+{
+  "source": "https://oj.vnoi.info/problem/bic",
+  "expected": {
+    "header": "n-m",
+    "indexBase": 1,
+    "weighted": false,
+    "nodes": 8,
+    "edges": 14
+  }
+}

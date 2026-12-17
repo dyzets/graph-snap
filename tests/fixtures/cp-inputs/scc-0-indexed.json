@@ -1,0 +1,10 @@
+{
+  "source": "https://atcoder.jp/contests/practice2/tasks/practice2_g",
+  "expected": {
+    "header": "n-m",
+    "indexBase": 0,
+    "weighted": false,
+    "nodes": 6,
+    "edges": 7
+  }
+}

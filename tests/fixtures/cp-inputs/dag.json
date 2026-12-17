@@ -1,0 +1,10 @@
+{
+  "source": "https://atcoder.jp/contests/dp/tasks/dp_g",
+  "expected": {
+    "header": "n-m",
+    "indexBase": 1,
+    "weighted": false,
+    "nodes": 5,
+    "edges": 8
+  }
+}

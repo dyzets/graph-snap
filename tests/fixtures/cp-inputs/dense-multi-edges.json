@@ -1,0 +1,10 @@
+{
+  "source": "https://atcoder.jp/contests/abc177/tasks/abc177_d",
+  "expected": {
+    "header": "n-m",
+    "indexBase": 1,
+    "weighted": false,
+    "nodes": 4,
+    "edges": 10
+  }
+}

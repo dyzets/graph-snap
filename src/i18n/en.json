@@ -32,5 +32,23 @@
       "nodeOutOfRange": "Entry {{position}} of \"edges\" uses a node that does not exist.",
       "missingWeight": "Entry {{position}} of \"edges\" has no weight, but the graph is weighted."
     }
+  },
+  "textCp": {
+    "error": {
+      "notANumber": "\"{{token}}\" is not a number.",
+      "negativeNode": "Node {{node}} is negative.",
+      "fractionalNode": "Node {{node}} is not a whole number.",
+      "tooManyColumns": "A line has at most 3 numbers; this one has {{actual}}.",
+      "wrongColumns": "This edge has {{actual}} numbers; the other edges have {{expected}}.",
+      "notAHeader": "The first line cannot be read as this kind of header.",
+      "nodeOutsideHeader": "Node {{node}} does not exist: the header gives {{n}} nodes, numbered from {{base}}.",
+      "nodeBelowBase": "Node {{node}} does not exist: numbering starts at {{base}}.",
+      "extraEdge": "The header allows only {{expected}} edges.",
+      "tooManyNodes": "This needs {{count}} nodes; the limit is {{max}}.",
+      "tooManyEdges": "The graph has more than {{max}} edges, which is the limit."
+    },
+    "warning": {
+      "missingEdges": "The header expects {{expected}} edges; there are {{actual}}."
+    }
   }
 }

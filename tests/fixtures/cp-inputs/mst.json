@@ -1,0 +1,10 @@
+{
+  "source": "https://oj.vnoi.info/problem/qbmst",
+  "expected": {
+    "header": "n-m",
+    "indexBase": 1,
+    "weighted": true,
+    "nodes": 6,
+    "edges": 9
+  }
+}

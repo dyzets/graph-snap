@@ -1,0 +1,10 @@
+{
+  "source": "https://atcoder.jp/contests/typical90/tasks/typical90_u",
+  "expected": {
+    "header": "n-m",
+    "indexBase": 1,
+    "weighted": false,
+    "nodes": 100,
+    "edges": 1
+  }
+}

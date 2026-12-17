@@ -1,0 +1,11 @@
+{
+  "source": "https://atcoder.jp/contests/typical90/tasks/typical90_m",
+  "derived": "first line (the header) removed",
+  "expected": {
+    "header": "none",
+    "indexBase": 1,
+    "weighted": true,
+    "nodes": 7,
+    "edges": 9
+  }
+}
