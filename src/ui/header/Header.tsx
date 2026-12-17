@@ -8,6 +8,7 @@ import {
 } from "../../store/editor-store.ts";
 import type { EditorSession } from "../editor-session.ts";
 import { MOD_KEY } from "../mod-key.ts";
+import { ShareButton } from "../share/ShareButton.tsx";
 import "./header.css";
 
 export function Header({ session }: { readonly session: EditorSession }) {
@@ -62,6 +63,7 @@ export function Header({ session }: { readonly session: EditorSession }) {
         >
           <path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.01" />
         </IconButton>
+        <ShareButton session={session} />
       </div>
     </header>
   );

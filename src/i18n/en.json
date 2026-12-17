@@ -20,6 +20,22 @@
     "toDark": "Switch to dark theme",
     "shortcuts": "Keyboard shortcuts (?)"
   },
+  "share": {
+    "button": "Share link",
+    "copied": "Link copied",
+    "withoutPositions": "Link copied. It leaves out the node positions, because it would be too long with them.",
+    "tooLong": "Link copied, but it may be too long for some chat apps.",
+    "notCopied": "The browser did not allow copying. The link is in the address bar now; copy it from there.",
+    "error": {
+      "unreadable": "The graph in this link could not be read. Part of the link may be missing."
+    },
+    "replace": {
+      "heading": "Replace current graph?",
+      "text": "The link has a graph with {{nodes}} and {{edges}}. If you replace yours, Undo brings it back.",
+      "replace": "Replace",
+      "keep": "Keep current"
+    }
+  },
   "footer": {
     "keys": "← → step · Space play · {{mod}}+Z undo · ? shortcuts"
   },

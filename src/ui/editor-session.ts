@@ -3,6 +3,7 @@ import {
   loadGraph,
   saveGraph,
 } from "../share/graph-storage.ts";
+import { readShareLink } from "../share/share-link.ts";
 import { type Autosave, startAutosave } from "../store/autosave.ts";
 import { createEditorStore, type EditorStore } from "../store/editor-store.ts";
 import { initialState } from "../store/initial-state.ts";
@@ -16,6 +17,7 @@ import { type ForceLayout, startForceLayout } from "./layout/force-layout.ts";
 import { noticeLostLines } from "./lost-lines.ts";
 import { createAlgorithmRunner } from "./player/algorithm-runner.ts";
 import { createPlayer, type Player } from "./player/player.ts";
+import { clearHash, openAddress } from "./share/links.ts";
 import { createThemeStore, type ThemeStore } from "./theme.ts";
 
 export interface EditorSession {
@@ -42,7 +44,20 @@ const browserStorage: KeyValueStorage = {
 
 /** Opens the saved graph and keeps it laid out and saved. Lives as long as the page. */
 export function startEditorSession(): EditorSession {
-  const { state, notice } = initialState(loadGraph(browserStorage));
+  const saved = loadGraph(browserStorage);
+  const link = readShareLink(location.hash);
+  // Without a graph of the user's own there is nothing to ask about.
+  const opened =
+    link.kind === "loaded" && saved.kind !== "loaded" ? link.state : undefined;
+  if (opened !== undefined) {
+    // Now, because a graph that comes with its positions may not change for a long time.
+    saveGraph(browserStorage, opened);
+    clearHash();
+  }
+  const { state, notice } =
+    opened === undefined
+      ? initialState(saved)
+      : { state: opened, notice: undefined };
   const store = createEditorStore({ initial: state });
   // Before force layout, so that its first positions are saved too.
   const autosave = startAutosave(store, (editor) =>
@@ -69,6 +84,13 @@ export function startEditorSession(): EditorSession {
     },
   );
   noticeLostLines(store, view);
+
+  const links = { store, view, textSync };
+  openAddress(links);
+  // A link pasted into the address bar of an open page does not load the page again.
+  addEventListener("hashchange", () => {
+    openAddress(links);
+  });
 
   const saveNow = () => {
     textSync.flush();

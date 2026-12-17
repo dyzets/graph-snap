@@ -205,6 +205,9 @@ export function startForceLayout(
     else if (before === undefined) {
       // A saved graph opens exactly as it was left.
       if (placed.size > 0) runLive(LIGHT_ALPHA);
+    } else if (isLink(now) && placed.size === 0) {
+      // The sender's arrangement.
+      halt();
     } else if (isNewText(before, now)) {
       runSearch(
         keepsHalf(before.editor.graph, editor.graph) ? adjust : arrange,
@@ -291,6 +294,9 @@ function isNewText(before: EditorStoreState, now: EditorStoreState): boolean {
     (origin === "text" || origin === "import" || origin === "link")
   );
 }
+
+const isLink = (now: EditorStoreState): boolean =>
+  now.future.length === 0 && now.past.at(-1)?.command.origin === "link";
 
 const endsOf = ({ u, v }: GraphEdge): string => `${String(u)} ${String(v)}`;
 
