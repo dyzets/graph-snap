@@ -179,3 +179,31 @@ test("a run of over 100,000 events shows only its result", async ({ page }) => {
   await expect(stepBox(page)).toContainText("2000 of 2000");
   await expect(button(page, en.player.play)).toBeDisabled();
 });
+
+test("runs DFS, with its times, stack and edge kinds", async ({ page }) => {
+  await paste(page, "4 5\n1 2\n2 3\n3 1\n1 3\n4 3");
+  await expect(page.locator(".node")).toHaveCount(4);
+  await button(page, en.input.directed).click();
+  await page
+    .getByRole("combobox", { name: en.player.algorithm })
+    .selectOption(en.algo.dfs.name);
+  await expect(page.locator(".pseudocode li")).toHaveText(
+    Object.values(en.algo.dfs.code).map((line) => line.trim()),
+  );
+
+  await run(page).click();
+  await expect(stepBox(page)).toContainText("Enter 1 at time 1.");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByRole("region", { name: en.algo.ds.stack }).getByRole("listitem"),
+  ).toHaveText(["3", "2", "1"]);
+
+  await page.keyboard.press("End");
+  await expect(page.locator(".edge-kinds div")).toHaveText([
+    "Tree1→2, 2→3",
+    "Back3→1",
+    "Forward1→3",
+  ]);
+  await expect(page.locator(".node-value")).toHaveText(["1/6", "2/5", "3/4"]);
+  expect(await distances(page)).toEqual([1, 6, 2, 5, 3, 4, "", ""].map(String));
+});

@@ -149,13 +149,19 @@
       "source": "Source"
     },
     "ds": {
-      "queue": "Queue"
+      "queue": "Queue",
+      "stack": "Stack, top first"
     },
     "table": {
-      "d": "d[]"
+      "d": "d[]",
+      "in": "in[]",
+      "out": "out[]"
     },
     "reject": {
-      "reached": "The node at the other end was already reached."
+      "reached": "The node at the other end was already reached.",
+      "back": "Back edge: it leads to a node that is still open.",
+      "forward": "Forward edge: it leads to a descendant that was visited before.",
+      "cross": "Cross edge: it leads to a finished node in another branch."
     },
     "bfs": {
       "name": "BFS",
@@ -181,6 +187,27 @@
       "needsDirected": "This algorithm needs a directed graph. Turn on Directed.",
       "needsUndirected": "This algorithm needs an undirected graph. Turn off Directed.",
       "negative": "There is a negative edge. Bellman–Ford will be available in a later version."
+    },
+    "dfs": {
+      "name": "DFS",
+      "code": {
+        "enter": "dfs(u): in[u] ← next time",
+        "edges": "  for each edge u → v:",
+        "used": "    if edge was used: skip it",
+        "tree": "    if v is new: tree edge; dfs(v)",
+        "other": "    else: back, forward or cross",
+        "leave": "  out[u] ← next time"
+      },
+      "step": {
+        "enter": "Enter {{u}} at time {{time}}.",
+        "used": "Edge {{u}} → {{v}} was already used from {{v}}. Skip it.",
+        "tree": "Edge {{u}} → {{v}} leads to a new node, so it is a tree edge. Go to {{v}}.",
+        "back": "Edge {{u}} → {{v}} leads to {{v}}, which is still on the stack: a back edge.",
+        "forward": "Edge {{u}} → {{v}} leads to {{v}}, a finished descendant of {{u}}: a forward edge.",
+        "cross": "Edge {{u}} → {{v}} leads to {{v}}, finished in another branch: a cross edge.",
+        "leave": "All edges of {{u}} are done. Leave {{u}} at time {{time}}."
+      },
+      "summary": "The stack is empty. Nodes visited from {{source}}: {{visited}} of {{n}}."
     }
   },
   "player": {
@@ -213,7 +240,14 @@
     "position": "Step {{step}} / {{steps}}",
     "noSteps": "No steps yet",
     "slider": "Step",
-    "speed": "Speed"
+    "speed": "Speed",
+    "edgeKinds": "Edge kinds",
+    "kinds": {
+      "tree": "Tree",
+      "back": "Back",
+      "forward": "Forward",
+      "cross": "Cross"
+    }
   },
   "legend": {
     "heading": "Legend",

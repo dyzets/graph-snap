@@ -6,6 +6,7 @@ import { nodeLabel } from "../../core/node-label.ts";
 import { t, translate } from "../../i18n/index.ts";
 import type { EditorSession } from "../editor-session.ts";
 import "./algorithm-panel.css";
+import { EdgeKinds } from "./EdgeKinds.tsx";
 import { NodeTable } from "./NodeTable.tsx";
 import { paramsFor, type Shown } from "./player.ts";
 import { RunButton } from "./RunButton.tsx";
@@ -62,6 +63,9 @@ export function AlgorithmPanel({
       ))}
 
       {now.tables.size > 0 && <NodeTable graph={graph} now={now} />}
+      {now.edgeKinds.size > 0 && (
+        <EdgeKinds graph={graph} kinds={now.edgeKinds} />
+      )}
     </aside>
   );
 }
