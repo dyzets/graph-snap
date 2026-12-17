@@ -310,3 +310,35 @@ test("runs Kruskal, with its edges, sets and total", async ({ page }) => {
     en.algo.problem.needsUndirected,
   );
 });
+
+test("runs Prim from a start node, and again for the rest", async ({
+  page,
+}) => {
+  const items = (name: string) =>
+    page.getByRole("region", { name }).getByRole("listitem");
+  await page
+    .getByRole("combobox", { name: en.player.algorithm })
+    .selectOption(en.algo.prim.name);
+  await paste(page, "5 5\n1 2 4\n2 3 1\n1 3 2\n4 5 3\n5 5 0");
+  await expect(page.locator(".node")).toHaveCount(5);
+  await page.getByLabel(en.algo.param.start).selectOption("2");
+
+  await run(page).click();
+  await expect(stepBox(page)).toContainText("Start at 2");
+  await expect(stepBox(page)).toContainText(en.algo.warning.disconnected);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".edge.run-examined")).toHaveCount(2);
+  await expect(items(en.algo.ds.edgeHeap)).toHaveText(["(1, 2–3)", "(4, 2–1)"]);
+  await page.keyboard.press("ArrowRight");
+  await expect(stepBox(page)).toContainText("Total: 1.");
+  await expect(items(en.algo.ds.inTree)).toHaveText(["3", "2"]);
+  await expect(page.locator(".node-ring")).toHaveCount(2);
+
+  await page.keyboard.press("End");
+  await expect(stepBox(page)).toContainText(
+    "Minimum spanning forest found. Trees: 2. Edges: 3. Total weight: 6.",
+  );
+  await expect(page.locator(".node-ring")).toHaveCount(5);
+  await expect(page.locator(".edge.run-selected")).toHaveCount(3);
+  await expect(page.locator(".edge.run-rejected")).toHaveCount(2);
+});

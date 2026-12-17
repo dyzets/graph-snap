@@ -149,6 +149,7 @@
   "algo": {
     "param": {
       "source": "Source",
+      "start": "Start",
       "target": "Target"
     },
     "ds": {
@@ -156,6 +157,8 @@
       "stack": "Stack, top first",
       "priorityQueue": "Priority queue, (dist, node)",
       "nextEdges": "Next edges, (weight, u–v)",
+      "edgeHeap": "Heap, (weight, u–v)",
+      "inTree": "Nodes in the tree, newest first",
       "sets": "Sets, newest first"
     },
     "table": {
@@ -264,6 +267,29 @@
         "choose": "Edge {{u}}–{{v}}, weight {{w}}: its ends are in different sets. Choose it and join the sets. Total: {{total}}.",
         "cycle": "Edge {{u}}–{{v}}, weight {{w}}: its ends are in the same set, so it would close a cycle. Reject it.",
         "selfLoop": "Edge {{u}}–{{u}}, weight {{w}}, is a self-loop. Reject it."
+      },
+      "tree": "Minimum spanning tree found. Edges: {{edges}}. Total weight: {{total}}.",
+      "forest": "Minimum spanning forest found. Trees: {{trees}}. Edges: {{edges}}. Total weight: {{total}}."
+    },
+    "prim": {
+      "name": "Prim",
+      "code": {
+        "init": "tree ← {s}; push the edges of s",
+        "loop": "while heap is not empty:",
+        "take": "  (w, u–v) ← pop the lightest",
+        "reject": "  if v is in the tree: reject it",
+        "choose": "  else: total += w; add v to tree",
+        "push": "    push edges of v that leave it",
+        "restart": "if a node is left: restart there",
+        "done": "return the chosen edges and total"
+      },
+      "step": {
+        "start": "Start at {{s}}: it is the first node of the tree.",
+        "push": "Push the edges of {{u}} that lead out of the tree. Edges added to the heap: {{count}}.",
+        "choose": "Take edge {{u}}–{{v}}, the lightest in the heap, weight {{w}}. {{v}} is new, so choose the edge. Total: {{total}}.",
+        "cycle": "Take edge {{u}}–{{v}}, weight {{w}}. {{v}} is already in the tree, so it would close a cycle. Reject it.",
+        "selfLoop": "Edge {{u}}–{{u}}, weight {{w}}, is a self-loop. Reject it.",
+        "restart": "The heap is empty, but not all nodes are in a tree: the graph is disconnected. Start a new tree at {{s}}."
       },
       "tree": "Minimum spanning tree found. Edges: {{edges}}. Total weight: {{total}}.",
       "forest": "Minimum spanning forest found. Trees: {{trees}}. Edges: {{edges}}. Total weight: {{total}}."
