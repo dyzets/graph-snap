@@ -13,7 +13,14 @@
       "failed": "not saved: browser storage is full or blocked"
     }
   },
+  "input": {
+    "heading": "Input",
+    "label": "Graph as text",
+    "placeholder": "Paste or type a graph, such as 3 2 and then one edge per line: 1 2",
+    "linesLost": "The text was written again from the drawing, so its lines with errors are gone."
+  },
   "canvas": {
+    "heading": "Graph canvas",
     "label": "Graph with {{nodes}} and {{edges}}",
     "hint": "Double-click: add node · Shift-drag: add edge · Delete: remove · F: fit",
     "weight": "Weight",

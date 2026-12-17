@@ -1,0 +1,36 @@
+.input-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 300px;
+  padding: 16px;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.panel-heading {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.text-box-loading {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunk);
+}
+
+@media (max-width: 800px) {
+  .input-panel {
+    width: 100%;
+    height: 300px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}

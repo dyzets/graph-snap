@@ -22,10 +22,33 @@
   letter-spacing: -0.01em;
 }
 
+.app-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .app-canvas {
   position: relative;
   flex: 1;
-  min-height: 0;
+  min-width: 0;
+}
+
+/* Narrow screens: the panels stack and the page scrolls. */
+@media (max-width: 800px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .app-main {
+    flex-direction: column;
+  }
+
+  .app-canvas {
+    flex: none;
+    height: 70dvh;
+  }
 }
 
 .app-notice p {

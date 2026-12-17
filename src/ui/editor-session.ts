@@ -11,13 +11,19 @@ import {
   type ViewStore,
   viewportOf,
 } from "./canvas/view-store.ts";
+import { createTextSync, type TextSync } from "./input/text-sync.ts";
 import { type ForceLayout, startForceLayout } from "./layout/force-layout.ts";
+import { noticeLostLines } from "./lost-lines.ts";
 
 export interface EditorSession {
   readonly store: EditorStore;
   readonly autosave: Autosave;
   readonly view: ViewStore;
   readonly forceLayout: ForceLayout;
+  readonly textSync: TextSync;
+  /** Undo and redo of the whole app, including typing not read yet (D6, D18). */
+  readonly undo: () => void;
+  readonly redo: () => void;
 }
 
 // With storage blocked, even reading window.localStorage throws; here that happens inside
@@ -47,13 +53,32 @@ export function startEditorSession(): EditorSession {
       }).center,
   });
 
-  // Phones may end a hidden page without pagehide.
-  addEventListener("pagehide", () => {
+  const textSync = createTextSync(store);
+  noticeLostLines(store, view);
+
+  const saveNow = () => {
+    textSync.flush();
     autosave.flush();
-  });
+  };
+  // Phones may end a hidden page without pagehide.
+  addEventListener("pagehide", saveNow);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") autosave.flush();
+    if (document.visibilityState === "hidden") saveNow();
   });
 
-  return { store, autosave, view, forceLayout };
+  return {
+    store,
+    autosave,
+    view,
+    forceLayout,
+    textSync,
+    undo: () => {
+      textSync.flush();
+      store.getState().undo();
+    },
+    redo: () => {
+      textSync.flush();
+      store.getState().redo();
+    },
+  };
 }

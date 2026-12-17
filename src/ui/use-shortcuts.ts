@@ -10,7 +10,7 @@ const isTyping = (target: EventTarget | null): boolean =>
 /** Keys that work anywhere on the page (spec 3.2). */
 export function useShortcuts(session: EditorSession): void {
   useEffect(() => {
-    const { store, view } = session;
+    const { view } = session;
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       if (event.altKey) return;
@@ -18,9 +18,8 @@ export function useShortcuts(session: EditorSession): void {
         if (key !== "z") return;
         // Also in text fields: the app's history is the only one (D6).
         event.preventDefault();
-        const s = store.getState();
-        if (event.shiftKey) s.redo();
-        else s.undo();
+        if (event.shiftKey) session.redo();
+        else session.undo();
         return;
       }
       if (isTyping(event.target)) return;

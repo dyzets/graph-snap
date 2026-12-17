@@ -1,0 +1,98 @@
+/* Error and warning colors appear only here (spec 3.1). */
+.text-box {
+  --error: light-dark(#c62828, #ff8a80);
+  --warning: light-dark(#8a6100, #f2c14e);
+
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunk);
+}
+
+.text-box:focus-within {
+  border-color: var(--blue);
+}
+
+.text-box .cm-editor {
+  height: 100%;
+  outline: none;
+  color: var(--text);
+}
+
+.text-box .cm-scroller {
+  font: 13px/22px var(--mono);
+}
+
+.text-box .cm-content {
+  padding: 10px 0;
+  caret-color: var(--text);
+}
+
+.text-box .cm-cursor {
+  border-left-color: var(--text);
+}
+
+.text-box .cm-gutters {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.text-box .cm-activeLine {
+  background: color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.text-box .cm-editor .cm-selectionBackground,
+.text-box
+  .cm-editor.cm-focused
+  > .cm-scroller
+  > .cm-selectionLayer
+  .cm-selectionBackground {
+  background: color-mix(in srgb, var(--blue) 30%, transparent);
+}
+
+.text-box .cm-placeholder {
+  color: var(--muted);
+}
+
+/* A wavy line for errors and a dotted one for warnings: not told apart by color alone. */
+.text-box .cm-lintRange {
+  padding-bottom: 0;
+  background-image: none;
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+
+.text-box .cm-lintRange-error {
+  text-decoration-style: wavy;
+  text-decoration-color: var(--error);
+}
+
+.text-box .cm-lintRange-warning {
+  text-decoration-style: dotted;
+  text-decoration-color: var(--warning);
+}
+
+.text-box .cm-tooltip {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.text-box .cm-diagnostic {
+  max-width: 260px;
+  border-left-width: 3px;
+  font: 12px/18px var(--sans);
+}
+
+.text-box .cm-diagnostic-error {
+  border-left-color: var(--error);
+}
+
+.text-box .cm-diagnostic-warning {
+  border-left-color: var(--warning);
+}
