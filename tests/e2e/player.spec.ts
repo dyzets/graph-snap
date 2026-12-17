@@ -4,7 +4,9 @@ import { box, paste } from "./support/text-box.ts";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
-const run = (page: Page) => button(page, en.player.run);
+/** The one in the panel; the banner on the canvas has another. */
+const run = (page: Page) =>
+  page.locator(".run-controls").getByRole("button", { name: en.player.run });
 const position = (page: Page) => page.locator(".player-position");
 const stepBox = (page: Page) => page.locator(".step-box");
 const source = (page: Page) => page.getByLabel(en.algo.param.source);

@@ -1,15 +1,15 @@
-import { useMemo } from "react";
 import { useStore } from "zustand";
 import { algorithms } from "../../algorithms/registry.ts";
 import { runProblem } from "../../algorithms/requirements.ts";
 import type { I18nMessage } from "../../core/i18n-key.ts";
 import { nodeLabel } from "../../core/node-label.ts";
 import { t, translate } from "../../i18n/index.ts";
-import { INITIAL_STATE } from "../../player/state.ts";
 import type { EditorSession } from "../editor-session.ts";
 import "./algorithm-panel.css";
-import { paramsFor, type Shown } from "./player.ts";
 import { NodeTable } from "./NodeTable.tsx";
+import { paramsFor, type Shown } from "./player.ts";
+import { RunButton } from "./RunButton.tsx";
+import { useRunState } from "./use-run-state.ts";
 
 /** Pick and run an algorithm, and follow its current step (spec 3.3, 4.4). */
 export function AlgorithmPanel({
@@ -18,14 +18,9 @@ export function AlgorithmPanel({
   readonly session: EditorSession;
 }) {
   const { store, player } = session;
-  const { algorithm, shown } = useStore(player.state);
+  const algorithm = useStore(player.state, (s) => s.algorithm);
   const graph = useStore(store, (s) => s.editor.graph);
-  const step = useStore(player.playback, (s) => s.step);
-  const timeline = shown.kind === "run" ? shown.timeline : undefined;
-  const now = useMemo(
-    () => timeline?.stateAt(step) ?? INITIAL_STATE,
-    [timeline, step],
-  );
+  const now = useRunState(session);
 
   return (
     <aside className="algorithm-panel" aria-labelledby="algorithm-heading">
@@ -72,7 +67,7 @@ export function AlgorithmPanel({
 }
 
 function RunControls({ session }: { readonly session: EditorSession }) {
-  const { store, player, textSync } = session;
+  const { store, player } = session;
   const { algorithm, params, running } = useStore(player.state);
   const graph = useStore(store, (s) => s.editor.graph);
   const problem = runProblem(graph, algorithm);
@@ -123,17 +118,7 @@ function RunControls({ session }: { readonly session: EditorSession }) {
             {t("player.cancel")}
           </button>
         ) : (
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={problem !== undefined}
-            onClick={() => {
-              textSync.flush();
-              void player.run();
-            }}
-          >
-            {t("player.run")}
-          </button>
+          <RunButton session={session} />
         )}
       </div>
       {problem !== undefined && (

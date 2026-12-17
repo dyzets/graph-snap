@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { StepEvent } from "../../../src/algorithms/types.ts";
-import { INITIAL_STATE, reduce } from "../../../src/player/state.ts";
+import {
+  INITIAL_STATE,
+  reduce,
+  stateOfResult,
+} from "../../../src/player/state.ts";
 
 const play = (...events: StepEvent[]) => events.reduce(reduce, INITIAL_STATE);
 const step = (msg: string): StepEvent => ({ t: "step", msg });
@@ -84,5 +88,25 @@ describe("reduce", () => {
     const twice = events.reduce(reduce, once);
     expect(twice.visited).toBe(once.visited);
     expect(twice.edges).toBe(once.edges);
+  });
+});
+
+describe("stateOfResult", () => {
+  it("shows the tree and the distances of reached nodes", () => {
+    const summary = { msg: "done" };
+    expect(
+      stateOfResult({ summary, treeEdges: [4, 2], dist: [1, null, 0] }),
+    ).toStrictEqual({
+      ...INITIAL_STATE,
+      edges: new Map([
+        [4, "selected"],
+        [2, "selected"],
+      ]),
+      labels: new Map([
+        [0, "1"],
+        [2, "0"],
+      ]),
+    });
+    expect(stateOfResult({ summary })).toStrictEqual(INITIAL_STATE);
   });
 });

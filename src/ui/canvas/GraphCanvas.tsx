@@ -3,8 +3,10 @@ import { useStore } from "zustand";
 import { nodeLabel } from "../../core/node-label.ts";
 import { t } from "../../i18n/index.ts";
 import type { EditorSession } from "../editor-session.ts";
+import { useRunState } from "../player/use-run-state.ts";
 import { type EdgeShape, edgeShapes, NODE_RADIUS } from "./edge-geometry.ts";
 import "./graph-canvas.css";
+import { type EdgeMark, edgeMark, nodeMarks } from "./run-marks.ts";
 import { useCanvasGestures } from "./use-canvas-gestures.ts";
 import { useElementSize } from "./use-element-size.ts";
 import { WeightEditor } from "./WeightEditor.tsx";
@@ -14,10 +16,11 @@ import { gridBackground, viewportTransform } from "./viewport.ts";
 /** Lower right on the circle, where no marker of a run is drawn (D35). */
 const PIN_OFFSET = NODE_RADIUS * Math.SQRT1_2;
 
-/** Draws the graph in the store, and lets the user edit it there (spec 3.2). */
+/** Draws the graph in the store with the marks of a run, and lets the user edit it (3.2). */
 export function GraphCanvas({ session }: { readonly session: EditorSession }) {
   const { graph, layout } = useStore(session.store, (s) => s.editor);
   const view = useStore(session.view);
+  const run = useRunState(session);
   const svg = useRef<SVGSVGElement>(null);
   const size = useElementSize(svg);
   const viewport =
@@ -52,6 +55,7 @@ export function GraphCanvas({ session }: { readonly session: EditorSession }) {
                 key={shape.id}
                 shape={shape}
                 color={graph.edges.get(shape.id)?.color}
+                mark={edgeMark(run, shape.id)}
                 selected={shape.id === selectedEdge}
               />
             ))}
@@ -79,6 +83,8 @@ export function GraphCanvas({ session }: { readonly session: EditorSession }) {
                     y={pos.y}
                     label={nodeLabel(graph, node)}
                     color={node.color}
+                    marks={nodeMarks(run, node.id)}
+                    value={run.labels.get(node.id)}
                     pinned={pos.pinned}
                     selected={node.id === selectedNode}
                   />
@@ -102,20 +108,30 @@ export function GraphCanvas({ session }: { readonly session: EditorSession }) {
   );
 }
 
+const classes = (...names: (string | false)[]): string =>
+  names.filter(Boolean).join(" ");
+
 const EdgeLine = memo(function EdgeLine({
   shape: { id, line, arrow },
   color,
+  mark,
   selected,
 }: {
   readonly shape: EdgeShape;
   readonly color: string | undefined;
+  readonly mark: EdgeMark | undefined;
   readonly selected: boolean;
 }) {
   return (
     <g
-      className={selected ? "edge selected" : "edge"}
+      className={classes(
+        "edge",
+        selected && "selected",
+        mark !== undefined && `run-${mark}`,
+      )}
       data-edge={id}
-      style={{ color }}
+      // The marks of a run have their own colors, which must mean the same everywhere.
+      style={mark === undefined ? { color } : undefined}
     >
       {/* Wider than the line, to be easy to click; shows the selection. */}
       <path className="edge-hit" d={line} />
@@ -156,6 +172,8 @@ const NodeCircle = memo(function NodeCircle({
   y,
   label,
   color,
+  marks,
+  value,
   pinned,
   selected,
 }: {
@@ -164,12 +182,15 @@ const NodeCircle = memo(function NodeCircle({
   readonly y: number;
   readonly label: string;
   readonly color: string | undefined;
+  readonly marks: string;
+  /** Such as the distance found so far. */
+  readonly value: string | undefined;
   readonly pinned: boolean;
   readonly selected: boolean;
 }) {
   return (
     <g
-      className={selected ? "node selected" : "node"}
+      className={classes("node", selected && "selected", marks)}
       data-node={id}
       transform={`translate(${String(x)} ${String(y)})`}
     >
@@ -177,9 +198,20 @@ const NodeCircle = memo(function NodeCircle({
       <circle
         className="node-circle"
         r={NODE_RADIUS}
-        style={{ stroke: color }}
+        style={marks === "" ? { stroke: color } : undefined}
       />
+      {marks.includes("run-finished") && (
+        <circle className="node-ring" r={NODE_RADIUS + 5} />
+      )}
+      {marks.includes("run-current") && (
+        <circle className="node-halo" r={NODE_RADIUS + 10} />
+      )}
       <text dy="0.35em">{label}</text>
+      {value !== undefined && (
+        <text className="node-value" y={-NODE_RADIUS - 16}>
+          {value}
+        </text>
+      )}
       {pinned && (
         <circle className="node-pin" cx={PIN_OFFSET} cy={PIN_OFFSET} r={4.5} />
       )}

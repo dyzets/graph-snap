@@ -214,5 +214,14 @@
     "noSteps": "No steps yet",
     "slider": "Step",
     "speed": "Speed"
+  },
+  "legend": {
+    "heading": "Legend",
+    "current": "Current node · dashed halo",
+    "examined": "Examined edge · dashed",
+    "finished": "Finished node · filled, ringed",
+    "selected": "Chosen edge · thick",
+    "reached": "Reached node · dark outline",
+    "rejected": "Rejected edge · dotted"
   }
 }

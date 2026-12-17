@@ -3,6 +3,8 @@ import { t, translate } from "../i18n/index.ts";
 import "./app.css";
 import { CanvasToolbar } from "./canvas/CanvasToolbar.tsx";
 import { GraphCanvas } from "./canvas/GraphCanvas.tsx";
+import { Legend } from "./canvas/Legend.tsx";
+import { StaleBanner } from "./canvas/StaleBanner.tsx";
 import "./controls.css";
 import type { EditorSession } from "./editor-session.ts";
 import { Header } from "./header/Header.tsx";
@@ -26,6 +28,8 @@ export function App({ session }: { readonly session: EditorSession }) {
             <GraphCanvas session={session} />
             <p className="canvas-hint">{t("canvas.hint")}</p>
             <CanvasToolbar session={session} />
+            <StaleBanner session={session} />
+            <Legend session={session} />
           </div>
           <PlayerBar session={session} />
         </section>
