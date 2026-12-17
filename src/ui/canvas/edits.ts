@@ -2,8 +2,10 @@ import {
   addEdge,
   addNode,
   type Command,
+  type GraphFlags,
   removeEdge,
   removeNode,
+  setFlags,
   setWeight,
 } from "../../core/commands/index.ts";
 import type { EdgeId, NodeId } from "../../core/graph.ts";
@@ -41,6 +43,11 @@ export function changeWeight(stores: Stores, id: EdgeId, w: number): void {
   const edge = editor.graph.edges.get(id);
   if (edge === undefined || edge.w === w) return;
   edit(stores, setWeight(editor, "canvas", id, w));
+}
+
+/** The drawing stays and the text is written again (D34). */
+export function changeFlags(stores: Stores, flags: Partial<GraphFlags>): void {
+  edit(stores, setFlags(stores.store.getState().editor, "toolbar", flags));
 }
 
 export function deleteSelection(stores: Stores): void {

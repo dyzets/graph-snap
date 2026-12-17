@@ -1,0 +1,31 @@
+import { expect, type Page } from "@playwright/test";
+import en from "../../../src/i18n/en.json" with { type: "json" };
+
+export const box = (page: Page) =>
+  page.getByRole("textbox", { name: en.input.label });
+
+/** The whole text, one line per row. */
+const text = (page: Page) =>
+  box(page)
+    .locator(".cm-line")
+    .evaluateAll((rows) => rows.map((row) => row.textContent).join("\n"));
+
+export const expectText = (page: Page, expected: string) =>
+  expect.poll(() => text(page)).toBe(expected);
+
+/** Replaces the whole text by a real paste. */
+export async function paste(page: Page, value: string): Promise<void> {
+  await box(page).click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await box(page).evaluate((element, pasted) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", pasted);
+    element.dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData: data,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }, value);
+}

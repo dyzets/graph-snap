@@ -1,36 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
+import { box, expectText, paste } from "./support/text-box.ts";
 
-const box = (page: Page) => page.getByRole("textbox", { name: en.input.label });
 const nodes = (page: Page) => page.locator(".node");
 const weights = (page: Page) => page.locator(".edge-weight");
 const SAMPLE =
   "6 9\n1 2 7\n1 3 9\n1 6 14\n2 3 10\n2 4 15\n3 4 11\n3 6 2\n4 5 6\n5 6 9";
-
-/** The whole text, one line per row. */
-const text = (page: Page) =>
-  box(page)
-    .locator(".cm-line")
-    .evaluateAll((rows) => rows.map((row) => row.textContent).join("\n"));
-const expectText = (page: Page, expected: string) =>
-  expect.poll(() => text(page)).toBe(expected);
-
-/** Replaces the whole text by a real paste. */
-async function paste(page: Page, value: string): Promise<void> {
-  await box(page).click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await box(page).evaluate((element, pasted) => {
-    const data = new DataTransfer();
-    data.setData("text/plain", pasted);
-    element.dispatchEvent(
-      new ClipboardEvent("paste", {
-        clipboardData: data,
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
-  }, value);
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
