@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:nightly": "FC_RUNS=10000 vitest run"
+    "test:nightly": "FC_RUNS=10000 vitest run",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "i18next": "^27.2.13",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
