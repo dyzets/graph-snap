@@ -13,6 +13,7 @@ import { InputPanel } from "./input/InputPanel.tsx";
 import { MOD_KEY } from "./mod-key.ts";
 import { AlgorithmPanel } from "./player/AlgorithmPanel.tsx";
 import { PlayerBar } from "./player/PlayerBar.tsx";
+import { OpenLinkDialog } from "./share/OpenLinkDialog.tsx";
 import { useShortcuts } from "./use-shortcuts.ts";
 
 export function App({ session }: { readonly session: EditorSession }) {
@@ -37,6 +38,7 @@ export function App({ session }: { readonly session: EditorSession }) {
       </main>
       <Footer session={session} />
       <ShortcutSheet session={session} />
+      <OpenLinkDialog session={session} />
     </div>
   );
 }

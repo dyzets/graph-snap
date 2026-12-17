@@ -1,0 +1,35 @@
+.share-button {
+  /* The same width with either text. */
+  min-width: 104px;
+}
+
+.open-link {
+  box-sizing: border-box;
+  width: min(400px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.open-link::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.open-link h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.open-link p {
+  margin: 10px 0 18px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.open-link-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

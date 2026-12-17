@@ -1,0 +1,56 @@
+{
+  "hash": "#g=N4IgbiBcCMA0IBMCWAnApgYwC5oVLKArmvAO5pIDmAFjnpAcfEgHYJoAeAQgIYDOaKHBAsoAZni5KaPlADacgAyw4AWgBMAOgCs8AMTqu2gJwBRRSAC6sOXHWxF1ufeXRF7jx8vWQABwD2spAKqgAsyhHWLIQANjE20OrKAOy60N7wMTwARmgxQXIgABIABwAEAHKAm3hIILDRcfCyPhj+Mf4oBQ3xIHpcodruAIJ1vYoAZsnZoeNWAL5AA",
+  "directed": true,
+  "weighted": true,
+  "indexBase": 1,
+  "nodes": [
+    {
+      "id": 0,
+      "label": "Hà Nội"
+    },
+    {
+      "id": 1,
+      "color": "#B4500A"
+    },
+    {
+      "id": 2,
+      "label": "s",
+      "color": "#0f7b4f"
+    }
+  ],
+  "edges": [
+    {
+      "id": 0,
+      "u": 0,
+      "v": 1,
+      "w": -2.5,
+      "color": "#2B59E0"
+    },
+    {
+      "id": 1,
+      "u": 1,
+      "v": 2,
+      "w": 0
+    },
+    {
+      "id": 2,
+      "u": 2,
+      "v": 0,
+      "w": 1000000000
+    }
+  ],
+  "positions": [
+    {
+      "id": 0,
+      "x": -40,
+      "y": 0,
+      "pinned": false
+    },
+    {
+      "id": 2,
+      "x": 120,
+      "y": 75,
+      "pinned": true
+    }
+  ]
+}

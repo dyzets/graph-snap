@@ -1,0 +1,48 @@
+{
+  "hash": "#g=N4IgbiBcCMA0IBMCWAnApgYwC5oVLKArmvAO5pIDmAFjnpAGYCGANgM4khIB2CaAHgCEmHKAAZ43KABZ4uSmjZQA2solxuhFiwC6sZXAmbteg7A1bd+uACZYxq2bsOdOgL5A",
+  "directed": true,
+  "weighted": false,
+  "indexBase": 0,
+  "nodes": [
+    {
+      "id": 0
+    },
+    {
+      "id": 1
+    },
+    {
+      "id": 2
+    },
+    {
+      "id": 3
+    }
+  ],
+  "edges": [
+    {
+      "id": 0,
+      "u": 0,
+      "v": 1
+    },
+    {
+      "id": 1,
+      "u": 1,
+      "v": 0
+    },
+    {
+      "id": 2,
+      "u": 1,
+      "v": 1
+    },
+    {
+      "id": 3,
+      "u": 1,
+      "v": 2
+    },
+    {
+      "id": 4,
+      "u": 1,
+      "v": 2
+    }
+  ],
+  "positions": []
+}

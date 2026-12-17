@@ -75,6 +75,24 @@ describe("force layout", () => {
     expect(s().editor).toBe(state);
   });
 
+  it("keeps the positions that come with a link, and finds those that do not", () => {
+    const sent: Layout = new Map(
+      [0, 1, 2].map((id) => [id, { x: id * 10, y: 5, pinned: false }]),
+    );
+    const graph = buildGraph({ n: 3, edges: [[0, 2]] });
+    const { frames, s, layout } = setup();
+    // The layout of the old graph is still running.
+    s().dispatch(replaceGraph(s().editor, { graph, layout: sent }, "link"));
+    frames.settle();
+    expect(layout()).toEqual(sent);
+    expect(s().layoutRunning).toBe(false);
+
+    const without = { graph: PATH, layout: new Map() };
+    s().dispatch(replaceGraph(s().editor, without, "link"));
+    frames.settle();
+    expect(closest(layout())).toBeGreaterThan(50);
+  });
+
   it("writes the store once per frame", () => {
     const frames = fakeFrames();
     const store = createEditorStore({

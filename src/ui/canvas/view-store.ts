@@ -1,5 +1,11 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
-import type { EdgeId, Graph, Layout, NodeId } from "../../core/graph.ts";
+import type {
+  EdgeId,
+  EditorState,
+  Graph,
+  Layout,
+  NodeId,
+} from "../../core/graph.ts";
 import type { I18nMessage } from "../../core/i18n-key.ts";
 import type { Point } from "../../core/place-nodes.ts";
 import type { EditorStore } from "../../store/editor-store.ts";
@@ -20,6 +26,8 @@ export interface ViewState {
   readonly newEdge: { readonly from: NodeId; readonly to: Point } | undefined;
   readonly notice: I18nMessage | undefined;
   readonly shortcutsOpen: boolean;
+  /** From a link, waiting for the user to replace the current graph or keep it. */
+  readonly linkedGraph: EditorState | undefined;
 }
 
 export type ViewStore = StoreApi<ViewState>;
@@ -36,6 +44,7 @@ export function createViewStore(
     newEdge: undefined,
     notice,
     shortcutsOpen: false,
+    linkedGraph: undefined,
   }));
   store.subscribe((now, before) => {
     const [next, previous] = [now.editor.graph, before.editor.graph];

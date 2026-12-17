@@ -47,8 +47,9 @@ export function useShortcuts(session: EditorSession): void {
     const { view } = session;
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
-      // While the shortcut sheet is open, the page behind it must not change.
-      if (event.altKey || view.getState().shortcutsOpen) return;
+      // While a dialog is open, the page behind it must not change.
+      const { shortcutsOpen, linkedGraph } = view.getState();
+      if (event.altKey || shortcutsOpen || linkedGraph !== undefined) return;
       if (event.ctrlKey || event.metaKey) {
         if (key !== "z") return;
         // Also in text fields: the app's history is the only one (D6).
