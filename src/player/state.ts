@@ -50,6 +50,7 @@ export function stateOfResult({
   treeEdges = [],
   dist = [],
   order = [],
+  groups = [],
 }: AlgoResult): PlayerState {
   return {
     ...INITIAL_STATE,
@@ -60,6 +61,7 @@ export function stateOfResult({
       ),
       ...order.map((v, i): [NodeId, string] => [v, String(i + 1)]),
     ]),
+    groups: new Map(groups.entries()),
   };
 }
 

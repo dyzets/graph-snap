@@ -3,6 +3,7 @@ import { dfs } from "./dfs.ts";
 import { dijkstra } from "./dijkstra.ts";
 import { kruskal } from "./kruskal.ts";
 import { prim } from "./prim.ts";
+import { scc } from "./scc.ts";
 import { topo } from "./topo.ts";
 import type { AnyAlgorithm } from "./types.ts";
 
@@ -14,4 +15,5 @@ export const algorithms: readonly AnyAlgorithm[] = [
   kruskal,
   prim,
   topo,
+  scc,
 ];

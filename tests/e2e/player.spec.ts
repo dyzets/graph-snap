@@ -416,3 +416,34 @@ test("runs the topological sort, to an order or to a cycle", async ({
   await expect(page.locator(".edge.run-selected")).toHaveCount(3);
   await expect(page.locator(".node-halo")).toHaveCount(3);
 });
+
+test("runs SCC, with its components and the edges between them", async ({
+  page,
+}) => {
+  const items = (name: string) =>
+    page.getByRole("region", { name, exact: true }).getByRole("listitem");
+  await page
+    .getByRole("combobox", { name: en.player.algorithm })
+    .selectOption(en.algo.scc.name);
+  await paste(page, "5 6\n1 2\n2 1\n2 3\n3 4\n4 3\n5 5");
+  await expect(page.locator(".node")).toHaveCount(5);
+  await button(page, en.input.directed).click();
+
+  await run(page).click();
+  await expect(stepBox(page)).toContainText("Enter 1");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(items(en.algo.ds.stack)).toHaveText(["2", "1"]);
+  await page.keyboard.press("End");
+  await expect(stepBox(page)).toContainText(
+    "Strongly connected components: 3.",
+  );
+  await expect(items(en.algo.ds.components)).toHaveText([
+    "C1 {3, 4}",
+    "C2 {1, 2}",
+    "C3 {5}",
+  ]);
+  await expect(items(en.algo.ds.condensation)).toHaveText(["C2 → C1"]);
+  await expect(page.locator(".edge.run-selected")).toHaveCount(5);
+  await expect(page.locator(".edge.run-rejected")).toHaveCount(1);
+});
