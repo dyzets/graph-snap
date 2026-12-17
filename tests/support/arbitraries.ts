@@ -79,7 +79,9 @@ export function graphArb(options: GraphArbOptions = {}): fc.Arbitrary<Graph> {
         edgeSpecs:
           n === 0
             ? fc.constant([])
-            : fc.array(edgeArb, { maxLength: maxEdges }),
+            : // "max", because by default fast-check rarely goes past 10 edges, and
+              // dense graphs would hardly ever be tested (spec 8.2).
+              fc.array(edgeArb, { maxLength: maxEdges, size: "max" }),
         idSlack: fc.nat({ max: 3 }),
       })
       .map(({ nodeStyles, edgeSpecs, idSlack }): Graph => {

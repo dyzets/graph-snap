@@ -16,7 +16,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:nightly": "FC_RUNS=10000 vitest run",
+    "test:nightly": "FC_RUNS=10000 vitest run --testTimeout=120000",
     "bench": "vitest bench --run",
     "e2e": "playwright test",
     "size": "node scripts/check-bundle-size.js"
