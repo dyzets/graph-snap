@@ -1,0 +1,44 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.app-header,
+.app-footer {
+  flex: none;
+  padding: 10px 16px;
+  background: var(--panel);
+}
+
+.app-header {
+  border-bottom: 1px solid var(--line);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.app-canvas {
+  flex: 1;
+  min-height: 0;
+}
+
+.app-notice {
+  flex: none;
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--warn);
+  border-bottom: 1px solid var(--orange);
+  font-weight: 500;
+}
+
+.app-footer {
+  padding-block: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}

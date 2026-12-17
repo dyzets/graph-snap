@@ -20,8 +20,10 @@ const LIGHT_ALPHA = 0.3;
 /** A new graph settles in about 70 frames instead of 200. */
 const TICKS_PER_FRAME = 3;
 
-const LINK_DISTANCE = 90;
-const REPULSION = -300;
+const LINK_DISTANCE = 130;
+const REPULSION = -2000;
+/** Without a limit, separate components and large graphs end up far too spread out. */
+const REPULSION_REACH = 260;
 const COLLISION_RADIUS = 28;
 /** Keeps separate components from drifting apart. */
 const GRAVITY = 0.05;
@@ -74,7 +76,10 @@ export function startForceLayout(
     .stop()
     .alpha(0)
     .force("link", links)
-    .force("repulsion", forceManyBody<SimNode>().strength(REPULSION))
+    .force(
+      "repulsion",
+      forceManyBody<SimNode>().strength(REPULSION).distanceMax(REPULSION_REACH),
+    )
     .force("collision", forceCollide<SimNode>(COLLISION_RADIUS))
     .force("x", pullX)
     .force("y", pullY);

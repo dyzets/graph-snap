@@ -1,0 +1,48 @@
+.graph-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--panel);
+  background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+.graph-canvas text {
+  text-anchor: middle;
+  fill: var(--text);
+  user-select: none;
+}
+
+/* A custom edge color is set as `color`, for the line and its arrow together. */
+.edge {
+  color: var(--edge);
+}
+
+.edge-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+}
+
+.edge-arrow {
+  fill: currentColor;
+}
+
+.edge-weight rect {
+  fill: var(--panel);
+  stroke: var(--line);
+}
+
+.edge-weight text {
+  font: 500 13px var(--mono);
+}
+
+.node circle {
+  fill: var(--panel);
+  stroke: var(--edge);
+  stroke-width: 1.5px;
+}
+
+.node text {
+  font: 600 15px var(--sans);
+}

@@ -1,12 +1,19 @@
 {
   "app": {
-    "title": "GraphSnap",
-    "tagline": "Graph editor — coming soon."
+    "title": "GraphSnap"
   },
   "autosave": {
     "error": {
       "corrupt": "The saved graph could not be read, so a sample graph was opened instead."
+    },
+    "status": {
+      "saved": "saved in this browser",
+      "pending": "saving…",
+      "failed": "not saved: browser storage is full or blocked"
     }
+  },
+  "canvas": {
+    "label": "Graph with {{nodes}} and {{edges}}"
   },
   "command": {
     "addNode": "Add node",
@@ -23,6 +30,12 @@
     "import": "Import graph",
     "openLink": "Open link",
     "replaceGraph": "Replace graph"
+  },
+  "graph": {
+    "nodes_one": "{{count}} node",
+    "nodes_other": "{{count}} nodes",
+    "edges_one": "{{count}} edge",
+    "edges_other": "{{count}} edges"
   },
   "graphJson": {
     "error": {

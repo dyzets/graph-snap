@@ -1,0 +1,31 @@
+/*
+ * Colors and type of spec 3.3. light-dark() follows color-scheme, which follows the OS.
+ * A theme switch must set color-scheme with a rule in this file, not from JavaScript: the
+ * build rewrites light-dark() for older browsers and only sees the stylesheet.
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#f3f4f6, #0d0f13);
+  --panel: light-dark(#ffffff, #161920);
+  --sunk: light-dark(#f8f9fa, #12151a);
+  --line: light-dark(#e1e4e9, #282d37);
+  --text: light-dark(#161a21, #e6e8ec);
+  --muted: light-dark(#565e6c, #9ba3b1);
+  --edge: light-dark(#a3a9b4, #596070);
+  --blue: light-dark(#2b59e0, #7c9dff);
+  --onBlue: light-dark(#ffffff, #0d0f13);
+  --orange: light-dark(#b4500a, #f39a4c);
+  --hl: light-dark(#fff1cc, #3a3016);
+  --warn: light-dark(#fff4e5, #33261a);
+
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px var(--sans);
+}
