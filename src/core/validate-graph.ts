@@ -74,12 +74,13 @@ export function validateGraph(graph: Graph): readonly GraphProblem[] {
       }
     }
 
-    if (graph.weighted) {
-      if (edge.w === undefined) {
+    if (edge.w === undefined) {
+      if (graph.weighted) {
         problems.push({ kind: "edge-weight-missing", edge: key });
-      } else if (!Number.isFinite(edge.w)) {
-        problems.push({ kind: "edge-weight-not-finite", edge: key, w: edge.w });
       }
+    } else if (!Number.isFinite(edge.w)) {
+      // Hidden weights too: turning `weighted` back on must give a valid graph (D20).
+      problems.push({ kind: "edge-weight-not-finite", edge: key, w: edge.w });
     }
   }
 

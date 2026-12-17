@@ -184,6 +184,16 @@ describe("validateGraph", () => {
         ]);
       },
     );
+
+    it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+      "rejects the hidden weight %s in an unweighted graph (D20)",
+      (w) => {
+        const graph = buildGraph({ n: 2, edges: [[0, 1, w]] });
+        expect(validateGraph(graph)).toEqual([
+          { kind: "edge-weight-not-finite", edge: 0, w },
+        ]);
+      },
+    );
   });
 
   describe("nextEdgeId", () => {
