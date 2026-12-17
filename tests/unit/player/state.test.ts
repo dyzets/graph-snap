@@ -116,6 +116,16 @@ describe("stateOfResult", () => {
     expect([...edges.keys()]).toEqual([7]);
   });
 
+  it("shows the components", () => {
+    const summary = { msg: "done" };
+    expect(stateOfResult({ summary, groups: [1, 0] }).groups).toEqual(
+      new Map([
+        [0, 1],
+        [1, 0],
+      ]),
+    );
+  });
+
   it("shows the places of an order, or a cycle", () => {
     const summary = { msg: "done" };
     expect(stateOfResult({ summary, order: [2, 0] }).labels).toEqual(

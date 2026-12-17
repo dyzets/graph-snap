@@ -160,6 +160,8 @@
       "edgeHeap": "Heap, (weight, u–v)",
       "inTree": "Nodes in the tree, newest first",
       "order": "Order so far",
+      "components": "Components",
+      "condensation": "Edges between components",
       "sets": "Sets, newest first"
     },
     "table": {
@@ -167,7 +169,9 @@
       "in": "in[]",
       "out": "out[]",
       "dist": "dist[]",
-      "inDegree": "indeg[]"
+      "inDegree": "indeg[]",
+      "num": "num[]",
+      "low": "low[]"
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
@@ -178,7 +182,8 @@
       "notOnPath": "Not on the path to the target.",
       "cycle": "Its ends are already connected, so it would close a cycle.",
       "selfLoop": "A self-loop cannot be in a tree.",
-      "removed": "Removed: the node it starts from is already in the order."
+      "removed": "Removed: the node it starts from is already in the order.",
+      "component": "It leads to another component."
     },
     "bfs": {
       "name": "BFS",
@@ -320,6 +325,30 @@
       },
       "order": "Topological order found. Nodes: {{n}}. Every edge leads from an earlier node to a later one.",
       "cycle": "No topological order exists, because of the cycle {{cycle}}."
+    },
+    "scc": {
+      "name": "SCC (Tarjan)",
+      "code": {
+        "all": "for each node s: if new, dfs(s)",
+        "enter": "dfs(u): num, low ← next; push u",
+        "edges": "  for each edge u → v:",
+        "down": "    if v is new: dfs(v)",
+        "back": "      low[u] ← min(low[u], low[v])",
+        "other": "    else if v is on the stack:",
+        "low": "      low[u] ← min(low[u], num[v])",
+        "root": "  if low[u] = num[u]:",
+        "pop": "    pop a component, down to u"
+      },
+      "step": {
+        "enter": "Enter {{u}}: num and low are {{num}}. Push {{u}} on the stack.",
+        "down": "Edge {{u}} → {{v}} leads to a new node. Go to {{v}}.",
+        "low": "Edge {{u}} → {{v}} leads to {{v}}, which is on the stack. low[{{u}}] = min({{old}}, {{other}}) = {{low}}.",
+        "done": "Edge {{u}} → {{v}} leads to {{v}}, whose component is complete. Skip it.",
+        "back": "Back at {{u}} from {{v}}. low[{{u}}] = min({{old}}, {{other}}) = {{low}}.",
+        "out": "Back at {{u}}. The component of {{v}} is complete, so edge {{u}} → {{v}} leads out.",
+        "pop": "low[{{u}}] = num[{{u}}] = {{num}}, so no way leads further back. Pop down to {{u}}: component {{c}}."
+      },
+      "summary": "All nodes are done. Strongly connected components: {{count}}."
     }
   },
   "player": {
