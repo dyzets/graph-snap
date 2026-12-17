@@ -46,17 +46,20 @@ export const INITIAL_STATE: PlayerState = {
 /** The final picture of a run that was too long to keep its steps (spec 4.4). */
 export function stateOfResult({
   path,
+  cycle,
   treeEdges = [],
   dist = [],
+  order = [],
 }: AlgoResult): PlayerState {
   return {
     ...INITIAL_STATE,
-    edges: new Map((path ?? treeEdges).map((e) => [e, "selected"])),
-    labels: new Map(
-      dist.flatMap((d, v): [NodeId, string][] =>
+    edges: new Map((path ?? cycle ?? treeEdges).map((e) => [e, "selected"])),
+    labels: new Map([
+      ...dist.flatMap((d, v): [NodeId, string][] =>
         d === null ? [] : [[v, showNumber(d)]],
       ),
-    ),
+      ...order.map((v, i): [NodeId, string] => [v, String(i + 1)]),
+    ]),
   };
 }
 

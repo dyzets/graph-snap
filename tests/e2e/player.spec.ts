@@ -381,3 +381,38 @@ test("shows the three steps before the current one, the latest first", async ({
     page.getByRole("list", { name: en.player.previousSteps }),
   ).toHaveCount(0);
 });
+
+test("runs the topological sort, to an order or to a cycle", async ({
+  page,
+}) => {
+  const items = (name: string) =>
+    page.getByRole("region", { name }).getByRole("listitem");
+  await page
+    .getByRole("combobox", { name: en.player.algorithm })
+    .selectOption(en.algo.topo.name);
+  await paste(page, "4 4\n3 1\n3 2\n1 2\n2 4");
+  await expect(page.locator(".node")).toHaveCount(4);
+  await expect(run(page)).toBeDisabled();
+  await expect(page.locator(".run-problem")).toHaveText(
+    en.algo.problem.needsDirected,
+  );
+
+  await button(page, en.input.directed).click();
+  await run(page).click();
+  await expect(stepBox(page)).toContainText(en.algo.topo.step.count);
+  await page.keyboard.press("ArrowRight");
+  await expect(items(en.algo.ds.queue)).toHaveText(["3"]);
+  await page.keyboard.press("End");
+  await expect(stepBox(page)).toContainText("Topological order found.");
+  await expect(items(en.algo.ds.order)).toHaveText(["3", "1", "2", "4"]);
+  await expect(page.locator(".node-value")).toHaveText(["2", "3", "1", "4"]);
+
+  await paste(page, "4 4\n3 1\n1 2\n2 4\n4 1");
+  await expect(stepBox(page)).toHaveText(en.player.stale);
+  await run(page).click();
+  await expect(stepBox(page)).toContainText(en.algo.topo.step.count);
+  await page.keyboard.press("End");
+  await expect(stepBox(page)).toContainText("the cycle 1 → 2 → 4 → 1.");
+  await expect(page.locator(".edge.run-selected")).toHaveCount(3);
+  await expect(page.locator(".node-halo")).toHaveCount(3);
+});

@@ -115,4 +115,17 @@ describe("stateOfResult", () => {
     const { edges } = stateOfResult({ summary, path: [7], treeEdges: [7, 8] });
     expect([...edges.keys()]).toEqual([7]);
   });
+
+  it("shows the places of an order, or a cycle", () => {
+    const summary = { msg: "done" };
+    expect(stateOfResult({ summary, order: [2, 0] }).labels).toEqual(
+      new Map([
+        [2, "1"],
+        [0, "2"],
+      ]),
+    );
+    expect(stateOfResult({ summary, cycle: [3] }).edges).toEqual(
+      new Map([[3, "selected"]]),
+    );
+  });
 });
