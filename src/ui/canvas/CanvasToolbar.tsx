@@ -23,6 +23,8 @@ export function CanvasToolbar({
         className="btn"
         disabled={pins.every(Boolean)}
         onClick={() => {
+          // The view follows the graph again, which keeps it in the middle.
+          view.setState({ manual: undefined });
           forceLayout.relayout();
         }}
       >

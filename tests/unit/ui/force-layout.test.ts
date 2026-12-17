@@ -11,6 +11,7 @@ import {
 } from "../../../src/core/commands/index.ts";
 import type { EditorState, Layout } from "../../../src/core/graph.ts";
 import { createEditorStore } from "../../../src/store/editor-store.ts";
+import { problems } from "../../../src/ui/layout/arrange.ts";
 import { startForceLayout } from "../../../src/ui/layout/force-layout.ts";
 import { buildGraph } from "../../support/build-graph.ts";
 import { fakeFrames } from "../../support/fake-frames.ts";
@@ -55,6 +56,16 @@ describe("force layout", () => {
     expect(s().past).toEqual([]);
   });
 
+  it("places the nodes of the same graph when it comes back without positions", () => {
+    const { frames, s, layout } = setup();
+    frames.settle();
+    const after = { graph: PATH, layout: new Map() };
+    s().dispatch(replaceGraph(s().editor, after, "import"));
+    expect(layout().size).toBe(4);
+    frames.settle();
+    expect(closest(layout())).toBeGreaterThan(50);
+  });
+
   it("opens a saved layout exactly as it was", () => {
     const saved = setup();
     saved.frames.settle();
@@ -74,8 +85,13 @@ describe("force layout", () => {
     store.subscribe((now, before) => {
       if (now.editor !== before.editor) writes++;
     });
-    frames.tick();
-    expect(writes).toBe(1);
+    let most = 0;
+    while (frames.pending() > 0) {
+      writes = 0;
+      frames.tick();
+      most = Math.max(most, writes);
+    }
+    expect(most).toBe(1);
   });
 
   it("gives the same result for the same graph", () => {
@@ -94,13 +110,18 @@ describe("force layout", () => {
 
   it("runs lightly when the structure changes", () => {
     const { frames, s, layout } = setup();
-    const full = frames.settle();
+    frames.settle();
+    const before = layout();
     s().dispatch(addNode(s().editor, "canvas"));
     s().dispatch(addEdge(s().editor, "canvas", 3, 4));
     expect(layout().has(4)).toBe(true);
-    const light = frames.settle();
-    expect(light).toBeGreaterThan(0);
-    expect(light).toBeLessThan(full);
+    expect(frames.settle()).toBeGreaterThan(0);
+    for (const [id, { x, y }] of before) {
+      const now = layout().get(id);
+      expect(Math.hypot(x - (now?.x ?? NaN), y - (now?.y ?? NaN))).toBeLessThan(
+        100,
+      );
+    }
   });
 
   it("leaves a node added at a point where it is, until an edge reaches it", () => {
@@ -154,11 +175,70 @@ describe("force layout", () => {
     expect(layout().get(1)).not.toEqual(neighbor);
     expect(frames.pending()).toBe(1);
 
-    s().dispatch(setPinned(s().editor, "canvas", [0], true));
+    // Dropped without a pin: it stays there while the others make room (D40).
+    s().dispatch(
+      moveNodes(s().editor, "canvas", new Map([[0, { x: 610, y: 5 }]])),
+    );
     force.endDrag();
-    frames.settle();
-    expect(layout().get(0)).toEqual({ x: 600, y: 0, pinned: true });
+    expect(frames.settle()).toBeGreaterThan(1);
+    expect(layout().get(0)).toEqual({ x: 610, y: 5, pinned: false });
     expect(s().layoutRunning).toBe(false);
+  });
+
+  it("lets a node move again when it is unpinned", () => {
+    const { frames, s, layout } = setup();
+    frames.settle();
+    const far = { x: 2000, y: 0, pinned: true };
+    s().dispatch(moveNodes(s().editor, "canvas", new Map([[3, far]])));
+    expect(frames.pending()).toBe(0);
+    s().dispatch(setPinned(s().editor, "canvas", [3], false));
+    frames.settle();
+    expect(layout().get(3)?.x).toBeLessThan(1500);
+  });
+
+  it("a pin set while nodes glide to their places holds from there", () => {
+    const { frames, s, force, layout } = setup();
+    frames.settle();
+    s().dispatch(
+      moveNodes(s().editor, "canvas", new Map([[1, { x: 900, y: 900 }]])),
+    );
+    force.relayout();
+    const start = layout().get(1);
+    while (layout().get(1) === start || layout().get(1)?.x === 900)
+      frames.tick();
+    s().dispatch(setPinned(s().editor, "canvas", [1], true));
+    const held = layout().get(1);
+    frames.settle();
+    expect(layout().get(1)).toEqual(held);
+  });
+
+  it("typing untangles the drawing, and leaves a clear one nearly as it was", () => {
+    const { frames, s, layout } = setup();
+    frames.settle();
+    const before = layout();
+    s().setText("5 4\n0 1\n1 2\n2 3\n3 4");
+    frames.settle();
+    for (const [id, { x, y }] of before) {
+      const now = layout().get(id);
+      expect(Math.hypot(x - (now?.x ?? NaN), y - (now?.y ?? NaN))).toBeLessThan(
+        150,
+      );
+    }
+
+    // Two paths that cross, as they might after many edits.
+    const tangled = new Map(
+      [
+        [0, 0],
+        [300, 300],
+        [300, 0],
+        [0, 300],
+        [600, 150],
+      ].map(([x = 0, y = 0], id) => [id, { x, y }]),
+    );
+    s().dispatch(moveNodes(s().editor, "canvas", tangled));
+    s().setText("5 4\n0 1\n2 3\n1 2\n1 4");
+    frames.settle();
+    expect(problems(s().editor.graph, layout())).toBe(0);
   });
 
   it("drops the drag when the graph changes under it", () => {

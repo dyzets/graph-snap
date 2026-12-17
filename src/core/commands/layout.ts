@@ -13,8 +13,8 @@ function withPositions(s: EditorState, positions: Positions): EditorState {
 }
 
 /**
- * Moves nodes to new positions. A node keeps its pinned state unless the position sets it,
- * as dragging does (spec 3.2). A whole drag is one MoveNodes: `state` is the state when it
+ * Moves nodes to new positions. A node keeps its pinned state unless the position sets it.
+ * A whole drag is one MoveNodes: `state` is the state when it
  * started, so undo goes back there. Force layout never creates one (D17).
  */
 export function moveNodes(

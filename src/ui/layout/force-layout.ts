@@ -1,32 +1,32 @@
-import {
-  forceCollide,
-  forceLink,
-  forceManyBody,
-  forceSimulation,
-  forceX,
-  forceY,
-  type SimulationLinkDatum,
-  type SimulationNodeDatum,
-} from "d3-force";
-import type { EditorState, Graph, NodeId } from "../../core/graph.ts";
+import type {
+  EditorState,
+  Graph,
+  GraphEdge,
+  NodeId,
+} from "../../core/graph.ts";
 import { placeNodes, type Point } from "../../core/place-nodes.ts";
-import type { EditorStore } from "../../store/editor-store.ts";
+import type {
+  EditorStore,
+  EditorStoreState,
+} from "../../store/editor-store.ts";
+import {
+  adjust,
+  arrange,
+  canArrange,
+  type Positions,
+  type Search,
+} from "./arrange.ts";
+import { ALPHA_MIN, type LayoutSimulation, simulate } from "./forces.ts";
 
-/** Below this the layout has settled and stops (spec 3.2). */
-const ALPHA_MIN = 0.01;
 const FULL_ALPHA = 1;
 /** For small changes: makes room without rearranging the drawing. */
 const LIGHT_ALPHA = 0.3;
-/** A new graph settles in about 70 frames instead of 200. */
+/** The live forces settle in about 30 frames instead of 100. */
 const TICKS_PER_FRAME = 3;
-
-const LINK_DISTANCE = 130;
-const REPULSION = -2000;
-/** Without a limit, separate components and large graphs end up far too spread out. */
-const REPULSION_REACH = 260;
-const COLLISION_RADIUS = 28;
-/** Keeps separate components from drifting apart. */
-const GRAVITY = 0.05;
+/** How long nodes take to glide to a new arrangement. */
+const GLIDE_FRAMES = 30;
+/** Time per frame for finding an arrangement; only the pace depends on it. */
+const SEARCH_MS = 8;
 
 export interface ForceLayoutOptions {
   /** Where nodes without neighbors appear: the middle of the visible canvas. */
@@ -46,14 +46,27 @@ export interface ForceLayout {
   dispose(): void;
 }
 
-interface SimNode extends SimulationNodeDatum {
-  readonly id: NodeId;
-  x: number;
-  y: number;
-}
+type FindPositions = typeof arrange;
+
+type Job =
+  /** Forces at work, during a drag and after small changes. */
+  | { readonly kind: "live"; readonly simulation: LayoutSimulation }
+  /** Looking for an arrangement; nothing moves yet. */
+  | {
+      readonly kind: "search";
+      readonly find: FindPositions;
+      readonly search: Search;
+    }
+  | {
+      readonly kind: "glide";
+      readonly find: FindPositions;
+      readonly from: Positions;
+      readonly to: Positions;
+      frame: number;
+    };
 
 /**
- * Places new nodes and runs d3-force whenever the structure changes. Positions go straight
+ * Keeps the nodes that are not pinned in clear positions (spec 3.2). Positions go straight
  * to the store, once per frame, without commands or history (D17).
  */
 export function startForceLayout(
@@ -66,118 +79,157 @@ export function startForceLayout(
     },
   }: ForceLayoutOptions = {},
 ): ForceLayout {
-  const links = forceLink<SimNode, SimulationLinkDatum<SimNode>>().distance(
-    LINK_DISTANCE,
-  );
-  const pullX = forceX<SimNode>().strength(GRAVITY);
-  const pullY = forceY<SimNode>().strength(GRAVITY);
-  // d3's own timer is stopped: frames are driven here, to write once per frame.
-  const simulation = forceSimulation<SimNode>()
-    .stop()
-    .alpha(0)
-    .force("link", links)
-    .force(
-      "repulsion",
-      forceManyBody<SimNode>().strength(REPULSION).distanceMax(REPULSION_REACH),
-    )
-    .force("collision", forceCollide<SimNode>(COLLISION_RADIUS))
-    .force("x", pullX)
-    .force("y", pullY);
-
-  let seen: EditorState | undefined;
+  let seen: EditorStoreState | undefined;
   let writing = false;
   let frame: number | undefined;
-  let drag: { readonly id: NodeId; readonly point: Point } | undefined;
+  let job: Job | undefined;
+  let dragging = false;
+  /**
+   * The node being dragged. After the drag it stays where it was dropped until the others
+   * have made room, so that it does not slip out of the user's hand (D40).
+   */
+  let held: { readonly id: NodeId; readonly point: Point } | undefined;
 
-  const write = (positions: ReadonlyMap<NodeId, Point>): void => {
+  const write = (positions: Positions): void => {
     writing = true;
     store.getState().updateLayout(positions);
     writing = false;
-    seen = store.getState().editor;
+    seen = store.getState();
   };
 
-  /** Copies positions and pins from the store into d3. */
-  const load = ({ graph, layout }: EditorState): void => {
-    const nodes: SimNode[] = [];
-    for (const id of graph.nodes.keys()) {
-      const { x, y, pinned } = layout.get(id) ?? { x: 0, y: 0, pinned: false };
-      const held = drag?.id === id ? drag.point : pinned ? { x, y } : undefined;
-      nodes.push({
-        id,
-        x,
-        y,
-        ...(held === undefined ? {} : { fx: held.x, fy: held.y }),
-      });
-    }
-    simulation.nodes(nodes);
-    // NodeIds are 0..n−1 in order, so they are also d3's default link indices.
-    links.links(
-      [...graph.edges.values()]
-        .filter(({ u, v }) => u !== v)
-        .map(({ u, v }) => ({ source: u, target: v })),
-    );
-  };
-
-  const step = (): void => {
-    frame = undefined;
-    simulation.tick(TICKS_PER_FRAME);
-    write(new Map(simulation.nodes().map(({ id, x, y }) => [id, { x, y }])));
-    if (drag === undefined && simulation.alpha() < ALPHA_MIN) {
-      store.getState().setLayoutRunning(false);
-    } else {
-      // A listener may have started a frame already, by changing the graph.
-      frame ??= requestFrame(step);
-    }
-  };
-
-  const run = (alpha: number): void => {
-    const nodes = simulation.nodes();
-    if (nodes.length === 0) return;
-    // Pulling towards the middle of the drawing, not a fixed point, keeps it in place.
-    pullX.x(nodes.reduce((sum, { x }) => sum + x, 0) / nodes.length);
-    pullY.y(nodes.reduce((sum, { y }) => sum + y, 0) / nodes.length);
-    simulation.alpha(Math.max(simulation.alpha(), alpha));
+  const begin = (next: Job): void => {
+    job = next;
     store.getState().setLayoutRunning(true);
+    // A listener may have started a frame already, by changing the graph.
     frame ??= requestFrame(step);
   };
 
   const halt = (): void => {
     if (frame !== undefined) cancelFrame(frame);
     frame = undefined;
-    simulation.alpha(0);
+    job = undefined;
+    held = undefined;
+    dragging = false;
     store.getState().setLayoutRunning(false);
   };
 
-  const sync = (): void => {
-    const { editor } = store.getState();
-    const before = seen;
-    if (writing || editor === before) return;
-    seen = editor;
+  const runLive = (alpha: number): void => {
+    const { graph, layout } = store.getState().editor;
+    const fixed = new Map<NodeId, Point>(pinnedIn(layout));
+    if (held !== undefined) fixed.set(held.id, held.point);
+    const simulation = simulate(graph, layout, fixed)
+      .alpha(alpha)
+      .alphaTarget(dragging ? LIGHT_ALPHA : 0);
+    begin({ kind: "live", simulation });
+  };
 
-    const sameNodes =
-      before !== undefined &&
-      before.graph.nodes.size === editor.graph.nodes.size;
-    const sameEdges =
-      before !== undefined && hasSameEdges(before.graph, editor.graph);
-    const sameStructure = sameNodes && sameEdges;
-    if (sameStructure && editor.layout === before.layout) return;
-    if (!sameStructure && drag !== undefined) {
-      // The dragged node may be gone, or have another id.
-      drag = undefined;
-      simulation.alphaTarget(0);
+  const runSearch = (find: FindPositions): void => {
+    const { graph, layout } = store.getState().editor;
+    held = undefined;
+    if (!canArrange(graph)) {
+      runLive(find === arrange ? FULL_ALPHA : LIGHT_ALPHA);
+      return;
     }
+    const search = find(graph, layout, pinnedIn(layout));
+    begin({ kind: "search", find, search });
+  };
+
+  const step = (): void => {
+    frame = undefined;
+    if (job === undefined) return;
+    switch (job.kind) {
+      case "live": {
+        const { simulation } = job;
+        simulation.tick(TICKS_PER_FRAME);
+        write(
+          new Map(simulation.nodes().map(({ id, x, y }) => [id, { x, y }])),
+        );
+        if (!dragging && simulation.alpha() < ALPHA_MIN) {
+          halt();
+          return;
+        }
+        break;
+      }
+      case "search": {
+        const { find, search } = job;
+        const end = performance.now() + SEARCH_MS;
+        let result = search.next();
+        while (result.done !== true && performance.now() < end) {
+          result = search.next();
+        }
+        if (result.done === true) {
+          const from = store.getState().editor.layout;
+          job = { kind: "glide", find, from, to: result.value, frame: 0 };
+        }
+        break;
+      }
+      case "glide": {
+        job.frame++;
+        write(between(job.from, job.to, job.frame / GLIDE_FRAMES));
+        if (job.frame >= GLIDE_FRAMES) {
+          halt();
+          return;
+        }
+        break;
+      }
+    }
+    frame ??= requestFrame(step);
+  };
+
+  const sync = (): void => {
+    const now = store.getState();
+    const before = seen;
+    const { editor } = now;
+    if (writing || editor === before?.editor) return;
+    seen = now;
+
+    // An import may bring the same graph without its positions.
+    const complete = editor.layout.size === editor.graph.nodes.size;
+    if (
+      complete &&
+      before !== undefined &&
+      sameStructure(before.editor, editor)
+    ) {
+      if (editor.layout !== before.editor.layout) layoutChanged(before.editor);
+      return;
+    }
+    // The dragged node may be gone, or have another id.
+    held = undefined;
+    dragging = false;
 
     const placed = placeNodes(editor.graph, editor.layout, viewCenter());
     if (placed.size > 0) write(placed);
-    const current = store.getState().editor;
-    load(current);
+    const n = editor.graph.nodes.size;
+    if (n === 0) halt();
+    else if (placed.size === n) runSearch(arrange);
+    else if (before === undefined) {
+      // A saved graph opens exactly as it was left.
+      if (placed.size > 0) runLive(LIGHT_ALPHA);
+    } else if (isNewText(before, now)) {
+      runSearch(
+        keepsHalf(before.editor.graph, editor.graph) ? adjust : arrange,
+      );
+    } else if (
+      placed.size > 0 ||
+      // A node added by double-click stays where it was put: alone, it changes nothing
+      // for the others.
+      !hasSameEdges(before.editor.graph, editor.graph)
+    ) {
+      runLive(LIGHT_ALPHA);
+    }
+  };
 
-    if (current.graph.nodes.size === 0) halt();
-    else if (placed.size === current.graph.nodes.size) run(FULL_ALPHA);
-    // A saved graph opens exactly as it was left, and a node added by double-click stays
-    // where it was put: alone, it changes nothing for the others.
-    else if (placed.size > 0 || (before !== undefined && !sameEdges)) {
-      run(LIGHT_ALPHA);
+  /** Pins, dropped nodes, and their undo. */
+  const layoutChanged = (before: EditorState): void => {
+    if (held !== undefined) {
+      const { x, y } =
+        store.getState().editor.layout.get(held.id) ?? held.point;
+      held = { id: held.id, point: { x, y } };
+    }
+    if (job?.kind === "live") runLive(job.simulation.alpha());
+    else if (job !== undefined) runSearch(job.find);
+    else if (hasUnpinned(before, store.getState().editor)) {
+      runLive(LIGHT_ALPHA);
     }
   };
 
@@ -186,24 +238,26 @@ export function startForceLayout(
 
   return {
     relayout: () => {
-      run(FULL_ALPHA);
+      if (store.getState().editor.graph.nodes.size > 0) runSearch(arrange);
     },
     dragTo: (id, point) => {
-      const node = simulation.nodes()[id];
-      if (node === undefined) return;
-      const starting = drag?.id !== id;
-      drag = { id, point };
+      if (!store.getState().editor.graph.nodes.has(id)) return;
+      const starting = !dragging || held?.id !== id;
+      held = { id, point };
+      dragging = true;
+      const node =
+        job?.kind === "live" ? job.simulation.nodes()[id] : undefined;
+      if (starting || node === undefined) {
+        runLive(LIGHT_ALPHA);
+        return;
+      }
       node.fx = point.x;
       node.fy = point.y;
-      if (!starting) return;
-      simulation.alphaTarget(LIGHT_ALPHA);
-      run(LIGHT_ALPHA);
     },
     endDrag: () => {
-      if (drag === undefined) return;
-      drag = undefined;
-      simulation.alphaTarget(0);
-      load(store.getState().editor);
+      if (!dragging) return;
+      dragging = false;
+      if (job?.kind === "live") job.simulation.alphaTarget(0);
     },
     dispose: () => {
       unsubscribe();
@@ -211,6 +265,49 @@ export function startForceLayout(
     },
   };
 }
+
+const pinnedIn = (layout: EditorState["layout"]): Positions =>
+  new Map([...layout].filter(([, { pinned }]) => pinned));
+
+/** Starts and ends slowly; `part` goes from 0 to 1. */
+function between(from: Positions, to: Positions, part: number): Positions {
+  const t = part * part * (3 - 2 * part);
+  return new Map(
+    [...to].map(([id, end]) => {
+      const start = from.get(id) ?? end;
+      const x = start.x + (end.x - start.x) * t;
+      const y = start.y + (end.y - start.y) * t;
+      return [id, part >= 1 ? end : { x, y }];
+    }),
+  );
+}
+
+/** Whether the change came from typing, pasting, an import or a link, and not from undo. */
+function isNewText(before: EditorStoreState, now: EditorStoreState): boolean {
+  const origin = now.past.at(-1)?.command.origin;
+  return (
+    now.past !== before.past &&
+    now.future.length === 0 &&
+    (origin === "text" || origin === "import" || origin === "link")
+  );
+}
+
+const endsOf = ({ u, v }: GraphEdge): string => `${String(u)} ${String(v)}`;
+
+/** Whether at least half of the edges were there before, so the drawing is worth keeping. */
+function keepsHalf(before: Graph, after: Graph): boolean {
+  const old = new Set([...before.edges.values()].map(endsOf));
+  const kept = [...after.edges.values()].filter((e) => old.has(endsOf(e)));
+  return 2 * kept.length >= after.edges.size;
+}
+
+const hasUnpinned = (before: EditorState, after: EditorState): boolean =>
+  [...after.layout].some(
+    ([id, { pinned }]) => !pinned && before.layout.get(id)?.pinned === true,
+  );
+
+const sameStructure = (a: EditorState, b: EditorState): boolean =>
+  a.graph.nodes.size === b.graph.nodes.size && hasSameEdges(a.graph, b.graph);
 
 /** Same edge ends: colors, weights and flags do not move nodes. */
 function hasSameEdges(a: Graph, b: Graph): boolean {

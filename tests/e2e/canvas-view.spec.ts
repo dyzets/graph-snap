@@ -43,7 +43,9 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator(".node")).toHaveCount(6);
 });
 
-test("dragging a node moves and pins it in one undo step", async ({ page }) => {
+test("dragging a node moves it in one undo step, without pinning it", async ({
+  page,
+}) => {
   const start = await middle(node(page, 4));
   const other = await middle(node(page, 0));
   // Held off-center: the node must not jump to the pointer.
@@ -56,30 +58,72 @@ test("dragging a node moves and pins it in one undo step", async ({ page }) => {
 
   await settled(page);
   expect(await middle(node(page, 4))).toEqual(dropped);
-  await expect(page.locator(".node:has(.node-pin)")).toHaveText(["5"]);
-  expect(await savedPins(page)).toEqual([
-    false,
-    false,
-    false,
-    false,
-    true,
-    false,
-  ]);
+  await expect(page.locator(".node-pin")).toHaveCount(0);
+  expect(await savedPins(page)).toEqual(Array(6).fill(false));
 
   await page.keyboard.press("Control+z");
   const undone = await middle(node(page, 4));
   expect(undone.x).toBeCloseTo(start.x, 0);
   expect(undone.y).toBeCloseTo(start.y, 0);
-  await expect(page.locator(".node-pin")).toHaveCount(0);
   await page.keyboard.press("Control+Shift+Z");
   expect((await middle(node(page, 4))).x).toBeCloseTo(dropped.x, 0);
 });
 
-test("clicking a node does not move or pin it", async ({ page }) => {
+test("a click pins a node where it is, and the next one unpins it", async ({
+  page,
+}) => {
+  const pinned = page.locator(".node:has(.node-pin)");
   const start = await middle(node(page, 2));
+  // A hand that shakes a little still clicks.
   await drag(page, start, { x: 2, y: 1 });
   expect(await middle(node(page, 2))).toEqual(start);
-  await expect(button(page, en.canvas.unpinAll)).toBeDisabled();
+  await expect(pinned).toHaveText(["3"]);
+
+  // A pinned node can be dragged, stays pinned, and the layout leaves it alone.
+  await drag(page, start, { x: 40, y: -30 });
+  await settled(page);
+  expect(await savedPins(page)).toEqual([
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+  ]);
+
+  const moved = await middle(node(page, 2));
+  await page.mouse.click(moved.x, moved.y);
+  await expect(pinned).toHaveCount(0);
+  await page.keyboard.press("Control+z");
+  await expect(pinned).toHaveText(["3"]);
+});
+
+test("re-layout puts the graph in the middle of the canvas", async ({
+  page,
+}) => {
+  // Out of sight, and at another zoom.
+  const canvas = await page.getByRole("img").boundingBox();
+  if (canvas === null) throw new Error("no canvas");
+  const corner = { x: canvas.x + 20, y: canvas.y + canvas.height - 100 };
+  await page.mouse.move(corner.x, corner.y);
+  await page.mouse.wheel(0, -200);
+  await drag(page, corner, { x: 500, y: -300 });
+
+  await button(page, en.canvas.relayout).click();
+  await settled(page);
+  const at = await Promise.all(
+    [0, 1, 2, 3, 4, 5].map((id) => middle(node(page, id))),
+  );
+  const center = (values: number[]) =>
+    (Math.min(...values) + Math.max(...values)) / 2;
+  expect(center(at.map(({ x }) => x))).toBeCloseTo(
+    canvas.x + canvas.width / 2,
+    0,
+  );
+  expect(center(at.map(({ y }) => y))).toBeCloseTo(
+    canvas.y + canvas.height / 2,
+    0,
+  );
 });
 
 test("the wheel zooms around the pointer and the background pans", async ({

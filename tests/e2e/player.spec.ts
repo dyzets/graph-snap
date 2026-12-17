@@ -126,7 +126,12 @@ test("an edit ends the run, moving a node does not", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(x - 40, y + 40, { steps: 4 });
   await page.mouse.up();
-  await expect(page.locator(".node-pin")).toHaveCount(1);
+  await expect
+    .poll(
+      async () =>
+        (await page.locator('[data-node="4"] .node-circle').boundingBox())?.x,
+    )
+    .toBeCloseTo(node.x - 40, 0);
   await expect(position(page)).toHaveText("Step 1 / 32");
 
   await page.mouse.click(x - 40, y + 40);
