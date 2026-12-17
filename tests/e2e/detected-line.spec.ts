@@ -1,22 +1,13 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
-import { box, expectText, paste } from "./support/text-box.ts";
+import { box, expectText, paste, readDetected } from "./support/text-box.ts";
 
-const line = (page: Page) =>
-  page.getByRole("group", { name: en.detected.heading });
 const header = (page: Page) => page.getByLabel(en.detected.header);
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 
-/** What the line shows, such as "n m header (auto) · 1-indexed · weighted · undirected". */
 const expectDetected = (page: Page, expected: string) =>
-  expect
-    .poll(async () => {
-      const style = await header(page).locator("option:checked").textContent();
-      const items = await line(page).getByRole("button").allTextContents();
-      return [style, ...items].join(" · ");
-    })
-    .toBe(expected);
+  expect.poll(() => readDetected(page)).toBe(expected);
 
 test.beforeEach(async ({ page }) => {
   await page.goto("./");

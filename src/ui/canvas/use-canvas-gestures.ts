@@ -164,6 +164,12 @@ export function useCanvasGestures(
       else abort();
     };
 
+    const onMouseDown = (event: MouseEvent<SVGSVGElement>) => {
+      // A double-click would select a word of the text after the canvas. The first press
+      // stays as it is, because it takes the focus out of the text box.
+      if (event.detail > 1) event.preventDefault();
+    };
+
     const onDoubleClick = (event: MouseEvent<SVGSVGElement>) => {
       // Touch does not edit the structure (D15).
       if (lastPointer.current === "touch") return;
@@ -185,6 +191,7 @@ export function useCanvasGestures(
       onPointerMove,
       onPointerUp,
       onPointerCancel,
+      onMouseDown,
       onDoubleClick,
     };
   }, [session]);

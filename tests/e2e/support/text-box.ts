@@ -5,13 +5,13 @@ export const box = (page: Page) =>
   page.getByRole("textbox", { name: en.input.label });
 
 /** The whole text, one line per row. */
-const text = (page: Page) =>
+export const readText = (page: Page) =>
   box(page)
     .locator(".cm-line")
     .evaluateAll((rows) => rows.map((row) => row.textContent).join("\n"));
 
 export const expectText = (page: Page, expected: string) =>
-  expect.poll(() => text(page)).toBe(expected);
+  expect.poll(() => readText(page)).toBe(expected);
 
 /** Replaces the whole text by a real paste. */
 export async function paste(page: Page, value: string): Promise<void> {
@@ -28,4 +28,17 @@ export async function paste(page: Page, value: string): Promise<void> {
       }),
     );
   }, value);
+}
+
+/** What the "Detected" line shows, such as "n m header (auto) · 1-indexed · …". */
+export async function readDetected(page: Page): Promise<string> {
+  const style = await page
+    .getByLabel(en.detected.header)
+    .locator("option:checked")
+    .textContent();
+  const items = await page
+    .getByRole("group", { name: en.detected.heading })
+    .getByRole("button")
+    .allTextContents();
+  return [style, ...items].join(" · ");
 }
