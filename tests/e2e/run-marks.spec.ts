@@ -104,6 +104,42 @@ test("the legend starts folded on small windows and stays as it was left", async
   await expect(entry).toBeVisible();
 });
 
+test("components have a color and a name of their own, in both themes", async ({
+  page,
+}) => {
+  await paste(page, "5 6\n1 2\n2 1\n2 3\n3 4\n4 3\n5 5");
+  await expect(page.locator(".node")).toHaveCount(5);
+  await button(page, en.input.directed).click();
+  await page
+    .getByRole("combobox", { name: en.player.algorithm })
+    .selectOption(en.algo.scc.name);
+  await button(page, en.player.run).click();
+  await expect(page.locator(".player-position")).toContainText("Step 1 /");
+  await expect(page.locator(".node-component")).toHaveCount(0);
+  await page.keyboard.press("End");
+  await expect(page.locator(".node-component")).toHaveText([
+    "C2",
+    "C2",
+    "C1",
+    "C1",
+    "C3",
+  ]);
+  await expect(legend(page)).toContainText(en.legend.component);
+
+  const fills = () =>
+    page
+      .locator(".node-circle")
+      .evaluateAll((all) => all.map((node) => getComputedStyle(node).fill));
+  for (const theme of [en.header.toDark, en.header.toLight]) {
+    const colors = await fills();
+    expect(new Set(colors).size).toBe(3);
+    expect(colors[0]).toBe(colors[1]);
+    expect(colors[2]).toBe(colors[3]);
+    await button(page, theme).click();
+    await expect.poll(fills).not.toEqual(colors);
+  }
+});
+
 test("a run that is too long marks its tree", async ({ page }) => {
   const edges = Array.from({ length: 10_000 }, (_, i) => {
     const u = i % 2_000;

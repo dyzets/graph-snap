@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { StepEvent } from "../../../src/algorithms/types.ts";
 import { INITIAL_STATE, reduce } from "../../../src/player/state.ts";
-import { edgeMark, nodeMarks } from "../../../src/ui/canvas/run-marks.ts";
+import {
+  COMPONENT_COLORS,
+  componentOf,
+  edgeMark,
+  nodeMarks,
+} from "../../../src/ui/canvas/run-marks.ts";
 
 const after = (...events: StepEvent[]) => events.reduce(reduce, INITIAL_STATE);
 const step: StepEvent = { t: "step", msg: "" };
@@ -35,6 +40,17 @@ describe("marks of a run", () => {
       "run-reached run-current",
       "run-finished run-current",
       "run-finished",
+    ]);
+  });
+
+  it("a node gets the color of its component once it is finished", () => {
+    const open = after({ t: "group", v: 0, group: COMPONENT_COLORS + 1 });
+    const finished = reduce(open, { t: "finish", v: 0 });
+    expect([componentOf(open, 0), nodeMarks(open, 0)]).toEqual([undefined, ""]);
+    // More components than colors: the colors start again, the number does not.
+    expect([componentOf(finished, 0), nodeMarks(finished, 0)]).toEqual([
+      COMPONENT_COLORS + 1,
+      "run-finished component-1",
     ]);
   });
 });

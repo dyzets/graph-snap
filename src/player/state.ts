@@ -61,6 +61,8 @@ export function stateOfResult({
       ),
       ...order.map((v, i): [NodeId, string] => [v, String(i + 1)]),
     ]),
+    // Nodes show their component once they are finished.
+    finished: new Set(groups.keys()),
     groups: new Map(groups.entries()),
   };
 }

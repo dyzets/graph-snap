@@ -110,20 +110,22 @@ test("re-layout puts the graph in the middle of the canvas", async ({
   await drag(page, corner, { x: 500, y: -300 });
 
   await button(page, en.canvas.relayout).click();
-  await settled(page);
-  const at = await Promise.all(
-    [0, 1, 2, 3, 4, 5].map((id) => middle(node(page, id))),
-  );
   const center = (values: number[]) =>
     (Math.min(...values) + Math.max(...values)) / 2;
-  expect(center(at.map(({ x }) => x))).toBeCloseTo(
-    canvas.x + canvas.width / 2,
-    0,
-  );
-  expect(center(at.map(({ y }) => y))).toBeCloseTo(
-    canvas.y + canvas.height / 2,
-    0,
-  );
+  // Not settled(): "saved" may still be there from before the click.
+  await expect(async () => {
+    const at = await Promise.all(
+      [0, 1, 2, 3, 4, 5].map((id) => middle(node(page, id))),
+    );
+    expect(center(at.map(({ x }) => x))).toBeCloseTo(
+      canvas.x + canvas.width / 2,
+      0,
+    );
+    expect(center(at.map(({ y }) => y))).toBeCloseTo(
+      canvas.y + canvas.height / 2,
+      0,
+    );
+  }).toPass({ timeout: 5_000 });
 });
 
 test("the wheel zooms around the pointer and the background pans", async ({

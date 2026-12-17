@@ -10,6 +10,10 @@ export function Legend({
   readonly session: EditorSession;
 }) {
   const visible = useStore(player.state, (s) => s.shown.kind === "run");
+  const components = useStore(
+    player.state,
+    ({ shown }) => shown.kind === "run" && shown.result.groups !== undefined,
+  );
   // Starts folded where it would cover the graph. Kept here, and not in the element, so that
   // the next run leaves it as it is.
   const [open, setOpen] = useState(
@@ -62,6 +66,12 @@ export function Legend({
             strokeDasharray="2 4"
           />
         </Entry>
+        {components && (
+          <Entry text={t("legend.component")}>
+            <circle cx="-7" r="6" fill="var(--blue)" />
+            <circle cx="7" r="6" fill="var(--component-1)" />
+          </Entry>
+        )}
       </ul>
     </details>
   );
