@@ -106,7 +106,7 @@ test("a canvas edit writes the text again and tells about lost lines", async ({
   await expect(page.getByRole("status")).toHaveText(en.input.linesLost);
 
   await page.keyboard.press("ControlOrMeta+z");
-  await expectText(page, "2 1\n1 2");
+  await expectText(page, "2 1\n1 2\noops");
 });
 
 test("text that is too large keeps the graph and is marked", async ({

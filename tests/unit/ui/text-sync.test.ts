@@ -107,7 +107,7 @@ describe("lines with errors lost to a canvas edit (D14)", () => {
 
     clearNotice();
     s().undo();
-    expect(s().textView.text).toBe("2 1\n1 2");
+    expect(s().textView.text).toBe("2 1\n1 2\noops");
     expect(notice()).toBeUndefined();
   });
 

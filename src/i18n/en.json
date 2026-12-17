@@ -17,7 +17,7 @@
     "heading": "Input",
     "label": "Graph as text",
     "placeholder": "Paste or type a graph, such as 3 2 and then one edge per line: 1 2",
-    "linesLost": "The text was written again from the drawing, so its lines with errors are gone."
+    "linesLost": "The text was written again from the drawing, so its lines with errors are gone. Undo brings them back."
   },
   "canvas": {
     "heading": "Graph canvas",
