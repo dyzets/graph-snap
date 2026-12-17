@@ -10,6 +10,9 @@ import { useElementSize } from "./use-element-size.ts";
 import { viewportOf } from "./view-store.ts";
 import { gridBackground, viewportTransform } from "./viewport.ts";
 
+/** Lower right on the circle, where no marker of a run is drawn (D35). */
+const PIN_OFFSET = NODE_RADIUS * Math.SQRT1_2;
+
 /** Draws the graph in the store, and lets the user zoom, pan and drag nodes. */
 export function GraphCanvas({ session }: { readonly session: EditorSession }) {
   const { graph, layout } = useStore(session.store, (s) => s.editor);
@@ -57,6 +60,7 @@ export function GraphCanvas({ session }: { readonly session: EditorSession }) {
                   y={pos.y}
                   label={nodeLabel(graph, node)}
                   color={node.color}
+                  pinned={pos.pinned}
                 />
               )
             );
@@ -113,12 +117,14 @@ const NodeCircle = memo(function NodeCircle({
   y,
   label,
   color,
+  pinned,
 }: {
   readonly id: number;
   readonly x: number;
   readonly y: number;
   readonly label: string;
   readonly color: string | undefined;
+  readonly pinned: boolean;
 }) {
   return (
     <g
@@ -126,8 +132,15 @@ const NodeCircle = memo(function NodeCircle({
       data-node={id}
       transform={`translate(${String(x)} ${String(y)})`}
     >
-      <circle r={NODE_RADIUS} style={{ stroke: color }} />
+      <circle
+        className="node-circle"
+        r={NODE_RADIUS}
+        style={{ stroke: color }}
+      />
       <text dy="0.35em">{label}</text>
+      {pinned && (
+        <circle className="node-pin" cx={PIN_OFFSET} cy={PIN_OFFSET} r={4.5} />
+      )}
     </g>
   );
 });

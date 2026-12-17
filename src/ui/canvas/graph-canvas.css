@@ -51,9 +51,15 @@
   font: 500 13px var(--mono);
 }
 
-.node circle {
+.node-circle {
   fill: var(--panel);
   stroke: var(--edge);
+  stroke-width: 1.5px;
+}
+
+.node-pin {
+  fill: var(--text);
+  stroke: var(--panel);
   stroke-width: 1.5px;
 }
 

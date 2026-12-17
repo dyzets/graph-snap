@@ -6,7 +6,7 @@ const node = (page: Page, id: number) =>
   page.locator(`[data-node="${String(id)}"]`);
 
 async function middle(target: Locator): Promise<{ x: number; y: number }> {
-  const box = await target.locator("circle").boundingBox();
+  const box = await target.locator(".node-circle").boundingBox();
   if (box === null) throw new Error("not visible");
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
@@ -56,6 +56,7 @@ test("dragging a node moves and pins it in one undo step", async ({ page }) => {
 
   await settled(page);
   expect(await middle(node(page, 4))).toEqual(dropped);
+  await expect(page.locator(".node:has(.node-pin)")).toHaveText(["5"]);
   expect(await savedPins(page)).toEqual([
     false,
     false,
@@ -69,6 +70,7 @@ test("dragging a node moves and pins it in one undo step", async ({ page }) => {
   const undone = await middle(node(page, 4));
   expect(undone.x).toBeCloseTo(start.x, 0);
   expect(undone.y).toBeCloseTo(start.y, 0);
+  await expect(page.locator(".node-pin")).toHaveCount(0);
   await page.keyboard.press("Control+Shift+Z");
   expect((await middle(node(page, 4))).x).toBeCloseTo(dropped.x, 0);
 });
