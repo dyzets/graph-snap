@@ -1,11 +1,15 @@
 import { useStore } from "zustand";
 import { t, translate } from "../i18n/index.ts";
 import "./app.css";
+import { CanvasToolbar } from "./canvas/CanvasToolbar.tsx";
 import { GraphCanvas } from "./canvas/GraphCanvas.tsx";
+import "./controls.css";
 import type { EditorSession } from "./editor-session.ts";
+import { useShortcuts } from "./use-shortcuts.ts";
 
 export function App({ session }: { readonly session: EditorSession }) {
-  const { store, notice } = session;
+  const { notice } = session;
+  useShortcuts(session);
   return (
     <div className="app">
       <header className="app-header">
@@ -17,7 +21,8 @@ export function App({ session }: { readonly session: EditorSession }) {
         </p>
       )}
       <main className="app-canvas">
-        <GraphCanvas store={store} />
+        <GraphCanvas session={session} />
+        <CanvasToolbar session={session} />
       </main>
       <Footer session={session} />
     </div>

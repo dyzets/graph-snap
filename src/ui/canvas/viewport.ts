@@ -15,6 +15,10 @@ export interface Viewport {
 /** Room around the outermost node centers for circles, self-loops and weights. */
 const MARGIN = 80;
 const MIN_SCALE = 0.05;
+const MAX_SCALE = 4;
+
+/** Distance between grid dots at normal size. */
+const GRID_STEP = 22;
 
 /** Shows every node. Small graphs stay at their normal size. */
 export function fitViewport(layout: Layout, { width, height }: Size): Viewport {
@@ -43,4 +47,63 @@ export function viewportTransform(
   { width, height }: Size,
 ): string {
   return `translate(${String(width / 2)} ${String(height / 2)}) scale(${String(scale)}) translate(${String(-center.x)} ${String(-center.y)})`;
+}
+
+/** The graph point shown at a canvas pixel. */
+export function toGraphPoint(
+  { center, scale }: Viewport,
+  { width, height }: Size,
+  pixel: Point,
+): Point {
+  return {
+    x: center.x + (pixel.x - width / 2) / scale,
+    y: center.y + (pixel.y - height / 2) / scale,
+  };
+}
+
+/** Zooms so that the graph point under `pixel` stays there. */
+export function zoomAt(
+  viewport: Viewport,
+  size: Size,
+  pixel: Point,
+  factor: number,
+): Viewport {
+  const scale = Math.min(
+    MAX_SCALE,
+    Math.max(MIN_SCALE, viewport.scale * factor),
+  );
+  const fixed = toGraphPoint(viewport, size, pixel);
+  const moved = toGraphPoint({ ...viewport, scale }, size, pixel);
+  return {
+    center: {
+      x: viewport.center.x + fixed.x - moved.x,
+      y: viewport.center.y + fixed.y - moved.y,
+    },
+    scale,
+  };
+}
+
+/** Moves the drawing by a distance in pixels. */
+export function panBy({ center, scale }: Viewport, by: Point): Viewport {
+  return {
+    center: { x: center.x - by.x / scale, y: center.y - by.y / scale },
+    scale,
+  };
+}
+
+/** The dot grid moves and zooms with the graph, but its dots never get too dense. */
+export function gridBackground(
+  { center, scale }: Viewport,
+  { width, height }: Size,
+): { readonly backgroundSize: string; readonly backgroundPosition: string } {
+  let step = GRID_STEP * scale;
+  while (step < GRID_STEP * 0.75) step *= 2;
+  while (step > GRID_STEP * 1.5) step /= 2;
+  // Each dot is in the middle of its tile.
+  const x = width / 2 - center.x * scale - step / 2;
+  const y = height / 2 - center.y * scale - step / 2;
+  return {
+    backgroundSize: `${String(step)}px ${String(step)}px`,
+    backgroundPosition: `${String(x)}px ${String(y)}px`,
+  };
 }

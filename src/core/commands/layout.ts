@@ -13,22 +13,26 @@ function withPositions(s: EditorState, positions: Positions): EditorState {
 }
 
 /**
- * Moves nodes to new positions, keeping each node's pinned state. A whole drag, from
- * press to release, is one MoveNodes. Force layout never creates one (D17).
+ * Moves nodes to new positions. A node keeps its pinned state unless the position sets it,
+ * as dragging does (spec 3.2). A whole drag is one MoveNodes: `state` is the state when it
+ * started, so undo goes back there. Force layout never creates one (D17).
  */
 export function moveNodes(
   state: EditorState,
   origin: CommandOrigin,
-  to: ReadonlyMap<NodeId, { readonly x: number; readonly y: number }>,
+  to: ReadonlyMap<
+    NodeId,
+    { readonly x: number; readonly y: number; readonly pinned?: boolean }
+  >,
 ): Command {
   const before = new Map<NodeId, NodePos | undefined>();
   const after = new Map<NodeId, NodePos>();
-  for (const [id, { x, y }] of to) {
+  for (const [id, { x, y, pinned }] of to) {
     if (!state.graph.nodes.has(id))
       throw new Error(`Node ${String(id)} does not exist`);
     const old = state.layout.get(id);
     before.set(id, old);
-    after.set(id, { x, y, pinned: old?.pinned ?? false });
+    after.set(id, { x, y, pinned: pinned ?? old?.pinned ?? false });
   }
   return commandPair(
     { label: "command.moveNodes", origin, affects: "layout" },

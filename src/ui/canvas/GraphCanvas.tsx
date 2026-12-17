@@ -2,17 +2,23 @@ import { memo, useMemo, useRef } from "react";
 import { useStore } from "zustand";
 import { nodeLabel } from "../../core/node-label.ts";
 import { t } from "../../i18n/index.ts";
-import type { EditorStore } from "../../store/editor-store.ts";
+import type { EditorSession } from "../editor-session.ts";
 import { type EdgeShape, edgeShapes, NODE_RADIUS } from "./edge-geometry.ts";
 import "./graph-canvas.css";
+import { useCanvasGestures } from "./use-canvas-gestures.ts";
 import { useElementSize } from "./use-element-size.ts";
-import { fitViewport, viewportTransform } from "./viewport.ts";
+import { viewportOf } from "./view-store.ts";
+import { gridBackground, viewportTransform } from "./viewport.ts";
 
-/** Draws the graph in the store, scaled to fit. */
-export function GraphCanvas({ store }: { readonly store: EditorStore }) {
-  const { graph, layout } = useStore(store, (s) => s.editor);
+/** Draws the graph in the store, and lets the user zoom, pan and drag nodes. */
+export function GraphCanvas({ session }: { readonly session: EditorSession }) {
+  const { graph, layout } = useStore(session.store, (s) => s.editor);
+  const view = useStore(session.view);
   const svg = useRef<SVGSVGElement>(null);
   const size = useElementSize(svg);
+  const viewport =
+    size === undefined ? undefined : viewportOf(view, layout, size);
+  const gestures = useCanvasGestures(svg, session);
   const shapes = useMemo(() => edgeShapes(graph, layout), [graph, layout]);
 
   return (
@@ -20,13 +26,15 @@ export function GraphCanvas({ store }: { readonly store: EditorStore }) {
       ref={svg}
       className="graph-canvas"
       role="img"
+      style={size && viewport ? gridBackground(viewport, size) : undefined}
+      {...gestures}
       aria-label={t("canvas.label", {
         nodes: t("graph.nodes", { count: graph.nodes.size }),
         edges: t("graph.edges", { count: graph.edges.size }),
       })}
     >
-      {size !== undefined && (
-        <g transform={viewportTransform(fitViewport(layout, size), size)}>
+      {size && viewport && (
+        <g transform={viewportTransform(viewport, size)}>
           {shapes.map((shape) => (
             <EdgeLine
               key={shape.id}

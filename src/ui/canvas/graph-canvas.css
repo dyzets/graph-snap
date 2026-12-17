@@ -4,7 +4,21 @@
   height: 100%;
   background-color: var(--panel);
   background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+  cursor: grab;
+  /* The canvas handles touch itself: the page must not scroll while a node is dragged. */
+  touch-action: none;
+}
+
+.graph-canvas:active {
+  cursor: grabbing;
+}
+
+.canvas-toolbar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
 }
 
 .graph-canvas text {
