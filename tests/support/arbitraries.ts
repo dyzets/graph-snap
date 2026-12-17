@@ -1,10 +1,13 @@
 import * as fc from "fast-check";
 import type {
   EdgeId,
+  EditorState,
   Graph,
   GraphEdge,
   GraphNode,
+  Layout,
   NodeId,
+  NodePos,
 } from "../../src/core/graph.ts";
 
 export interface GraphArbOptions {
@@ -113,4 +116,34 @@ export function graphArb(options: GraphArbOptions = {}): fc.Arbitrary<Graph> {
         };
       });
   });
+}
+
+const coordArb = fc.integer({ min: -2000, max: 2000 });
+
+/** A layout that places some of the graph's nodes and leaves others unplaced (spec 6.1). */
+export function layoutArb(graph: Graph): fc.Arbitrary<Layout> {
+  const n = graph.nodes.size;
+  return fc
+    .array(
+      fc.option(fc.record({ x: coordArb, y: coordArb, pinned: fc.boolean() })),
+      {
+        minLength: n,
+        maxLength: n,
+      },
+    )
+    .map((slots) => {
+      const layout = new Map<NodeId, NodePos>();
+      slots.forEach((pos, id) => {
+        if (pos !== null) layout.set(id, pos);
+      });
+      return layout;
+    });
+}
+
+export function editorStateArb(
+  options: GraphArbOptions = {},
+): fc.Arbitrary<EditorState> {
+  return graphArb(options).chain((graph) =>
+    layoutArb(graph).map((layout) => ({ graph, layout })),
+  );
 }
