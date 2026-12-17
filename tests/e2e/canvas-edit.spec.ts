@@ -52,6 +52,8 @@ test("double-click on the background adds a node there", async ({ page }) => {
   expect(added.y).toBeCloseTo(spot.y, 0);
   await page.keyboard.press("Control+z");
   await expect(nodes(page)).toHaveCount(6);
+  // The browser must not select the text next to the canvas.
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("");
 });
 
 test("shift-drag adds an edge and opens its weight", async ({ page }) => {
