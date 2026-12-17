@@ -17,7 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:nightly": "FC_RUNS=10000 vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "size": "node scripts/check-bundle-size.js"
   },
   "dependencies": {
     "i18next": "^27.2.13",

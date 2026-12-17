@@ -147,7 +147,7 @@ export default defineConfig(
   },
   {
     name: "graph-snap/node",
-    files: ["*.{js,ts}", "tests/**/*.ts"],
+    files: ["*.{js,ts}", "scripts/**/*.js", "tests/**/*.ts"],
     languageOptions: { globals: globals.node },
   },
   {
