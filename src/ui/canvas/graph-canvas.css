@@ -217,6 +217,65 @@
   fill: var(--blue);
 }
 
+/*
+ * A step flows into the next one. Shorter than a step at the highest speed (250 ms), so
+ * that playing never falls behind.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .animated .edge {
+    transition: color 200ms ease-out;
+  }
+
+  .animated .edge-line {
+    transition: stroke-width 200ms ease-out;
+  }
+
+  .animated .node-circle {
+    transition:
+      fill 200ms ease-out,
+      stroke 200ms ease-out,
+      stroke-width 200ms ease-out;
+  }
+
+  .animated .node text {
+    transition: fill 200ms ease-out;
+  }
+
+  .animated .node-ring {
+    animation: mark-grow 200ms ease-out;
+  }
+
+  .animated .node-halo {
+    animation: mark-close-in 200ms ease-out;
+  }
+
+  .animated .node-value {
+    animation: value-rise 200ms ease-out;
+  }
+}
+
+/* Around the middle of the node, which is where its coordinates start. */
+@keyframes mark-grow {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes mark-close-in {
+  from {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes value-rise {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+
 .legend {
   position: absolute;
   bottom: 12px;

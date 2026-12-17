@@ -32,6 +32,9 @@ const looks = (page: Page) =>
     };
   });
 
+// These tests read the final look of a step, not a moment on the way there.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 test.beforeEach(async ({ page }) => {
   await page.goto("./");
   await expect(box(page)).toBeVisible();
