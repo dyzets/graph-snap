@@ -7,6 +7,7 @@ import type {
   NodePos,
 } from "./graph.ts";
 import type { I18nMessage } from "./i18n-key.ts";
+import { MAX_EDGES, MAX_NODES } from "./limits.ts";
 
 // The persisted form shared by links, localStorage and JSON files (spec 6.2). Changing it
 // means a new `v` and a migrate function in share/; old links must keep opening.
@@ -28,11 +29,6 @@ export interface GraphJSON {
   readonly labels?: readonly (string | null)[];
   readonly colors?: readonly (string | null)[];
 }
-
-// Links are untrusted and `n` is only a number: without a limit a tiny link could ask for
-// a billion nodes and freeze the tab (D31).
-export const MAX_NODES = 2_000;
-export const MAX_EDGES = 10_000;
 
 // Colors end up in SVG attributes, where url(...) could cause an outside request (D31).
 const COLOR = /^#[0-9a-f]{6}$/i;

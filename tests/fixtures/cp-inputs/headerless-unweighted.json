@@ -1,0 +1,11 @@
+{
+  "source": "https://atcoder.jp/contests/abc288/tasks/abc288_c",
+  "derived": "first line (the header) removed",
+  "expected": {
+    "header": "none",
+    "indexBase": 1,
+    "weighted": false,
+    "nodes": 6,
+    "edges": 7
+  }
+}

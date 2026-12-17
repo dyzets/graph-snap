@@ -2,10 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   decodeGraphJSON,
   encodeGraphJSON,
-  MAX_EDGES,
-  MAX_NODES,
 } from "../../../src/core/graph-json.ts";
 import type { EditorState } from "../../../src/core/graph.ts";
+import { MAX_EDGES, MAX_NODES } from "../../../src/core/limits.ts";
 import en from "../../../src/i18n/en.json" with { type: "json" };
 import { buildGraph } from "../../support/build-graph.ts";
 import { snapshot } from "../../support/editor-state.ts";

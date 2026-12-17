@@ -1,0 +1,11 @@
+{
+  "source": "https://atcoder.jp/contests/abc240/tasks/abc240_e",
+  "derived": "first line (the header) removed",
+  "expected": {
+    "header": "none",
+    "indexBase": 1,
+    "weighted": false,
+    "nodes": 5,
+    "edges": 4
+  }
+}

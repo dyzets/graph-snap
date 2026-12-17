@@ -1,0 +1,10 @@
+{
+  "source": "https://oj.vnoi.info/problem/graph_",
+  "expected": {
+    "header": "n-m",
+    "indexBase": 1,
+    "weighted": false,
+    "nodes": 10,
+    "edges": 12
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "source": "https://atcoder.jp/contests/abc126/tasks/abc126_d",
+  "expected": {
+    "header": "n",
+    "indexBase": 1,
+    "weighted": true,
+    "nodes": 5,
+    "edges": 4
+  }
+}

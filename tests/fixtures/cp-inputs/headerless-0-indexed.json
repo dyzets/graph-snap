@@ -1,0 +1,11 @@
+{
+  "source": "https://atcoder.jp/contests/practice2/tasks/practice2_g",
+  "derived": "first line (the header) removed",
+  "expected": {
+    "header": "none",
+    "indexBase": 0,
+    "weighted": false,
+    "nodes": 6,
+    "edges": 7
+  }
+}

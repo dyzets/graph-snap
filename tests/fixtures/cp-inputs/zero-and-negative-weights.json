@@ -1,0 +1,10 @@
+{
+  "source": "https://atcoder.jp/contests/abc218/tasks/abc218_e",
+  "expected": {
+    "header": "n-m",
+    "indexBase": 1,
+    "weighted": true,
+    "nodes": 3,
+    "edges": 3
+  }
+}
