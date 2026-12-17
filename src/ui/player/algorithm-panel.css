@@ -99,6 +99,25 @@
   border-top: 1px solid var(--line);
 }
 
+/* The step that was current moves down into the list. */
+@media (prefers-reduced-motion: no-preference) {
+  .step-history li:first-child {
+    animation: step-down 200ms ease-out;
+  }
+
+  .pseudocode li,
+  .node-table tr {
+    transition: background-color 200ms ease-out;
+  }
+}
+
+@keyframes step-down {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+
 .step-history-number {
   flex: none;
   min-width: 2ch;

@@ -2,6 +2,7 @@ import { memo, useMemo, useRef } from "react";
 import { useStore } from "zustand";
 import { nodeLabel } from "../../core/node-label.ts";
 import { t } from "../../i18n/index.ts";
+import { INITIAL_STATE } from "../../player/state.ts";
 import type { EditorSession } from "../editor-session.ts";
 import { useRunState } from "../player/use-run-state.ts";
 import { type EdgeShape, edgeShapes, NODE_RADIUS } from "./edge-geometry.ts";
@@ -16,11 +17,18 @@ import { gridBackground, viewportTransform } from "./viewport.ts";
 /** Lower right on the circle, where no marker of a run is drawn (D35). */
 const PIN_OFFSET = NODE_RADIUS * Math.SQRT1_2;
 
+/** The size that has to stay smooth (spec 8.1). A jump can change every mark at once. */
+const MAX_ANIMATED = 1_200;
+
 /** Draws the graph in the store with the marks of a run, and lets the user edit it (3.2). */
 export function GraphCanvas({ session }: { readonly session: EditorSession }) {
   const { graph, layout } = useStore(session.store, (s) => s.editor);
   const view = useStore(session.view);
   const run = useRunState(session);
+  // Only during a run, so that edits show at once.
+  const animated =
+    run !== INITIAL_STATE &&
+    graph.nodes.size + graph.edges.size <= MAX_ANIMATED;
   const svg = useRef<SVGSVGElement>(null);
   const size = useElementSize(svg);
   const viewport =
@@ -39,7 +47,7 @@ export function GraphCanvas({ session }: { readonly session: EditorSession }) {
     <>
       <svg
         ref={svg}
-        className="graph-canvas"
+        className={classes("graph-canvas", animated && "animated")}
         role="img"
         style={size && viewport ? gridBackground(viewport, size) : undefined}
         {...gestures}
@@ -208,7 +216,8 @@ const NodeCircle = memo(function NodeCircle({
       )}
       <text dy="0.35em">{label}</text>
       {value !== undefined && (
-        <text className="node-value" y={-NODE_RADIUS - 16}>
+        // A new element for a new value, so that it appears again.
+        <text key={value} className="node-value" y={-NODE_RADIUS - 16}>
           {value}
         </text>
       )}
