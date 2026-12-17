@@ -154,7 +154,9 @@
     "ds": {
       "queue": "Queue",
       "stack": "Stack, top first",
-      "priorityQueue": "Priority queue, (dist, node)"
+      "priorityQueue": "Priority queue, (dist, node)",
+      "nextEdges": "Next edges, (weight, u–v)",
+      "sets": "Sets, newest first"
     },
     "table": {
       "d": "d[]",
@@ -168,7 +170,9 @@
       "forward": "Forward edge: it leads to a descendant that was visited before.",
       "cross": "Cross edge: it leads to a finished node in another branch.",
       "longer": "There is another way that is not longer.",
-      "notOnPath": "Not on the path to the target."
+      "notOnPath": "Not on the path to the target.",
+      "cycle": "Its ends are already connected, so it would close a cycle.",
+      "selfLoop": "A self-loop cannot be in a tree."
     },
     "bfs": {
       "name": "BFS",
@@ -217,7 +221,8 @@
       "summary": "The stack is empty. Nodes visited from {{source}}: {{visited}} of {{n}}."
     },
     "warning": {
-      "unweighted": "Unweighted graph: every edge has weight 1."
+      "unweighted": "Unweighted graph: every edge has weight 1.",
+      "disconnected": "The graph is disconnected, so the result is a forest with one tree per part."
     },
     "dijkstra": {
       "name": "Dijkstra",
@@ -242,6 +247,26 @@
       "summary": "The queue is empty. Nodes reached from {{source}}: {{reached}} of {{n}}.",
       "path": "Shortest path from {{source}} to {{target}}: {{path}}, length {{d}}.",
       "noPath": "The queue is empty: no path leads from {{source}} to {{target}}."
+    },
+    "kruskal": {
+      "name": "Kruskal",
+      "code": {
+        "init": "put every node in its own set",
+        "sort": "sort edges by weight; total ← 0",
+        "loop": "for each edge u–v, weight w:",
+        "same": "  if find(u) = find(v): reject it",
+        "union": "  else: total += w; union(u, v)",
+        "done": "return the chosen edges and total"
+      },
+      "step": {
+        "init": "Put every node in a set of its own.",
+        "sort": "Sort the edges by weight, lightest first. Equal weights keep the order of the input.",
+        "choose": "Edge {{u}}–{{v}}, weight {{w}}: its ends are in different sets. Choose it and join the sets. Total: {{total}}.",
+        "cycle": "Edge {{u}}–{{v}}, weight {{w}}: its ends are in the same set, so it would close a cycle. Reject it.",
+        "selfLoop": "Edge {{u}}–{{u}}, weight {{w}}, is a self-loop. Reject it."
+      },
+      "tree": "Minimum spanning tree found. Edges: {{edges}}. Total weight: {{total}}.",
+      "forest": "Minimum spanning forest found. Trees: {{trees}}. Edges: {{edges}}. Total weight: {{total}}."
     }
   },
   "player": {
