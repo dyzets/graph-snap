@@ -1,4 +1,5 @@
 import i18next from "i18next";
+import type { I18nMessage } from "../core/i18n-key.ts";
 import en from "./en.json";
 
 export const defaultNS = "translation";
@@ -26,4 +27,9 @@ await i18next.init({
 });
 
 export const t = i18next.t.bind(i18next);
+
+/** Translates a message from core/ or store/, whose keys the compiler cannot check. */
+export const translate = ({ msg, args }: I18nMessage): string =>
+  t(msg, { ...args, defaultValue: msg });
+
 export { i18next };
