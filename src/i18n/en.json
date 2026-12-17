@@ -13,7 +13,11 @@
     }
   },
   "canvas": {
-    "label": "Graph with {{nodes}} and {{edges}}"
+    "label": "Graph with {{nodes}} and {{edges}}",
+    "relayout": "Re-layout",
+    "pinAll": "Pin all",
+    "unpinAll": "Unpin all",
+    "fit": "Fit to view (F)"
   },
   "command": {
     "addNode": "Add node",

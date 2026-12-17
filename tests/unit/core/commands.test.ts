@@ -237,6 +237,28 @@ describe("moveNodes", () => {
     expect(next.layout.get(0)).toStrictEqual(pos(5, 5, true));
     expect(next.layout.get(1)).toStrictEqual(pos(9, 9));
   });
+
+  it("a drag also pins, and undo goes back to where the drag began (spec 3.2)", () => {
+    const start = state({ n: 2 }, [
+      [0, pos(1, 1)],
+      [1, pos(2, 2)],
+    ]);
+    const drag = moveNodes(
+      start,
+      "canvas",
+      new Map([[0, { x: 5, y: 5, pinned: true }]]),
+    );
+    // Force layout moved both nodes while the drag went on.
+    const during = state({ n: 2 }, [
+      [0, pos(4, 4)],
+      [1, pos(3, 3)],
+    ]);
+    const after = drag.apply(during);
+    expect(after.layout.get(0)).toStrictEqual(pos(5, 5, true));
+    const undone = drag.invert().apply(after);
+    expect(undone.layout.get(0)).toStrictEqual(pos(1, 1));
+    expect(undone.layout.get(1)).toStrictEqual(pos(3, 3));
+  });
 });
 
 describe("setPinned", () => {

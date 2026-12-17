@@ -7,11 +7,17 @@ import {
 import { type Autosave, startAutosave } from "../store/autosave.ts";
 import { createEditorStore, type EditorStore } from "../store/editor-store.ts";
 import { initialState } from "../store/initial-state.ts";
+import {
+  createViewStore,
+  type ViewStore,
+  viewportOf,
+} from "./canvas/view-store.ts";
 import { type ForceLayout, startForceLayout } from "./layout/force-layout.ts";
 
 export interface EditorSession {
   readonly store: EditorStore;
   readonly autosave: Autosave;
+  readonly view: ViewStore;
   readonly forceLayout: ForceLayout;
   readonly notice: I18nMessage | undefined;
 }
@@ -33,7 +39,15 @@ export function startEditorSession(): EditorSession {
   const autosave = startAutosave(store, (editor) =>
     saveGraph(browserStorage, editor),
   );
-  const forceLayout = startForceLayout(store);
+  const view = createViewStore();
+  const forceLayout = startForceLayout(store, {
+    // Only the center is used, and that does not depend on the canvas size.
+    viewCenter: () =>
+      viewportOf(view.getState(), store.getState().editor.layout, {
+        width: 0,
+        height: 0,
+      }).center,
+  });
 
   // Phones may end a hidden page without pagehide.
   addEventListener("pagehide", () => {
@@ -43,5 +57,5 @@ export function startEditorSession(): EditorSession {
     if (document.visibilityState === "hidden") autosave.flush();
   });
 
-  return { store, autosave, forceLayout, notice };
+  return { store, autosave, view, forceLayout, notice };
 }
