@@ -9,6 +9,8 @@ import { Header } from "./header/Header.tsx";
 import { ShortcutSheet } from "./header/ShortcutSheet.tsx";
 import { InputPanel } from "./input/InputPanel.tsx";
 import { MOD_KEY } from "./mod-key.ts";
+import { AlgorithmPanel } from "./player/AlgorithmPanel.tsx";
+import { PlayerBar } from "./player/PlayerBar.tsx";
 import { useShortcuts } from "./use-shortcuts.ts";
 
 export function App({ session }: { readonly session: EditorSession }) {
@@ -20,10 +22,14 @@ export function App({ session }: { readonly session: EditorSession }) {
       <main className="app-main">
         <InputPanel session={session} />
         <section className="app-canvas" aria-label={t("canvas.heading")}>
-          <GraphCanvas session={session} />
-          <p className="canvas-hint">{t("canvas.hint")}</p>
-          <CanvasToolbar session={session} />
+          <div className="app-canvas-area">
+            <GraphCanvas session={session} />
+            <p className="canvas-hint">{t("canvas.hint")}</p>
+            <CanvasToolbar session={session} />
+          </div>
+          <PlayerBar session={session} />
         </section>
+        <AlgorithmPanel session={session} />
       </main>
       <Footer session={session} />
       <ShortcutSheet session={session} />

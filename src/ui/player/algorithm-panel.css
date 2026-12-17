@@ -1,0 +1,191 @@
+.algorithm-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 340px;
+  padding: 16px;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.algorithm-panel p,
+.algorithm-panel ol {
+  margin: 0;
+}
+
+.algorithm-panel ol {
+  list-style: none;
+}
+
+.algorithm-panel h3.panel-heading {
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.run-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.run-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 72px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.run-controls .run-algorithm {
+  flex: 1 1 120px;
+}
+
+.run-controls .btn {
+  min-width: 72px;
+}
+
+.run-problem {
+  color: var(--muted);
+}
+
+.step-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  /* Three lines of text, so that what is below does not jump from step to step. */
+  min-height: 106px;
+  flex: none;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sunk);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.step-box-stale {
+  border-color: var(--orange);
+  background: var(--warn);
+}
+
+.step-box .step-box-count {
+  color: var(--muted);
+  font: 12px var(--mono);
+  text-transform: uppercase;
+}
+
+.algorithm-panel .pseudocode {
+  padding: 6px 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  counter-reset: line;
+  font: 12px/22px var(--mono);
+}
+
+.pseudocode li {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  counter-increment: line;
+}
+
+.pseudocode li::before {
+  flex: none;
+  width: 18px;
+  padding-left: 18px;
+  color: var(--muted);
+  content: counter(line);
+}
+
+.pseudocode li[aria-current] {
+  background: var(--hl);
+  font-weight: 600;
+}
+
+.pseudocode li[aria-current]::before {
+  width: 32px;
+  padding-left: 4px;
+  content: "▸ " counter(line);
+}
+
+.pseudocode-text {
+  padding-right: 10px;
+  white-space: pre;
+}
+
+.algorithm-panel .structure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0;
+}
+
+.structure li {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--sunk);
+  font: 12px/18px var(--mono);
+}
+
+/* The one that leaves next. */
+.structure li:first-child {
+  border: 1.5px solid var(--blue);
+  font-weight: 600;
+}
+
+.structure-empty {
+  color: var(--muted);
+  line-height: 28px;
+}
+
+.node-table {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  border-spacing: 0;
+}
+
+.node-table th,
+.node-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.node-table tr:last-child > * {
+  border-bottom: 0;
+}
+
+.node-table thead tr > * {
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.node-table-value {
+  font-family: var(--mono);
+}
+
+.node-table-state {
+  color: var(--muted);
+}
+
+.node-table-current {
+  background: var(--hl);
+}
+
+.node-table-current .node-table-state {
+  color: var(--orange);
+  font-weight: 600;
+}

@@ -5,7 +5,7 @@ import type { EditorSession } from "../editor-session.ts";
 import { MOD_KEY } from "../mod-key.ts";
 import "./shortcut-sheet.css";
 
-/** Every mouse and keyboard action of spec 3.2. */
+/** Every mouse and keyboard action of spec 3.2 and 4.4. */
 const rows = () => [
   [t("shortcuts.dragNode"), t("shortcuts.moveNode")],
   [t("shortcuts.doubleBackground"), t("shortcuts.addNode")],
@@ -17,6 +17,9 @@ const rows = () => [
   ["F", t("shortcuts.fit")],
   [`${MOD_KEY}+Z`, t("shortcuts.undo")],
   [`${MOD_KEY}+Shift+Z`, t("shortcuts.redo")],
+  ["← →", t("shortcuts.step")],
+  [t("shortcuts.space"), t("shortcuts.play")],
+  ["Home, End", t("shortcuts.ends")],
   ["?", t("shortcuts.sheet")],
 ];
 
@@ -41,8 +44,11 @@ export function ShortcutSheet({
       ref={dialog}
       className="shortcut-sheet"
       aria-labelledby="shortcuts-heading"
-      // Also fires when Escape closes the dialog.
-      onClose={close}
+      // Also fires when Escape closes the dialog. It comes a moment late, when the sheet may
+      // have been opened again.
+      onClose={(event) => {
+        if (!event.currentTarget.open) close();
+      }}
       onClick={(event) => {
         // The content fills the dialog, so only the backdrop hits the dialog itself.
         if (event.target === event.currentTarget) close();

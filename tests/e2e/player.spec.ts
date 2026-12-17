@@ -1,0 +1,179 @@
+import { expect, type Page, test } from "@playwright/test";
+import en from "../../src/i18n/en.json" with { type: "json" };
+import { box, paste } from "./support/text-box.ts";
+
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+const run = (page: Page) => button(page, en.player.run);
+const position = (page: Page) => page.locator(".player-position");
+const stepBox = (page: Page) => page.locator(".step-box");
+const source = (page: Page) => page.getByLabel(en.algo.param.source);
+const distances = (page: Page) =>
+  page.locator(".node-table-value").allTextContents();
+
+const PATH = "4 2\n1 2\n2 3";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("./");
+  await expect(box(page)).toBeVisible();
+});
+
+test("runs BFS and goes through its steps with the buttons", async ({
+  page,
+}) => {
+  await expect(button(page, en.player.next)).toBeDisabled();
+  await paste(page, PATH);
+  await expect(page.locator(".node")).toHaveCount(4);
+  await run(page).click();
+
+  await expect(position(page)).toHaveText("Step 1 / 12");
+  await expect(stepBox(page)).toContainText("Start at 1");
+  expect(await distances(page)).toEqual(["0", "∞", "∞", "∞"]);
+
+  await button(page, en.player.next).click();
+  await button(page, en.player.next).click();
+  await expect(stepBox(page)).toContainText("Edge 1 → 2 reaches 2");
+  await expect(page.locator('.pseudocode [aria-current="step"]')).toHaveText(
+    en.algo.bfs.code.reach,
+  );
+  await expect(
+    page.getByRole("region", { name: en.algo.ds.queue }).getByRole("listitem"),
+  ).toHaveText(["2"]);
+  await expect(page.locator(".node-table-state")).toHaveText([
+    /current/,
+    /reached/,
+    "–",
+    "–",
+  ]);
+
+  await button(page, en.player.last).click();
+  await expect(stepBox(page)).toContainText("Nodes reached from 1: 3 of 4.");
+  expect(await distances(page)).toEqual(["0", "1", "2", "∞"]);
+  await button(page, en.player.previous).click();
+  await expect(position(page)).toHaveText("Step 11 / 12");
+  await button(page, en.player.first).click();
+  await expect(stepBox(page)).toContainText("Start at 1");
+});
+
+test("the keys work after Run, but not while typing", async ({ page }) => {
+  await run(page).click();
+  await expect(position(page)).toHaveText("Step 1 / 32");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
+  await expect(position(page)).toHaveText("Step 2 / 32");
+  await page.keyboard.press("End");
+  await expect(position(page)).toHaveText("Step 32 / 32");
+  await page.keyboard.press("Home");
+  await expect(position(page)).toHaveText("Step 1 / 32");
+
+  // Also when the focus is on the slider, one step and not two.
+  await page.getByRole("slider").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(position(page)).toHaveText("Step 2 / 32");
+
+  await box(page).click();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("End");
+  await expect(position(page)).toHaveText("Step 2 / 32");
+});
+
+test("Space plays and pauses, also after a click on another button", async ({
+  page,
+}) => {
+  await page.getByLabel(en.player.speed).selectOption("4");
+  await run(page).click();
+  await expect(position(page)).toHaveText("Step 1 / 32");
+  await button(page, en.player.next).click();
+  await page.keyboard.press("Space");
+  await expect(button(page, en.player.pause)).toBeVisible();
+  await expect(position(page)).toHaveText("Step 5 / 32");
+  await page.keyboard.press("Space");
+  await expect(button(page, en.player.play)).toBeVisible();
+  const paused = await position(page).textContent();
+  await page.waitForTimeout(600);
+  await expect(position(page)).toHaveText(paused ?? "");
+
+  // With the focus on nothing.
+  await page.getByRole("img").click({ position: { x: 30, y: 300 } });
+  await page.keyboard.press("Space");
+  await expect(button(page, en.player.pause)).toBeVisible();
+});
+
+test("starts from the picked node", async ({ page }) => {
+  await paste(page, PATH);
+  await expect(page.locator(".node")).toHaveCount(4);
+  await source(page).selectOption("3");
+  await run(page).click();
+  await button(page, en.player.last).click();
+  expect(await distances(page)).toEqual(["2", "1", "0", "∞"]);
+
+  // Another node puts the old run away.
+  await source(page).selectOption("4");
+  await expect(position(page)).toHaveText(en.player.noSteps);
+  await expect(stepBox(page)).toHaveText(en.player.intro);
+});
+
+test("an edit ends the run, moving a node does not", async ({ page }) => {
+  await run(page).click();
+  await expect(position(page)).toHaveText("Step 1 / 32");
+  const node = await page.locator('[data-node="4"] .node-circle').boundingBox();
+  if (node === null) throw new Error("no node");
+  const [x, y] = [node.x + node.width / 2, node.y + node.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 40, y + 40, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator(".node-pin")).toHaveCount(1);
+  await expect(position(page)).toHaveText("Step 1 / 32");
+
+  await page.mouse.click(x - 40, y + 40);
+  await page.keyboard.press("Delete");
+  await expect(page.locator(".node")).toHaveCount(5);
+  await expect(stepBox(page)).toHaveText(en.player.stale);
+  await expect(button(page, en.player.play)).toBeDisabled();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(page.locator(".node")).toHaveCount(6);
+  await expect(stepBox(page)).toHaveText(en.player.stale);
+
+  await run(page).click();
+  await expect(position(page)).toHaveText("Step 1 / 32");
+});
+
+test("an empty graph cannot run, and says why", async ({ page }) => {
+  await box(page).click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await expect(page.locator(".node")).toHaveCount(0);
+  await expect(run(page)).toBeDisabled();
+  await expect(page.locator(".run-problem")).toHaveText(
+    en.algo.problem.noNodes,
+  );
+});
+
+test("a run whose script does not load says so, and the next one works", async ({
+  page,
+}) => {
+  await page.route("**/*worker*", (route) => route.abort());
+  await run(page).click();
+  await expect(stepBox(page)).toHaveText(en.player.failed);
+  await page.unroute("**/*worker*");
+  await run(page).click();
+  await expect(position(page)).toHaveText("Step 1 / 32");
+});
+
+test("a run of over 100,000 events shows only its result", async ({ page }) => {
+  const edges = Array.from({ length: 10_000 }, (_, i) => {
+    const u = i % 2_000;
+    const v = (u + 1 + 7 * Math.floor(i / 2_000)) % 2_000;
+    return `${String(u + 1)} ${String(v + 1)}`;
+  });
+  await paste(page, ["2000 10000", ...edges].join("\n"));
+  await expect(page.locator(".node")).toHaveCount(2_000, { timeout: 30_000 });
+  await run(page).click();
+  await expect(stepBox(page)).toContainText(en.player.truncated, {
+    timeout: 30_000,
+  });
+  await expect(stepBox(page)).toContainText("2000 of 2000");
+  await expect(button(page, en.player.play)).toBeDisabled();
+});

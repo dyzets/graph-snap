@@ -38,6 +38,8 @@ export interface EditorStoreState {
   readonly past: readonly HistoryEntry[];
   readonly future: readonly HistoryEntry[];
   readonly typingOpen: boolean;
+  /** Goes up with every structure command, undo and redo: a shown run is then over (D25). */
+  readonly structureVersion: number;
   /** Force layout is moving nodes; autosave waits for it to stop (spec 7.3). */
   readonly layoutRunning: boolean;
 
@@ -94,6 +96,9 @@ export function createEditorStore({
   let lastKeystroke = -Infinity;
 
   return createStore<EditorStoreState>()((set, get) => {
+    const versionAfter = ({ affects }: Command): number =>
+      get().structureVersion + (affects === "structure" ? 1 : 0);
+
     /** The text box after `command` led to `after`. */
     const viewAfter = (
       command: Command,
@@ -144,6 +149,7 @@ export function createEditorStore({
             : [...past.slice(0, -1), merged],
         future: [],
         typingOpen: merge,
+        structureVersion: versionAfter(command),
       });
       return { ok: true };
     };
@@ -181,6 +187,7 @@ export function createEditorStore({
         ? {}
         : { textView: view, committedView: view }),
       typingOpen: false,
+      structureVersion: versionAfter(command),
     });
 
     const emptyView = readText("", {}, false).view;
@@ -193,6 +200,7 @@ export function createEditorStore({
       past: [],
       future: [],
       typingOpen: false,
+      structureVersion: 0,
       layoutRunning: false,
 
       dispatch: (command, options) =>

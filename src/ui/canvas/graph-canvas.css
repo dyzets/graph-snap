@@ -24,11 +24,19 @@
   background: var(--panel);
   color: var(--muted);
   font-size: 12px;
+  /* Leaves room for the toolbar on the right. */
+  max-width: calc(100% - 350px);
   pointer-events: none;
 }
 
-/* Touch cannot do what the hint says (D15), and narrow screens need the room. */
-@media (max-width: 900px), (pointer: coarse) {
+/* Touch cannot do what the hint says (D15), and a narrow canvas needs the room. */
+@media (pointer: coarse) {
+  .canvas-hint {
+    display: none;
+  }
+}
+
+@container (max-width: 560px) {
   .canvas-hint {
     display: none;
   }

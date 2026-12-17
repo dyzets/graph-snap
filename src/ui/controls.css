@@ -28,6 +28,31 @@
   outline-offset: 2px;
 }
 
+.btn-primary {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--onBlue);
+}
+
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--blue) 88%, var(--text));
+}
+
+.select {
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: 13px var(--sans);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
 .btn-icon {
   width: 36px;
   padding: 0;
