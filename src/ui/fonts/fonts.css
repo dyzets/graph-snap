@@ -1,0 +1,47 @@
+/*
+ * Fonts are bundled, not loaded from a font CDN: no third-party requests (CLAUDE.md,
+ * privacy) and the app must work offline (spec 8.1).
+ * Inter 4.1 and JetBrains Mono 2.304, both SIL Open Font License 1.1 (licenses alongside).
+ * Only the weights the design uses are shipped: Inter 400–700, JetBrains Mono 400–600.
+ */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./inter-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./jetbrains-mono-regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./jetbrains-mono-medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./jetbrains-mono-semibold.woff2") format("woff2");
+}
+
+:root {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+}
