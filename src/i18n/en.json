@@ -13,6 +13,38 @@
       "failed": "not saved: browser storage is full or blocked"
     }
   },
+  "header": {
+    "undo": "Undo ({{key}})",
+    "redo": "Redo ({{key}})",
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme",
+    "shortcuts": "Keyboard shortcuts (?)"
+  },
+  "footer": {
+    "keys": "{{mod}}+Z undo · F fit · ? shortcuts"
+  },
+  "shortcuts": {
+    "heading": "Mouse and keyboard",
+    "close": "Close",
+    "dragNode": "Drag a node",
+    "moveNode": "Move and pin it",
+    "doubleBackground": "Double-click the background",
+    "addNode": "Add a node",
+    "shiftDrag": "Shift-drag between nodes",
+    "addEdge": "Add an edge, or a self-loop on the same node",
+    "doubleEdge": "Double-click an edge",
+    "editWeight": "Edit its weight",
+    "clickDelete": "Click, then Delete",
+    "delete": "Delete the node or edge",
+    "wheel": "Mouse wheel",
+    "zoom": "Zoom",
+    "dragBackground": "Drag the background",
+    "pan": "Move the view",
+    "fit": "Fit the graph to the view",
+    "undo": "Undo, also for text",
+    "redo": "Redo",
+    "sheet": "Show this list"
+  },
   "input": {
     "heading": "Input",
     "label": "Graph as text",

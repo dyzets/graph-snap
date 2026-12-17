@@ -5,16 +5,17 @@ import { CanvasToolbar } from "./canvas/CanvasToolbar.tsx";
 import { GraphCanvas } from "./canvas/GraphCanvas.tsx";
 import "./controls.css";
 import type { EditorSession } from "./editor-session.ts";
+import { Header } from "./header/Header.tsx";
+import { ShortcutSheet } from "./header/ShortcutSheet.tsx";
 import { InputPanel } from "./input/InputPanel.tsx";
+import { MOD_KEY } from "./mod-key.ts";
 import { useShortcuts } from "./use-shortcuts.ts";
 
 export function App({ session }: { readonly session: EditorSession }) {
   useShortcuts(session);
   return (
     <div className="app">
-      <header className="app-header">
-        <h1>{t("app.title")}</h1>
-      </header>
+      <Header session={session} />
       <Notice session={session} />
       <main className="app-main">
         <InputPanel session={session} />
@@ -25,6 +26,7 @@ export function App({ session }: { readonly session: EditorSession }) {
         </section>
       </main>
       <Footer session={session} />
+      <ShortcutSheet session={session} />
     </div>
   );
 }
@@ -57,11 +59,16 @@ function Footer({
   const status = useStore(autosave.status);
   return (
     <footer className="app-footer">
-      {[
-        t("graph.nodes", { count: graph.nodes.size }),
-        t("graph.edges", { count: graph.edges.size }),
-        t(`autosave.status.${status}`),
-      ].join(" · ")}
+      <span>
+        {[
+          t("graph.nodes", { count: graph.nodes.size }),
+          t("graph.edges", { count: graph.edges.size }),
+          t(`autosave.status.${status}`),
+        ].join(" · ")}
+      </span>
+      <span className="app-footer-keys">
+        {t("footer.keys", { mod: MOD_KEY })}
+      </span>
     </footer>
   );
 }

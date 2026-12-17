@@ -1,0 +1,138 @@
+import type { ReactNode } from "react";
+import { useStore } from "zustand";
+import { t, translate } from "../../i18n/index.ts";
+import {
+  canRedo,
+  canUndo,
+  type EditorStoreState,
+} from "../../store/editor-store.ts";
+import type { EditorSession } from "../editor-session.ts";
+import { MOD_KEY } from "../mod-key.ts";
+import "./header.css";
+
+export function Header({ session }: { readonly session: EditorSession }) {
+  const { store, view, theme } = session;
+  const undoLabel = useStore(store, labelToUndo);
+  const redoLabel = useStore(store, (s) => s.future.at(-1)?.command.label);
+  const { shown, toggle } = useStore(theme);
+
+  return (
+    <header className="header">
+      <Logo />
+      <h1>{t("app.title")}</h1>
+      <div className="header-group">
+        <IconButton
+          label={t("header.undo", { key: `${MOD_KEY}+Z` })}
+          detail={undoLabel}
+          disabled={!useStore(store, canUndo)}
+          onClick={session.undo}
+        >
+          <path d="M9 14 4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+        </IconButton>
+        <IconButton
+          label={t("header.redo", { key: `${MOD_KEY}+Shift+Z` })}
+          detail={redoLabel}
+          disabled={!useStore(store, canRedo)}
+          onClick={session.redo}
+        >
+          <path d="m15 14 5-5-5-5" />
+          <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+        </IconButton>
+      </div>
+      <div className="header-group header-end">
+        <IconButton
+          label={t(shown === "dark" ? "header.toLight" : "header.toDark")}
+          onClick={toggle}
+        >
+          {shown === "dark" ? (
+            <>
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </>
+          ) : (
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+          )}
+        </IconButton>
+        <IconButton
+          label={t("header.shortcuts")}
+          onClick={() => {
+            view.setState({ shortcutsOpen: true });
+          }}
+        >
+          <path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.01" />
+        </IconButton>
+      </div>
+    </header>
+  );
+}
+
+/** Text over the size limit is taken back before anything in the history (D34). */
+const labelToUndo = (s: EditorStoreState): string | undefined =>
+  s.textView === s.committedView
+    ? s.past.at(-1)?.command.label
+    : "command.editText";
+
+function IconButton({
+  label,
+  detail,
+  disabled = false,
+  onClick,
+  children,
+}: {
+  readonly label: string;
+  /** An i18n key for the tooltip: what will be undone or redone (spec 6.3). */
+  readonly detail?: string | undefined;
+  readonly disabled?: boolean;
+  readonly onClick: () => void;
+  readonly children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className="btn btn-icon"
+      aria-label={label}
+      title={
+        detail === undefined ? label : `${label}: ${translate({ msg: detail })}`
+      }
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {children}
+      </svg>
+    </button>
+  );
+}
+
+function Logo() {
+  return (
+    <svg
+      className="header-logo"
+      width="26"
+      height="26"
+      viewBox="0 0 26 26"
+      strokeWidth="2.2"
+      aria-hidden="true"
+    >
+      <path d="M6 19 13 6" stroke="var(--blue)" />
+      <path d="m13 6 8 11" stroke="var(--text)" />
+      <path d="m6 19 15-2" stroke="var(--edge)" strokeDasharray="2 3" />
+      <circle cx="6" cy="19" r="4" fill="var(--blue)" />
+      <g fill="var(--panel)" strokeWidth="2">
+        <circle cx="13" cy="6" r="4" stroke="var(--text)" />
+        <circle cx="21" cy="17" r="4" stroke="var(--orange)" />
+      </g>
+    </svg>
+  );
+}

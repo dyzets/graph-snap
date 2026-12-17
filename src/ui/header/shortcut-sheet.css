@@ -1,0 +1,49 @@
+.shortcut-sheet {
+  width: min(480px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.shortcut-sheet::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.shortcut-sheet-content {
+  padding: 16px 20px;
+}
+
+.shortcut-sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shortcut-sheet h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.shortcut-sheet dl {
+  margin: 12px 0 0;
+}
+
+.shortcut-row {
+  display: flex;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.shortcut-row dt {
+  flex: 1;
+  font-weight: 500;
+}
+
+.shortcut-row dd {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+}

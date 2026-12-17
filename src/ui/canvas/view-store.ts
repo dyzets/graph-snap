@@ -19,6 +19,7 @@ export interface ViewState {
   /** The edge being drawn, from a node to the pointer. */
   readonly newEdge: { readonly from: NodeId; readonly to: Point } | undefined;
   readonly notice: I18nMessage | undefined;
+  readonly shortcutsOpen: boolean;
 }
 
 export type ViewStore = StoreApi<ViewState>;
@@ -34,6 +35,7 @@ export function createViewStore(
     editedEdge: undefined,
     newEdge: undefined,
     notice,
+    shortcutsOpen: false,
   }));
   store.subscribe((now, before) => {
     const [next, previous] = [now.editor.graph, before.editor.graph];

@@ -13,7 +13,8 @@ export function useShortcuts(session: EditorSession): void {
     const { view } = session;
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
-      if (event.altKey) return;
+      // While the shortcut sheet is open, the page behind it must not change.
+      if (event.altKey || view.getState().shortcutsOpen) return;
       if (event.ctrlKey || event.metaKey) {
         if (key !== "z") return;
         // Also in text fields: the app's history is the only one (D6).
@@ -23,7 +24,8 @@ export function useShortcuts(session: EditorSession): void {
         return;
       }
       if (isTyping(event.target)) return;
-      if (key === "f") view.setState({ manual: undefined });
+      if (key === "?") view.setState({ shortcutsOpen: true });
+      else if (key === "f") view.setState({ manual: undefined });
       else if (key === "escape") view.setState({ selection: undefined });
       // The key marked "delete" on a Mac is Backspace.
       else if (key === "delete" || key === "backspace") {

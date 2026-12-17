@@ -1,0 +1,31 @@
+.header {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.header-logo {
+  flex: none;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.header-group {
+  display: flex;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.header-end {
+  margin-left: auto;
+}
