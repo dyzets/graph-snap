@@ -1,4 +1,3 @@
-import type { I18nMessage } from "../core/i18n-key.ts";
 import {
   type KeyValueStorage,
   loadGraph,
@@ -19,7 +18,6 @@ export interface EditorSession {
   readonly autosave: Autosave;
   readonly view: ViewStore;
   readonly forceLayout: ForceLayout;
-  readonly notice: I18nMessage | undefined;
 }
 
 // With storage blocked, even reading window.localStorage throws; here that happens inside
@@ -39,7 +37,7 @@ export function startEditorSession(): EditorSession {
   const autosave = startAutosave(store, (editor) =>
     saveGraph(browserStorage, editor),
   );
-  const view = createViewStore();
+  const view = createViewStore(store, notice);
   const forceLayout = startForceLayout(store, {
     // Only the center is used, and that does not depend on the canvas size.
     viewCenter: () =>
@@ -57,5 +55,5 @@ export function startEditorSession(): EditorSession {
     if (document.visibilityState === "hidden") autosave.flush();
   });
 
-  return { store, autosave, view, forceLayout, notice };
+  return { store, autosave, view, forceLayout };
 }

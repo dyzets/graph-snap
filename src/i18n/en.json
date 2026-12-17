@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "GraphSnap"
+    "title": "GraphSnap",
+    "dismiss": "Dismiss"
   },
   "autosave": {
     "error": {
@@ -14,6 +15,9 @@
   },
   "canvas": {
     "label": "Graph with {{nodes}} and {{edges}}",
+    "hint": "Double-click: add node · Shift-drag: add edge · Delete: remove · F: fit",
+    "weight": "Weight",
+    "weightInvalid": "Enter a number, such as 5 or -2.5.",
     "relayout": "Re-layout",
     "pinAll": "Pin all",
     "unpinAll": "Unpin all",

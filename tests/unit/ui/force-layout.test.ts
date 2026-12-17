@@ -103,6 +103,17 @@ describe("force layout", () => {
     expect(light).toBeLessThan(full);
   });
 
+  it("leaves a node added at a point where it is, until an edge reaches it", () => {
+    const { frames, s, layout } = setup();
+    frames.settle();
+    s().dispatch(addNode(s().editor, "canvas", { x: 310, y: 210 }));
+    expect(frames.pending()).toBe(0);
+    expect(layout().get(4)).toMatchObject({ x: 310, y: 210 });
+    s().dispatch(addEdge(s().editor, "canvas", 0, 4));
+    frames.settle();
+    expect(layout().get(4)).not.toMatchObject({ x: 310, y: 210 });
+  });
+
   it("does not run for colors, flags, pins or moved nodes", () => {
     const { frames, s, layout } = setup();
     frames.settle();

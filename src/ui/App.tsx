@@ -8,23 +8,38 @@ import type { EditorSession } from "./editor-session.ts";
 import { useShortcuts } from "./use-shortcuts.ts";
 
 export function App({ session }: { readonly session: EditorSession }) {
-  const { notice } = session;
   useShortcuts(session);
   return (
     <div className="app">
       <header className="app-header">
         <h1>{t("app.title")}</h1>
       </header>
-      {notice !== undefined && (
-        <p className="app-notice" role="status">
-          {translate(notice)}
-        </p>
-      )}
+      <Notice session={session} />
       <main className="app-canvas">
         <GraphCanvas session={session} />
+        <p className="canvas-hint">{t("canvas.hint")}</p>
         <CanvasToolbar session={session} />
       </main>
       <Footer session={session} />
+    </div>
+  );
+}
+
+function Notice({ session: { view } }: { readonly session: EditorSession }) {
+  const notice = useStore(view, (s) => s.notice);
+  if (notice === undefined) return null;
+  return (
+    <div className="app-notice">
+      <p role="status">{translate(notice)}</p>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => {
+          view.setState({ notice: undefined });
+        }}
+      >
+        {t("app.dismiss")}
+      </button>
     </div>
   );
 }

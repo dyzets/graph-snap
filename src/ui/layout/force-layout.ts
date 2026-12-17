@@ -154,8 +154,12 @@ export function startForceLayout(
     if (writing || editor === before) return;
     seen = editor;
 
-    const sameStructure =
-      before !== undefined && hasSameStructure(before.graph, editor.graph);
+    const sameNodes =
+      before !== undefined &&
+      before.graph.nodes.size === editor.graph.nodes.size;
+    const sameEdges =
+      before !== undefined && hasSameEdges(before.graph, editor.graph);
+    const sameStructure = sameNodes && sameEdges;
     if (sameStructure && editor.layout === before.layout) return;
     if (!sameStructure && drag !== undefined) {
       // The dragged node may be gone, or have another id.
@@ -170,8 +174,9 @@ export function startForceLayout(
 
     if (current.graph.nodes.size === 0) halt();
     else if (placed.size === current.graph.nodes.size) run(FULL_ALPHA);
-    // A saved graph opens exactly as it was left.
-    else if (placed.size > 0 || (before !== undefined && !sameStructure)) {
+    // A saved graph opens exactly as it was left, and a node added by double-click stays
+    // where it was put: alone, it changes nothing for the others.
+    else if (placed.size > 0 || (before !== undefined && !sameEdges)) {
       run(LIGHT_ALPHA);
     }
   };
@@ -207,12 +212,10 @@ export function startForceLayout(
   };
 }
 
-/** Same nodes and same edge ends: colors, weights and flags do not move nodes. */
-function hasSameStructure(a: Graph, b: Graph): boolean {
+/** Same edge ends: colors, weights and flags do not move nodes. */
+function hasSameEdges(a: Graph, b: Graph): boolean {
   if (a === b) return true;
-  if (a.nodes.size !== b.nodes.size || a.edges.size !== b.edges.size) {
-    return false;
-  }
+  if (a.edges.size !== b.edges.size) return false;
   const others = b.edges.values();
   for (const { u, v } of a.edges.values()) {
     const other = others.next().value;
