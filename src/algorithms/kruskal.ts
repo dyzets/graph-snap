@@ -2,17 +2,12 @@ import type { EdgeId, Graph, NodeId } from "../core/graph.ts";
 import type { I18nKey, I18nMessage } from "../core/i18n-key.ts";
 import { nodeLabel } from "../core/node-label.ts";
 import { showNumber } from "../core/show-number.ts";
+import { listEdges } from "./edge-list.ts";
 import type { AlgoResult, Algorithm, ParamValues, StepEvent } from "./types.ts";
 import { weightOf } from "./weight.ts";
 
 /** Indexes into `pseudocode`. */
 const LINE = { init: 0, sort: 1, same: 3, union: 4, done: 5 };
-
-/**
- * How many of the next edges are listed. The list is sent again at every step, so a whole
- * list of m edges would take m² / 2 entries: 50 million for the largest graph.
- */
-const LISTED = 50;
 
 /** A set of the DSU: the nodes of one tree of the forest so far. */
 interface NodeSet {
@@ -70,24 +65,19 @@ function* run(graph: Graph): Generator<StepEvent, AlgoResult> {
 
   // The sort is stable, so equal weights keep the order of the input (spec 4.2).
   const sorted = [...graph.edges.values()]
-    .map(({ id: e, u, v }) => ({ e, u, v, w: weightOf(graph, e) }))
-    .sort((a, b) => a.w - b.w);
+    .map(({ id: e, u, v }) => ({ e, u, v, cost: weightOf(graph, e) }))
+    .sort((a, b) => a.cost - b.cost);
   const nextEdges = (from: number): StepEvent => ({
     t: "ds",
     name: "algo.ds.nextEdges",
-    items: [
-      ...sorted
-        .slice(from, from + LISTED)
-        .map(({ u, v, w }) => `(${showNumber(w)}, ${label(u)}–${label(v)})`),
-      ...(sorted.length > from + LISTED ? ["…"] : []),
-    ],
+    items: listEdges(sorted.slice(from), label),
   });
 
   yield { t: "step", msg: "algo.kruskal.step.sort" };
   yield { t: "line", n: LINE.sort };
   yield nextEdges(0);
 
-  for (const [i, { e, u, v, w }] of sorted.entries()) {
+  for (const [i, { e, u, v, cost: w }] of sorted.entries()) {
     const a = setOf.get(u);
     const b = setOf.get(v);
     const joins = a !== undefined && b !== undefined && a !== b;

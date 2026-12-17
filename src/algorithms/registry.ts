@@ -2,6 +2,7 @@ import { bfs } from "./bfs.ts";
 import { dfs } from "./dfs.ts";
 import { dijkstra } from "./dijkstra.ts";
 import { kruskal } from "./kruskal.ts";
+import { prim } from "./prim.ts";
 import type { AnyAlgorithm } from "./types.ts";
 
 /** In the order of the algorithm picker. Adding an algorithm takes one line here. */
@@ -10,4 +11,5 @@ export const algorithms: readonly AnyAlgorithm[] = [
   dfs,
   dijkstra,
   kruskal,
+  prim,
 ];

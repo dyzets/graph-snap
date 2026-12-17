@@ -19,7 +19,7 @@ const before = (a: QueueEntry, b: QueueEntry): boolean => {
  * Adds an entry to a list kept in order. The list is shown to the user at every step, so
  * keeping it sorted costs less than sorting a binary heap for display each time.
  */
-export function enqueue(queue: QueueEntry[], entry: QueueEntry): void {
+export function enqueue<T extends QueueEntry>(queue: T[], entry: T): void {
   let low = 0;
   let high = queue.length;
   while (low < high) {
