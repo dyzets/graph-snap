@@ -17,8 +17,9 @@ export const TYPING_PAUSE_MS = 1_000;
 
 interface HistoryEntry {
   readonly command: Command;
-  readonly overridesBefore: DetectionOverrides;
-  readonly overridesAfter: DetectionOverrides;
+  /** The text box before and after the command; undo and redo show it verbatim (D37). */
+  readonly viewBefore: TextView;
+  readonly viewAfter: TextView;
 }
 
 export interface DispatchOptions {
@@ -125,8 +126,8 @@ export function createEditorStore({
       );
       const entry: HistoryEntry = {
         command,
-        overridesBefore: committedView.overrides,
-        overridesAfter: view.overrides,
+        viewBefore: committedView,
+        viewAfter: view === textView ? committedView : view,
       };
       const top = past.at(-1);
       const merged =
@@ -172,17 +173,15 @@ export function createEditorStore({
     /** Applies a command from history, which needs no limit check or new entry. */
     const replay = (
       command: Command,
-      overrides: DetectionOverrides,
-    ): Partial<EditorStoreState> => {
-      const { editor, textView } = get();
-      const after = command.apply(editor);
-      const view = viewAfter(command, after, overrides);
-      return {
-        editor: after,
-        ...(view === textView ? {} : { textView: view, committedView: view }),
-        typingOpen: false,
-      };
-    };
+      view: TextView,
+    ): Partial<EditorStoreState> => ({
+      editor: command.apply(get().editor),
+      // The same view for layout and style commands, which leave the text box alone.
+      ...(view === get().committedView
+        ? {}
+        : { textView: view, committedView: view }),
+      typingOpen: false,
+    });
 
     const emptyView = readText("", {}, false).view;
     const initialView =
@@ -212,7 +211,7 @@ export function createEditorStore({
         const entry = past.at(-1);
         if (entry === undefined) return;
         set({
-          ...replay(entry.command.invert(), entry.overridesBefore),
+          ...replay(entry.command.invert(), entry.viewBefore),
           past: past.slice(0, -1),
           future: [...future, entry],
         });
@@ -223,7 +222,7 @@ export function createEditorStore({
         const entry = future.at(-1);
         if (entry === undefined) return;
         set({
-          ...replay(entry.command, entry.overridesAfter),
+          ...replay(entry.command, entry.viewAfter),
           past: [...past, entry],
           future: future.slice(0, -1),
         });
@@ -277,7 +276,7 @@ export function createEditorStore({
   });
 }
 
-/** The overrides once a new command has run; undo and redo use the recorded ones. */
+/** The overrides once a new command has run. */
 function nextOverrides(
   command: Command,
   before: Graph,
@@ -312,7 +311,7 @@ function mergeTextEdits(
       before: older.command.text.before,
       after: newer.command.text.after,
     }),
-    overridesBefore: older.overridesBefore,
-    overridesAfter: newer.overridesAfter,
+    viewBefore: older.viewBefore,
+    viewAfter: newer.viewAfter,
   };
 }

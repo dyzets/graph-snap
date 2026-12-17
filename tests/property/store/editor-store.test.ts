@@ -126,6 +126,7 @@ describe("editor store", () => {
     await fc.assert(
       fc.property(sequenceArb, ([start, actions]) => {
         const store = storeWith(start);
+        const startView = store.getState().textView;
         for (const action of actions) act(store, action);
         while (canRedo(store.getState())) store.getState().redo();
         // Text that gives no graph is not part of the history; undo drops it first.
@@ -137,10 +138,12 @@ describe("editor store", () => {
         expect(snapshot(store.getState().editor)).toStrictEqual(
           snapshot(start),
         );
+        expect(store.getState().textView).toEqual(startView);
         while (canRedo(store.getState())) store.getState().redo();
         expect(snapshot(store.getState().editor)).toStrictEqual(
           snapshot(end.editor),
         );
+        expect(store.getState().textView).toEqual(end.textView);
       }),
     );
   });

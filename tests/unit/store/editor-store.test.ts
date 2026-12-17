@@ -62,6 +62,23 @@ describe("text and canvas in sync", () => {
     expect(text()).toBe("2 0");
   });
 
+  it("undo of a canvas edit restores the text verbatim, and redo the new one (D37)", () => {
+    const typed = "# my graph\n3 2\n1  2\noops\n2 3";
+    const { addNode, s, text } = setup(typed);
+    const view = s().textView;
+    addNode();
+    addNode();
+    expect(text()).toBe("5 2\n1 2\n2 3");
+    s().undo();
+    expect(text()).toBe("4 2\n1 2\n2 3");
+    s().undo();
+    expect(s().textView).toBe(view);
+    expect(s().textView.diagnostics).toHaveLength(1);
+    s().redo();
+    s().redo();
+    expect(text()).toBe("5 2\n1 2\n2 3");
+  });
+
   it("moving a node or changing a color leaves the text alone", () => {
     const { s, text } = setup("2 1 # bad\n1 2");
     const before = text();

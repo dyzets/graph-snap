@@ -14,8 +14,10 @@ type Stores = Pick<EditorSession, "store" | "view">;
 
 /** Sends a command; a refusal, as over the size limit, is shown to the user (D34). */
 function edit({ store, view }: Stores, command: Command): boolean {
+  // Cleared first: the command itself may give a new notice, about lost lines (D14).
+  view.setState({ notice: undefined });
   const result = store.getState().dispatch(command);
-  view.setState({ notice: result.ok ? undefined : result.error });
+  if (!result.ok) view.setState({ notice: result.error });
   return result.ok;
 }
 

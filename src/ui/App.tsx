@@ -5,6 +5,7 @@ import { CanvasToolbar } from "./canvas/CanvasToolbar.tsx";
 import { GraphCanvas } from "./canvas/GraphCanvas.tsx";
 import "./controls.css";
 import type { EditorSession } from "./editor-session.ts";
+import { InputPanel } from "./input/InputPanel.tsx";
 import { useShortcuts } from "./use-shortcuts.ts";
 
 export function App({ session }: { readonly session: EditorSession }) {
@@ -15,10 +16,13 @@ export function App({ session }: { readonly session: EditorSession }) {
         <h1>{t("app.title")}</h1>
       </header>
       <Notice session={session} />
-      <main className="app-canvas">
-        <GraphCanvas session={session} />
-        <p className="canvas-hint">{t("canvas.hint")}</p>
-        <CanvasToolbar session={session} />
+      <main className="app-main">
+        <InputPanel session={session} />
+        <section className="app-canvas" aria-label={t("canvas.heading")}>
+          <GraphCanvas session={session} />
+          <p className="canvas-hint">{t("canvas.hint")}</p>
+          <CanvasToolbar session={session} />
+        </section>
       </main>
       <Footer session={session} />
     </div>
