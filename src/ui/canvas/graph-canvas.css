@@ -139,3 +139,140 @@
 .node text {
   font: 600 15px var(--sans);
 }
+
+/*
+ * The marks of a run (spec 3.3). Each one also differs by dashes, width or an extra ring,
+ * never by color alone.
+ */
+.edge.run-examined {
+  color: var(--orange);
+}
+
+.edge.run-examined .edge-line {
+  stroke-width: 3.5px;
+  stroke-dasharray: 8 5;
+}
+
+.edge.run-selected {
+  color: var(--blue);
+}
+
+.edge.run-selected .edge-line {
+  stroke-width: 4.5px;
+}
+
+.edge.run-rejected {
+  color: var(--muted);
+}
+
+.edge.run-rejected .edge-line {
+  stroke-width: 1.5px;
+  stroke-dasharray: 2 5;
+}
+
+.node.run-reached .node-circle {
+  stroke: var(--text);
+  stroke-width: 2px;
+}
+
+.node.run-finished .node-circle {
+  fill: var(--blue);
+  stroke: var(--blue);
+  stroke-width: 2px;
+}
+
+.node.run-finished text {
+  fill: var(--onBlue);
+}
+
+.node.run-current .node-circle {
+  stroke: var(--orange);
+  stroke-width: 3.5px;
+}
+
+.node-ring,
+.node-halo {
+  fill: none;
+  stroke-width: 2px;
+}
+
+.node-ring {
+  stroke: var(--blue);
+}
+
+.node-halo {
+  stroke: var(--orange);
+  stroke-dasharray: 4 4;
+}
+
+.node .node-value {
+  /* Readable where an edge passes behind it. */
+  stroke: var(--panel);
+  stroke-width: 4px;
+  paint-order: stroke;
+  font: 600 13px var(--mono);
+}
+
+.node.run-finished .node-value {
+  fill: var(--blue);
+}
+
+.legend {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 12px;
+}
+
+.legend summary {
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.legend ul {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 2px 18px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (pointer: coarse) {
+  .legend summary {
+    line-height: 36px;
+  }
+}
+
+@container (max-width: 480px) {
+  .legend ul {
+    grid-template-columns: auto;
+  }
+}
+
+.stale-banner {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--orange);
+  border-radius: 10px;
+  background: var(--warn);
+  font-weight: 500;
+  white-space: nowrap;
+}

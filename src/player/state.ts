@@ -1,4 +1,4 @@
-import type { EdgeKind, StepEvent } from "../algorithms/types.ts";
+import type { AlgoResult, EdgeKind, StepEvent } from "../algorithms/types.ts";
 import type { EdgeId, NodeId } from "../core/graph.ts";
 import type { I18nKey, I18nMessage } from "../core/i18n-key.ts";
 
@@ -41,6 +41,22 @@ export const INITIAL_STATE: PlayerState = {
   structures: new Map(),
   tables: new Map(),
 };
+
+/** The final picture of a run that was too long to keep its steps (spec 4.4). */
+export function stateOfResult({
+  treeEdges = [],
+  dist = [],
+}: AlgoResult): PlayerState {
+  return {
+    ...INITIAL_STATE,
+    edges: new Map(treeEdges.map((e) => [e, "selected"])),
+    labels: new Map(
+      dist.flatMap((d, v): [NodeId, string][] =>
+        d === null ? [] : [[v, String(d)]],
+      ),
+    ),
+  };
+}
 
 /** The state after one more event. Never changes the state it is given. */
 export function reduce(state: PlayerState, event: StepEvent): PlayerState {
