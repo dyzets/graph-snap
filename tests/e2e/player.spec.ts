@@ -262,3 +262,51 @@ test("Dijkstra refuses a negative edge, and notes a graph without weights", asyn
   await page.keyboard.press("End");
   expect(await distances(page)).toEqual(["0", "1", "2", "∞"]);
 });
+
+test("runs Kruskal, with its edges, sets and total", async ({ page }) => {
+  const items = (name: string) =>
+    page.getByRole("region", { name }).getByRole("listitem");
+  await page
+    .getByRole("combobox", { name: en.player.algorithm })
+    .selectOption(en.algo.kruskal.name);
+  await paste(page, "5 5\n1 2 4\n2 3 1\n1 3 2\n4 5 3\n5 5 0");
+  await expect(page.locator(".node")).toHaveCount(5);
+  // It has no parameters to pick.
+  await expect(page.getByLabel(en.algo.param.source)).toHaveCount(0);
+
+  await run(page).click();
+  await expect(stepBox(page)).toContainText(en.algo.kruskal.step.init);
+  await expect(stepBox(page)).toContainText(en.algo.warning.disconnected);
+  await page.keyboard.press("ArrowRight");
+  await expect(items(en.algo.ds.nextEdges)).toHaveText([
+    "(0, 5–5)",
+    "(1, 2–3)",
+    "(2, 1–3)",
+    "(3, 4–5)",
+    "(4, 1–2)",
+  ]);
+  await page.keyboard.press("ArrowRight");
+  await expect(stepBox(page)).toContainText("is a self-loop");
+  await page.keyboard.press("ArrowRight");
+  await expect(stepBox(page)).toContainText("Total: 1.");
+  await expect(items(en.algo.ds.sets)).toHaveText([
+    "{2, 3}",
+    "{1}",
+    "{4}",
+    "{5}",
+  ]);
+
+  await page.keyboard.press("End");
+  await expect(stepBox(page)).toContainText(
+    "Minimum spanning forest found. Trees: 2. Edges: 3. Total weight: 6.",
+  );
+  await expect(items(en.algo.ds.sets)).toHaveText(["{4, 5}", "{1, 2, 3}"]);
+  await expect(page.locator(".edge.run-selected")).toHaveCount(3);
+  await expect(page.locator(".edge.run-rejected")).toHaveCount(2);
+
+  await button(page, en.input.directed).click();
+  await expect(run(page)).toBeDisabled();
+  await expect(page.locator(".run-problem")).toHaveText(
+    en.algo.problem.needsUndirected,
+  );
+});
