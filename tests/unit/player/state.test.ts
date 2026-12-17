@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import type { StepEvent } from "../../../src/algorithms/types.ts";
+import { INITIAL_STATE, reduce } from "../../../src/player/state.ts";
+
+const play = (...events: StepEvent[]) => events.reduce(reduce, INITIAL_STATE);
+const step = (msg: string): StepEvent => ({ t: "step", msg });
+
+describe("reduce", () => {
+  it("a new step clears only the line and what is being examined (D25)", () => {
+    const first = play(
+      { t: "step", msg: "one", args: { u: "1" } },
+      { t: "line", n: 2 },
+      { t: "visit", v: 0 },
+      { t: "examine", e: 5, from: 0, to: 1 },
+      { t: "relax", e: 6, from: 0, to: 2, old: 9, new: 4 },
+      { t: "select", e: 5 },
+      { t: "reject", e: 7, why: "why" },
+      { t: "edgeKind", e: 5, kind: "tree" },
+      { t: "finish", v: 0 },
+      { t: "setLabel", v: 1, text: "1" },
+      { t: "group", v: 1, group: 3 },
+      { t: "ds", name: "queue", items: ["2"] },
+      { t: "table", name: "d", values: [0, 1, null] },
+    );
+    const kept = {
+      visited: new Set([0]),
+      finished: new Set([0]),
+      edges: new Map([
+        [5, "selected"],
+        [7, "rejected"],
+      ]),
+      edgeKinds: new Map([[5, "tree"]]),
+      groups: new Map([[1, 3]]),
+      labels: new Map([[1, "1"]]),
+      structures: new Map([["queue", ["2"]]]),
+      tables: new Map([["d", [0, 1, null]]]),
+    };
+    expect(first).toStrictEqual({
+      ...kept,
+      description: { msg: "one", args: { u: "1" } },
+      line: 2,
+      examinedNodes: new Set([0]),
+      examinedEdges: new Set([5, 6]),
+    });
+    expect(reduce(first, step("two"))).toStrictEqual({
+      ...kept,
+      description: { msg: "two" },
+      line: undefined,
+      examinedNodes: new Set(),
+      examinedEdges: new Set(),
+    });
+  });
+
+  it("replaces a structure or table of the same name, and keeps the others", () => {
+    const state = play(
+      { t: "ds", name: "queue", items: ["1", "2"] },
+      { t: "ds", name: "stack", items: ["3"] },
+      { t: "ds", name: "queue", items: [] },
+      { t: "table", name: "num", values: [1] },
+      { t: "table", name: "low", values: [1] },
+      { t: "table", name: "low", values: [0] },
+    );
+    expect([...state.structures]).toEqual([
+      ["queue", []],
+      ["stack", ["3"]],
+    ]);
+    expect([...state.tables]).toEqual([
+      ["num", [1]],
+      ["low", [0]],
+    ]);
+  });
+
+  it("shows the latest decision about an edge", () => {
+    const changed = play({ t: "select", e: 1 }, { t: "reject", e: 1, why: "" });
+    expect([...changed.edges]).toEqual([[1, "rejected"]]);
+  });
+
+  it("gives back the same parts when an event repeats what is known", () => {
+    const events: StepEvent[] = [
+      { t: "visit", v: 1 },
+      { t: "reject", e: 2, why: "" },
+    ];
+    const once = play(...events);
+    const twice = events.reduce(reduce, once);
+    expect(twice.visited).toBe(once.visited);
+    expect(twice.edges).toBe(once.edges);
+  });
+});
