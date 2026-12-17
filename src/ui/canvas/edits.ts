@@ -6,6 +6,7 @@ import {
   removeEdge,
   removeNode,
   setFlags,
+  setPinned,
   setWeight,
 } from "../../core/commands/index.ts";
 import type { EdgeId, NodeId } from "../../core/graph.ts";
@@ -43,6 +44,15 @@ export function changeWeight(stores: Stores, id: EdgeId, w: number): void {
   const edge = editor.graph.edges.get(id);
   if (edge === undefined || edge.w === w) return;
   edit(stores, setWeight(editor, "canvas", id, w));
+}
+
+/** A click on a node: pins it where it is, or lets the layout move it again (D40). */
+export function togglePin({ store }: Stores, id: NodeId): void {
+  const s = store.getState();
+  const { editor } = s;
+  const pos = editor.layout.get(id);
+  if (pos === undefined) return;
+  s.dispatch(setPinned(editor, "canvas", [id], !pos.pinned));
 }
 
 /** The drawing stays and the text is written again (D34). */

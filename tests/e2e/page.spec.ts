@@ -30,7 +30,10 @@ test("undo and redo buttons say what they do", async ({ page }) => {
   );
   await undo(page).click();
   await expect(nodes(page)).toHaveCount(6);
+  // The click that selected the node also pinned it (D40).
+  await undo(page).click();
   await expect(undo(page)).toBeDisabled();
+  await redo(page).click();
   await redo(page).click();
   await expect(nodes(page)).toHaveCount(5);
 });

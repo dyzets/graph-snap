@@ -10,17 +10,17 @@ import { moveNodes } from "../../core/commands/index.ts";
 import type { EditorState } from "../../core/graph.ts";
 import type { Point } from "../../core/place-nodes.ts";
 import type { EditorSession } from "../editor-session.ts";
-import { addNodeAt, connect } from "./edits.ts";
+import { addNodeAt, connect, togglePin } from "./edits.ts";
 import { type Selection, viewportOf } from "./view-store.ts";
 import { panBy, toGraphPoint, zoomAt } from "./viewport.ts";
 
-/** A press that moves less than this is a click, so clicking never pins a node. */
+/** A press that moves less than this is a click, which pins a node instead of moving it. */
 const DRAG_THRESHOLD = 4;
 
 interface Press {
   readonly pointerId: number;
   readonly kind: "pan" | "move-node" | "draw-edge";
-  /** What was pressed; a click selects it. */
+  /** What was pressed; a click selects it, and pins or unpins a node. */
   readonly target: Selection | undefined;
   /** The state when the press began; undoing a drag goes back to its positions. */
   readonly before: EditorState;
@@ -34,9 +34,9 @@ const plus = (a: Point, b: Point): Point => ({ x: a.x + b.x, y: a.y + b.y });
 const minus = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
 
 /**
- * The mouse and touch actions of spec 3.2. Wheel: zoom. Drag: pan, or move and pin a node.
- * Shift-drag from a node: add an edge. Click: select. Double-click: add a node or edit a
- * weight.
+ * The mouse and touch actions of spec 3.2. Wheel: zoom. Drag: pan, or move a node.
+ * Shift-drag from a node: add an edge. Click: select, and pin or unpin a node.
+ * Double-click: add a node or edit a weight.
  */
 export function useCanvasGestures(
   svg: RefObject<SVGSVGElement | null>,
@@ -139,6 +139,9 @@ export function useCanvasGestures(
 
       if (!active.dragging) {
         view.setState({ selection: target });
+        if (target !== undefined && active.kind === "move-node") {
+          togglePin(session, target.id);
+        }
         return;
       }
       view.setState({ newEdge: undefined });
@@ -149,7 +152,7 @@ export function useCanvasGestures(
           if (end?.kind === "node") connect(session, target.id, end.id);
         } else if (active.kind === "move-node") {
           const { point } = locate(session, event.currentTarget, event);
-          const to = { ...plus(point, grip), pinned: true };
+          const to = plus(point, grip);
           s.dispatch(moveNodes(before, "canvas", new Map([[target.id, to]])));
         }
       }

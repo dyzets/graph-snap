@@ -135,6 +135,8 @@ const ACTIONS: readonly {
   readonly label: string;
   /** The edit changes the structure on the canvas, so the text is written again. */
   readonly writesText?: true;
+  /** Only positions change, which are compared in canvas-view.spec.ts. */
+  readonly movesOnly?: true;
   readonly run: (page: Page) => Promise<void>;
 }[] = [
   {
@@ -188,6 +190,7 @@ const ACTIONS: readonly {
   {
     name: "move a node",
     label: en.command.moveNodes,
+    movesOnly: true,
     run: async (page) => {
       const from = await nodeAt(page, 1);
       await drag(page, from, { x: from.x + 40, y: from.y + 30 });
@@ -209,8 +212,27 @@ const ACTIONS: readonly {
     writesText: true,
     run: async (page) => {
       const at = await nodeAt(page, 2);
+      // With Shift a click only selects; without, it would be a step of its own.
+      await page.keyboard.down("Shift");
       await page.mouse.click(at.x, at.y);
+      await page.keyboard.up("Shift");
       await page.keyboard.press("Delete");
+    },
+  },
+  {
+    name: "pin a node",
+    label: en.command.pinNodes,
+    run: async (page) => {
+      const at = await nodeAt(page, 0);
+      await page.mouse.click(at.x, at.y);
+    },
+  },
+  {
+    name: "unpin it",
+    label: en.command.unpinNodes,
+    run: async (page) => {
+      const at = await nodeAt(page, 0);
+      await page.mouse.click(at.x, at.y);
     },
   },
   {
@@ -258,7 +280,7 @@ test("every action can be undone and redone, with text and canvas in step", asyn
   test.slow();
   const states = [await shown(page)];
 
-  for (const { name, label, writesText, run } of ACTIONS) {
+  for (const { name, label, writesText, movesOnly, run } of ACTIONS) {
     await test.step(name, async () => {
       await settled(page);
       const before = await shown(page);
@@ -267,7 +289,9 @@ test("every action can be undone and redone, with text and canvas in step", asyn
         "title",
         new RegExp(`: ${label}$`),
       );
-      await expect.poll(() => shown(page)).not.toEqual(before);
+      if (movesOnly !== true) {
+        await expect.poll(() => shown(page)).not.toEqual(before);
+      }
       await settled(page);
       const after = await shown(page);
       if (writesText) {

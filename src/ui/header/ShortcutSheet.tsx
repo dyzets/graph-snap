@@ -8,6 +8,7 @@ import "./shortcut-sheet.css";
 /** Every mouse and keyboard action of spec 3.2 and 4.4. */
 const rows = () => [
   [t("shortcuts.dragNode"), t("shortcuts.moveNode")],
+  [t("shortcuts.clickNode"), t("shortcuts.pinNode")],
   [t("shortcuts.doubleBackground"), t("shortcuts.addNode")],
   [t("shortcuts.shiftDrag"), t("shortcuts.addEdge")],
   [t("shortcuts.doubleEdge"), t("shortcuts.editWeight")],
