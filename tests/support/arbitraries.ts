@@ -125,7 +125,12 @@ export function layoutArb(graph: Graph): fc.Arbitrary<Layout> {
   const n = graph.nodes.size;
   return fc
     .array(
-      fc.option(fc.record({ x: coordArb, y: coordArb, pinned: fc.boolean() })),
+      fc.option(
+        fc.record(
+          { x: coordArb, y: coordArb, pinned: fc.boolean() },
+          { noNullPrototype: true },
+        ),
+      ),
       {
         minLength: n,
         maxLength: n,
