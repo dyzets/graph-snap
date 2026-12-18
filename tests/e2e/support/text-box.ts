@@ -20,13 +20,16 @@ export async function paste(page: Page, value: string): Promise<void> {
   await box(page).evaluate((element, pasted) => {
     const data = new DataTransfer();
     data.setData("text/plain", pasted);
-    element.dispatchEvent(
-      new ClipboardEvent("paste", {
-        clipboardData: data,
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
+    const init = {
+      clipboardData: data,
+      // Firefox ignores clipboardData here and builds the event's own from these two,
+      // which other browsers ignore in turn; without them it pastes nothing.
+      dataType: "text/plain",
+      data: pasted,
+      bubbles: true,
+      cancelable: true,
+    };
+    element.dispatchEvent(new ClipboardEvent("paste", init));
   }, value);
 }
 
