@@ -12,8 +12,12 @@ export default defineConfig({
     baseURL: `http://localhost:${String(PORT)}/graph-snap/`,
     trace: "retain-on-failure",
   },
-  // Chromium only until M4 adds Firefox and WebKit (D29).
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // The three engines behind Chrome and Edge, Firefox, and Safari (spec 8.1, D29).
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+  ],
   webServer: {
     command: `npm run build && npx vite preview --port ${String(PORT)} --strictPort`,
     url: `http://localhost:${String(PORT)}/graph-snap/`,
