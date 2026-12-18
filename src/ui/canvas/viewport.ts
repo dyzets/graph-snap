@@ -20,9 +20,13 @@ const MAX_SCALE = 4;
 /** Distance between grid dots at normal size. */
 const GRID_STEP = 22;
 
-/** Shows every node. Small graphs stay at their normal size. */
-export function fitViewport(layout: Layout, { width, height }: Size): Viewport {
-  if (layout.size === 0) return { center: { x: 0, y: 0 }, scale: 1 };
+/** Shows every node. Small graphs stay at their normal size, which is 1 outside presentation. */
+export function fitViewport(
+  layout: Layout,
+  { width, height }: Size,
+  normal = 1,
+): Viewport {
+  if (layout.size === 0) return { center: { x: 0, y: 0 }, scale: normal };
   let [left, right, top, bottom] = [Infinity, -Infinity, Infinity, -Infinity];
   for (const { x, y } of layout.values()) {
     left = Math.min(left, x);
@@ -31,7 +35,7 @@ export function fitViewport(layout: Layout, { width, height }: Size): Viewport {
     bottom = Math.max(bottom, y);
   }
   const scale = Math.min(
-    1,
+    normal,
     width / (right - left + 2 * MARGIN),
     height / (bottom - top + 2 * MARGIN),
   );

@@ -27,6 +27,8 @@ export interface ViewState {
   readonly notice: I18nMessage | undefined;
   readonly shortcutsOpen: boolean;
   readonly exportOpen: boolean;
+  /** Presentation mode (D50). */
+  readonly presenting: boolean;
   /** From a link, waiting for the user to replace the current graph or keep it. */
   readonly linkedGraph: EditorState | undefined;
 }
@@ -46,6 +48,7 @@ export function createViewStore(
     notice,
     shortcutsOpen: false,
     exportOpen: false,
+    presenting: false,
     linkedGraph: undefined,
   }));
   store.subscribe((now, before) => {
@@ -75,8 +78,24 @@ function isSame({ kind, id }: Selection, before: Graph, after: Graph): boolean {
   return a !== undefined && a.u === b?.u && a.v === b.v;
 }
 
+/** How much larger everything is in presentation mode (D50). */
+export const PRESENTATION_SCALE = 1.25;
+
 export const viewportOf = (
-  { manual }: Pick<ViewState, "manual">,
+  { manual, presenting }: Pick<ViewState, "manual" | "presenting">,
   layout: Layout,
   size: Size,
-): Viewport => manual ?? fitViewport(layout, size);
+): Viewport =>
+  manual ?? fitViewport(layout, size, presenting ? PRESENTATION_SCALE : 1);
+
+/** A view zoomed by hand keeps its center and grows or shrinks with the mode. */
+export function setPresenting(view: ViewStore, presenting: boolean): void {
+  const state = view.getState();
+  if (state.presenting === presenting) return;
+  const factor = presenting ? PRESENTATION_SCALE : 1 / PRESENTATION_SCALE;
+  const { manual } = state;
+  view.setState({
+    presenting,
+    manual: manual && { ...manual, scale: manual.scale * factor },
+  });
+}

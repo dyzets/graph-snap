@@ -19,8 +19,10 @@ import { useShortcuts } from "./use-shortcuts.ts";
 
 export function App({ session }: { readonly session: EditorSession }) {
   useShortcuts(session);
+  const presenting = useStore(session.view, (s) => s.presenting);
   return (
-    <div className="app">
+    // Hidden parts stay mounted, so that the text box keeps its state (D50).
+    <div className={presenting ? "app presenting" : "app"}>
       <Header session={session} />
       <Notice session={session} />
       <main className="app-main">

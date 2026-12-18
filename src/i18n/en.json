@@ -19,7 +19,9 @@
     "toLight": "Switch to light theme",
     "toDark": "Switch to dark theme",
     "shortcuts": "Keyboard shortcuts (?)",
-    "export": "Export"
+    "export": "Export",
+    "present": "Present",
+    "exitPresentation": "Exit presentation"
   },
   "share": {
     "button": "Share link",
@@ -84,6 +86,7 @@
     "dragBackground": "Drag the background",
     "pan": "Move the view",
     "fit": "Fit the graph to the view",
+    "escape": "Clear the selection, then leave presentation mode",
     "undo": "Undo, also for text",
     "redo": "Redo",
     "step": "Previous or next step of a run",

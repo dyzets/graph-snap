@@ -8,6 +8,7 @@ import {
 } from "../../store/editor-store.ts";
 import type { EditorSession } from "../editor-session.ts";
 import { MOD_KEY } from "../mod-key.ts";
+import { setPresenting } from "../canvas/view-store.ts";
 import { ShareButton } from "../share/ShareButton.tsx";
 import "./header.css";
 
@@ -16,12 +17,13 @@ export function Header({ session }: { readonly session: EditorSession }) {
   const undoLabel = useStore(store, labelToUndo);
   const redoLabel = useStore(store, (s) => s.future.at(-1)?.command.label);
   const { shown, toggle } = useStore(theme);
+  const presenting = useStore(view, (s) => s.presenting);
 
   return (
     <header className="header">
       <Logo />
       <h1>{t("app.title")}</h1>
-      <div className="header-group">
+      <div className="header-group header-editing">
         <IconButton
           label={t("header.undo", { key: `${MOD_KEY}+Z` })}
           detail={undoLabel}
@@ -44,13 +46,22 @@ export function Header({ session }: { readonly session: EditorSession }) {
       <div className="header-group header-end">
         <button
           type="button"
-          className="btn"
+          className="btn header-editing"
           aria-haspopup="dialog"
           onClick={() => {
             view.setState({ exportOpen: true });
           }}
         >
           {t("header.export")}
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            setPresenting(view, !presenting);
+          }}
+        >
+          {t(presenting ? "header.exitPresentation" : "header.present")}
         </button>
         <IconButton
           label={t(shown === "dark" ? "header.toLight" : "header.toDark")}
@@ -66,6 +77,7 @@ export function Header({ session }: { readonly session: EditorSession }) {
           )}
         </IconButton>
         <IconButton
+          className="header-editing"
           label={t("header.shortcuts")}
           onClick={() => {
             view.setState({ shortcutsOpen: true });
@@ -73,7 +85,9 @@ export function Header({ session }: { readonly session: EditorSession }) {
         >
           <path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.01" />
         </IconButton>
-        <ShareButton session={session} />
+        <span className="header-editing">
+          <ShareButton session={session} />
+        </span>
       </div>
     </header>
   );
@@ -86,12 +100,14 @@ const labelToUndo = (s: EditorStoreState): string | undefined =>
     : "command.editText";
 
 function IconButton({
+  className,
   label,
   detail,
   disabled = false,
   onClick,
   children,
 }: {
+  readonly className?: string;
   readonly label: string;
   /** An i18n key for the tooltip: what will be undone or redone (spec 6.3). */
   readonly detail?: string | undefined;
@@ -102,7 +118,9 @@ function IconButton({
   return (
     <button
       type="button"
-      className="btn btn-icon"
+      className={
+        className === undefined ? "btn btn-icon" : `btn btn-icon ${className}`
+      }
       aria-label={label}
       title={
         detail === undefined ? label : `${label}: ${translate({ msg: detail })}`

@@ -16,6 +16,7 @@ const rows = () => [
   [t("shortcuts.wheel"), t("shortcuts.zoom")],
   [t("shortcuts.dragBackground"), t("shortcuts.pan")],
   ["F", t("shortcuts.fit")],
+  ["Esc", t("shortcuts.escape")],
   [`${MOD_KEY}+Z`, t("shortcuts.undo")],
   [`${MOD_KEY}+Shift+Z`, t("shortcuts.redo")],
   ["← →", t("shortcuts.step")],

@@ -109,3 +109,36 @@
     display: none;
   }
 }
+
+/*
+ * Presentation mode (D50): only what a class needs to follow a run, 1.25× larger. The canvas
+ * grows through its own view instead: zoom on it would change the pointer coordinates its
+ * gestures rely on.
+ */
+.presenting .input-panel,
+.presenting .app-footer,
+.presenting .canvas-hint,
+.presenting .header-editing {
+  display: none;
+}
+
+.presenting .header,
+.presenting .algorithm-panel,
+.presenting .player-bar,
+.presenting .canvas-toolbar,
+.presenting .legend,
+.presenting .stale-banner {
+  zoom: 1.25;
+}
+
+@media (min-width: 801px) and (max-width: 1150px) {
+  /* The zoomed panel keeps the width it is laid out for. */
+  .presenting .app-main {
+    grid-template-columns: 375px 1fr;
+  }
+
+  .presenting .app-main > .algorithm-panel {
+    grid-row: 1 / 3;
+    border-top: 0;
+  }
+}
