@@ -158,15 +158,20 @@ test("an empty graph cannot run, and says why", async ({ page }) => {
   );
 });
 
-test("a run whose script does not load says so, and the next one works", async ({
-  page,
-}) => {
-  await page.route("**/*worker*", (route) => route.abort());
-  await run(page).click();
-  await expect(stepBox(page)).toHaveText(en.player.failed);
-  await page.unroute("**/*worker*");
-  await run(page).click();
-  await expect(position(page)).toHaveText("Step 1 / 32");
+test.describe(() => {
+  // page.route cannot stop a request the service worker answers from its precache.
+  test.use({ serviceWorkers: "block" });
+
+  test("a run whose script does not load says so, and the next one works", async ({
+    page,
+  }) => {
+    await page.route("**/*worker*", (route) => route.abort());
+    await run(page).click();
+    await expect(stepBox(page)).toHaveText(en.player.failed);
+    await page.unroute("**/*worker*");
+    await run(page).click();
+    await expect(position(page)).toHaveText("Step 1 / 32");
+  });
 });
 
 test("a run of over 100,000 events shows only its result", async ({ page }) => {
