@@ -3,13 +3,13 @@ import { useStore } from "zustand";
 import type { Graph } from "../../core/graph.ts";
 import { nodeLabel } from "../../core/node-label.ts";
 import { t } from "../../i18n/index.ts";
-import type { EditorSession } from "../editor-session.ts";
+import type { CanvasSession } from "../editor-session.ts";
 import { styleEdge, styleNode } from "./edits.ts";
 import { labelChange, MAX_LABEL_LENGTH, SWATCHES } from "./style-choices.ts";
 import type { Selection } from "./view-store.ts";
 
 /** Label and color of the selected node or edge (D51). */
-export function StyleBar({ session }: { readonly session: EditorSession }) {
+export function StyleBar({ session }: { readonly session: CanvasSession }) {
   const selection = useStore(session.view, (s) => s.selection);
   const graph = useStore(session.store, (s) => s.editor.graph);
   if (selection === undefined) return null;
@@ -55,7 +55,7 @@ function LabelField({
   session,
   id,
 }: {
-  readonly session: EditorSession;
+  readonly session: CanvasSession;
   readonly id: number;
 }) {
   const graph = useStore(session.store, (s) => s.editor.graph);

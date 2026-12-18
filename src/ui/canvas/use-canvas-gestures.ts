@@ -9,7 +9,7 @@ import {
 import { moveNodes } from "../../core/commands/index.ts";
 import type { EditorState } from "../../core/graph.ts";
 import type { Point } from "../../core/place-nodes.ts";
-import type { EditorSession } from "../editor-session.ts";
+import type { CanvasSession } from "../editor-session.ts";
 import { addNodeAt, connect, togglePin } from "./edits.ts";
 import { type Selection, viewportOf } from "./view-store.ts";
 import { panBy, toGraphPoint, zoomAt } from "./viewport.ts";
@@ -40,7 +40,7 @@ const minus = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
  */
 export function useCanvasGestures(
   svg: RefObject<SVGSVGElement | null>,
-  session: EditorSession,
+  session: CanvasSession,
 ) {
   const press = useRef<Press>(undefined);
   const lastPointer = useRef("mouse");
@@ -208,7 +208,7 @@ interface ClientPoint {
 }
 
 function locate(
-  { store, view }: EditorSession,
+  { store, view }: CanvasSession,
   element: Element,
   { clientX, clientY }: ClientPoint,
 ) {
