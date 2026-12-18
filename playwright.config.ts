@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { E2E_GOATCOUNTER_CODE } from "./tests/e2e/support/analytics.ts";
 
 const PORT = 4173;
 
@@ -22,6 +23,8 @@ export default defineConfig({
     command: `npm run build && npx vite preview --port ${String(PORT)} --strictPort`,
     url: `http://localhost:${String(PORT)}/graph-snap/`,
     reuseExistingServer: false,
+    // Analytics on, so that tests/e2e/analytics.spec.ts can check what it sends (D58).
+    env: { VITE_GOATCOUNTER_CODE: E2E_GOATCOUNTER_CODE },
     timeout: 120_000,
   },
 });

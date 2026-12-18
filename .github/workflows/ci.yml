@@ -32,7 +32,11 @@ jobs:
       # Only a warning: the speed of CI machines varies too much to fail on (spec 8.1).
       - run: npm run bench
         continue-on-error: true
+      # The build that is deployed: analytics needs the GoatCounter site code, a repository
+      # variable (Settings → Variables); without it the site sends nothing (D58).
       - run: npm run build
+        env:
+          VITE_GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
       - run: npm run size
       # Hand the exact build that passed these checks to the deploy job.
       - uses: actions/upload-pages-artifact@v5
