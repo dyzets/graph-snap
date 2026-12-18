@@ -1,0 +1,92 @@
+.export-dialog {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.export-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.export-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.export-choice {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.export-choice legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.export-options {
+  display: flex;
+  gap: 6px;
+}
+
+.export-options label {
+  position: relative;
+}
+
+/* An unseen radio over the whole button: it takes the clicks, the keys and the screen reader. */
+.export-options input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.export-options label:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--onBlue);
+}
+
+.export-options label:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.export-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.export-about {
+  min-height: 3em;
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.export-error {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--orange);
+  border-radius: 8px;
+  background: var(--warn);
+}
+
+.export-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}

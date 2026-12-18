@@ -26,6 +26,7 @@ export interface ViewState {
   readonly newEdge: { readonly from: NodeId; readonly to: Point } | undefined;
   readonly notice: I18nMessage | undefined;
   readonly shortcutsOpen: boolean;
+  readonly exportOpen: boolean;
   /** From a link, waiting for the user to replace the current graph or keep it. */
   readonly linkedGraph: EditorState | undefined;
 }
@@ -44,6 +45,7 @@ export function createViewStore(
     newEdge: undefined,
     notice,
     shortcutsOpen: false,
+    exportOpen: false,
     linkedGraph: undefined,
   }));
   store.subscribe((now, before) => {

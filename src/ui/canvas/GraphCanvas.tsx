@@ -63,7 +63,10 @@ export function GraphCanvas({ session }: { readonly session: EditorSession }) {
         })}
       >
         {size && viewport && (
-          <g transform={viewportTransform(viewport, size)}>
+          <g
+            className="graph-drawing"
+            transform={viewportTransform(viewport, size)}
+          >
             {shapes.map((shape) => (
               <EdgeLine
                 key={shape.id}
