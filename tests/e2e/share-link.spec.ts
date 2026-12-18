@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import weighted from "../fixtures/share-links/v1-weighted-with-positions.json" with { type: "json" };
 import directed from "../fixtures/share-links/v1-directed-without-positions.json" with { type: "json" };
 import en from "../../src/i18n/en.json" with { type: "json" };
+import { lastCopied, watchCopies } from "./support/clipboard.ts";
 import { box, expectText, paste } from "./support/text-box.ts";
 
 const button = (page: Page, name: string) =>
@@ -37,13 +38,14 @@ test("a copied link opens the same graph on another machine", async ({
   page,
   context,
   browser,
+  browserName,
   baseURL,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await watchCopies(page, context, browserName);
   await withOwnGraph(page);
   await button(page, en.share.button).click();
   await expect(button(page, en.share.copied)).toBeVisible();
-  const url = await page.evaluate(() => navigator.clipboard.readText());
+  const url = (await lastCopied(page)) ?? "";
   expect(url.startsWith(`${baseURL ?? ""}#g=`)).toBe(true);
   await expect(button(page, en.share.button)).toBeVisible();
   await expect(notice(page)).toBeHidden();
@@ -129,8 +131,9 @@ test("says why a broken link does not open, and keeps the graph", async ({
 test("a large graph leaves its positions out, and says so", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await watchCopies(page, context, browserName);
   await page.goto("./");
   await expect(box(page)).toBeVisible();
   const edges = Array.from({ length: 899 }, (_, i) =>

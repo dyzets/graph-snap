@@ -41,8 +41,14 @@ jobs:
           path: dist/
 
   e2e:
-    name: e2e (chromium)
+    name: e2e (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    strategy:
+      # One browser failing should not hide how the others did.
+      fail-fast: false
+      matrix:
+        # The engines behind Chrome and Edge, Firefox, and Safari (spec 8.1, D29).
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -50,13 +56,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Chromium only until M4 adds Firefox and WebKit (D29).
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run e2e -- --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
             playwright-report/
             test-results/
