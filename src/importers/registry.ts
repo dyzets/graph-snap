@@ -1,3 +1,4 @@
+import { matrixImporter } from "./matrix.ts";
 import { parentListImporter } from "./parent-list.ts";
 import { textCpImporter } from "./text-cp.ts";
 import type { GraphImporter, ImporterEntry } from "./types.ts";
@@ -18,4 +19,5 @@ const eager = (importer: GraphImporter): ImporterEntry => ({
 export const importers: readonly ImporterEntry[] = [
   eager(textCpImporter),
   eager(parentListImporter),
+  eager(matrixImporter),
 ];
