@@ -33,6 +33,15 @@ export interface EditorSession {
   readonly redo: () => void;
 }
 
+/**
+ * What the canvas draws and edits. Kept to these parts so that it can also show a graph
+ * that is not the open one, such as an import waiting to be confirmed (D53).
+ */
+export type CanvasSession = Pick<
+  EditorSession,
+  "store" | "view" | "forceLayout" | "player"
+>;
+
 // With storage blocked, even reading window.localStorage throws; here that happens inside
 // the calls, where graph-storage handles it.
 const browserStorage: KeyValueStorage = {

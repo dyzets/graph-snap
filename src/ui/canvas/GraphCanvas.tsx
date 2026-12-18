@@ -4,7 +4,7 @@ import { componentName } from "../../core/component-name.ts";
 import { nodeLabel } from "../../core/node-label.ts";
 import { t } from "../../i18n/index.ts";
 import { INITIAL_STATE } from "../../player/state.ts";
-import type { EditorSession } from "../editor-session.ts";
+import type { CanvasSession } from "../editor-session.ts";
 import { useRunState } from "../player/use-run-state.ts";
 import { type EdgeShape, edgeShapes, NODE_RADIUS } from "./edge-geometry.ts";
 import "./graph-canvas.css";
@@ -28,7 +28,7 @@ const PIN_OFFSET = NODE_RADIUS * Math.SQRT1_2;
 const MAX_ANIMATED = 1_200;
 
 /** Draws the graph in the store with the marks of a run, and lets the user edit it (3.2). */
-export function GraphCanvas({ session }: { readonly session: EditorSession }) {
+export function GraphCanvas({ session }: { readonly session: CanvasSession }) {
   const { graph, layout } = useStore(session.store, (s) => s.editor);
   const view = useStore(session.view);
   const run = useRunState(session);

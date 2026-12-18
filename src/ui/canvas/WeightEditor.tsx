@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { parseNumber } from "../../core/text-cp/index.ts";
 import { t } from "../../i18n/index.ts";
-import type { EditorSession } from "../editor-session.ts";
+import type { CanvasSession } from "../editor-session.ts";
 import type { WeightPill } from "./edge-geometry.ts";
 import { changeWeight } from "./edits.ts";
 import { toPixel, type Size, type Viewport } from "./viewport.ts";
@@ -14,7 +14,7 @@ export function WeightEditor({
   viewport,
   size,
 }: {
-  readonly session: EditorSession;
+  readonly session: CanvasSession;
   readonly edge: number;
   readonly pill: WeightPill;
   readonly viewport: Viewport;

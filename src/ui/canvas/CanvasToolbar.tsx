@@ -1,12 +1,12 @@
 import { useStore } from "zustand";
 import { setPinned } from "../../core/commands/index.ts";
 import { t } from "../../i18n/index.ts";
-import type { EditorSession } from "../editor-session.ts";
+import type { CanvasSession } from "../editor-session.ts";
 
 export function CanvasToolbar({
   session: { store, view, forceLayout },
 }: {
-  readonly session: EditorSession;
+  readonly session: CanvasSession;
 }) {
   const layout = useStore(store, (s) => s.editor.layout);
   const pins = [...layout.values()].map(({ pinned }) => pinned);

@@ -14,9 +14,9 @@ import {
 } from "../../core/commands/index.ts";
 import type { EdgeId, NodeId } from "../../core/graph.ts";
 import type { Point } from "../../core/place-nodes.ts";
-import type { EditorSession } from "../editor-session.ts";
+import type { CanvasSession } from "../editor-session.ts";
 
-type Stores = Pick<EditorSession, "store" | "view">;
+type Stores = Pick<CanvasSession, "store" | "view">;
 
 /** Sends a command; a refusal, as over the size limit, is shown to the user (D34). */
 function edit({ store, view }: Stores, command: Command): boolean {

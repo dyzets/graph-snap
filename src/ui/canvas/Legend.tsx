@@ -1,13 +1,13 @@
 import { type ReactNode, useState } from "react";
 import { useStore } from "zustand";
 import { t } from "../../i18n/index.ts";
-import type { EditorSession } from "../editor-session.ts";
+import type { CanvasSession } from "../editor-session.ts";
 
 /** Explains the markers of a run while one is shown (spec 3.3). Can be folded away. */
 export function Legend({
   session: { player },
 }: {
-  readonly session: EditorSession;
+  readonly session: CanvasSession;
 }) {
   const visible = useStore(player.state, (s) => s.shown.kind === "run");
   const components = useStore(
