@@ -193,6 +193,15 @@
       "missingWeight": "Entry {{position}} of \"edges\" has no weight, but the graph is weighted."
     }
   },
+  "importers": {
+    "textCp": {
+      "name": "CP text (edge list)"
+    },
+    "error": {
+      "empty": "There is no graph in this input.",
+      "noValidLine": "No line of this text could be read as a node or an edge."
+    }
+  },
   "textCp": {
     "error": {
       "notANumber": "\"{{token}}\" is not a number.",
