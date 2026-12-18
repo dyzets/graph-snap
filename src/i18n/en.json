@@ -212,6 +212,15 @@
         "readAsMarked": "Read as {{n}} nodes numbered from 1, with 0 marking the root. Numbered from 0 these would be the parents of nodes 1 to {{n}}, making {{other}} nodes; for that, put {{other}} alone on a line before them."
       }
     },
+    "matrix": {
+      "name": "Adjacency matrix",
+      "error": {
+        "notANumber": "\"{{token}}\" is not a number.",
+        "notSquare": "Row {{row}} has {{count}} values, but the matrix has {{rows}} rows: each row needs one value per row.",
+        "headerMismatch": "The first line says {{n}} nodes, but {{rows}} rows follow it.",
+        "tooLarge": "The matrix has {{count}} rows; at most {{max}} nodes can be read from a matrix."
+      }
+    },
     "error": {
       "empty": "There is no graph in this input.",
       "noValidLine": "No line of this text could be read as a node or an edge.",

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { importers } from "../../src/importers/registry.ts";
+import { matrixCases } from "./cases/matrix.ts";
 import { parentListCases } from "./cases/parent-list.ts";
 import { textCpCases } from "./cases/text-cp.ts";
 import { type ContractCases, importerContract } from "./importer.contract.ts";
@@ -8,6 +9,7 @@ import { type ContractCases, importerContract } from "./importer.contract.ts";
 const cases = new Map<string, ContractCases>([
   ["text-cp", textCpCases],
   ["parent-list", parentListCases],
+  ["matrix", matrixCases],
 ]);
 
 it("every registered importer has contract cases, and ids are unique", () => {
