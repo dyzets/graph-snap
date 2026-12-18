@@ -62,11 +62,34 @@ jobs:
             test-results/
           retention-days: 14
 
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Lighthouse runs on the Chromium Playwright installs (scripts/lighthouse.js).
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      # Fails when the median LCP of 3 runs is over 2 s on simulated 4G (spec 8.1, D57).
+      - run: npm run lighthouse
+      # Kept here, never uploaded to a public report server (D57).
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 14
+
   deploy:
     name: deploy to github pages
     # Only when everything is green on main (spec 8.2).
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, e2e]
+    needs: [check, e2e, lighthouse]
     runs-on: ubuntu-latest
     permissions:
       pages: write
