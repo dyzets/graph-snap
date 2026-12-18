@@ -150,6 +150,15 @@ test("Escape or a click on the background clears the selection", async ({
   await expect(nodes(page)).toHaveCount(6);
 });
 
+test("Backspace with nothing selected does not leave the page", async ({
+  page,
+}) => {
+  const url = page.url();
+  await page.keyboard.press("Backspace");
+  await expect(nodes(page)).toHaveCount(6);
+  expect(page.url()).toBe(url);
+});
+
 test("undo during a drag drops the drag", async ({ page }) => {
   const spot = await emptySpot(page);
   await page.mouse.dblclick(spot.x, spot.y);

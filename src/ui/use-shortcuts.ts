@@ -92,6 +92,9 @@ export function useShortcuts(session: EditorSession): void {
       }
       // The key marked "delete" on a Mac is Backspace.
       else if (key === "delete" || key === "backspace") {
+        // Some browsers (WebKit among them) go back a page on Backspace, which would
+        // leave the app and lose the undo history, selection or not.
+        event.preventDefault();
         deleteSelection(canvas);
       }
     };
