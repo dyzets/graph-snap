@@ -183,3 +183,22 @@ test("an empty graph has no picture, but its JSON can be saved", async ({
   await dialog(page).getByRole("button", { name: en.export.cancel }).click();
   await expect(dialog(page)).toBeHidden();
 });
+
+test("keys do not change the page behind the dialog", async ({ page }) => {
+  await page.locator(".node").first().click();
+  await expect(page.locator(".node-selection")).toHaveCount(1);
+  await button(page, en.player.run).click();
+  await expect(page.locator(".player-position")).toContainText("Step 1 /");
+
+  await button(page, en.header.export).click();
+  await expect(dialog(page)).toBeVisible();
+  // On a button, not on a radio, which takes the arrow keys itself.
+  const cancel = dialog(page).getByRole("button", { name: en.export.cancel });
+  await cancel.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Delete");
+  await cancel.click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.locator(".player-position")).toContainText("Step 1 /");
+  await expect(page.locator(".node")).toHaveCount(3);
+});
