@@ -118,6 +118,7 @@
 .presenting .input-panel,
 .presenting .app-footer,
 .presenting .canvas-hint,
+.presenting .style-bar,
 .presenting .header-editing {
   display: none;
 }

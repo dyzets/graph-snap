@@ -12,6 +12,7 @@ const rows = () => [
   [t("shortcuts.doubleBackground"), t("shortcuts.addNode")],
   [t("shortcuts.shiftDrag"), t("shortcuts.addEdge")],
   [t("shortcuts.doubleEdge"), t("shortcuts.editWeight")],
+  [t("shortcuts.doubleNode"), t("shortcuts.editLabel")],
   [t("shortcuts.clickDelete"), t("shortcuts.delete")],
   [t("shortcuts.wheel"), t("shortcuts.zoom")],
   [t("shortcuts.dragBackground"), t("shortcuts.pan")],

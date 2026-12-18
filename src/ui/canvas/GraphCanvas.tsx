@@ -14,6 +14,7 @@ import {
   edgeMark,
   nodeMarks,
 } from "./run-marks.ts";
+import { FULL_LABEL_SIZE, labelFontSize } from "./style-choices.ts";
 import { useCanvasGestures } from "./use-canvas-gestures.ts";
 import { useElementSize } from "./use-element-size.ts";
 import { WeightEditor } from "./WeightEditor.tsx";
@@ -126,6 +127,14 @@ export function GraphCanvas({ session }: { readonly session: EditorSession }) {
   );
 }
 
+/** Only long labels get a size of their own; the others keep the one of the canvas. */
+function labelStyle(label: string): { fontSize: string } | undefined {
+  const size = labelFontSize(label);
+  return size === FULL_LABEL_SIZE
+    ? undefined
+    : { fontSize: `${String(size)}px` };
+}
+
 const classes = (...names: (string | false)[]): string =>
   names.filter(Boolean).join(" ");
 
@@ -210,7 +219,12 @@ const NodeCircle = memo(function NodeCircle({
 }) {
   return (
     <g
-      className={classes("node", selected && "selected", marks)}
+      className={classes(
+        "node",
+        selected && "selected",
+        marks === "" && color !== undefined && "colored",
+        marks,
+      )}
       data-node={id}
       transform={`translate(${String(x)} ${String(y)})`}
     >
@@ -226,7 +240,9 @@ const NodeCircle = memo(function NodeCircle({
       {marks.includes("run-current") && (
         <circle className="node-halo" r={NODE_RADIUS + 10} />
       )}
-      <text dy="0.35em">{label}</text>
+      <text className="node-label" dy="0.35em" style={labelStyle(label)}>
+        {label}
+      </text>
       {value !== undefined && (
         // A new element for a new value, so that it appears again.
         <text key={value} className="node-value" y={-NODE_RADIUS - 16}>
