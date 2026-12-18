@@ -1,0 +1,200 @@
+.import-menu {
+  position: relative;
+}
+
+.import-menu-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 220px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  list-style: none;
+}
+
+.import-menu-list button {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.import-menu-list button:hover,
+.import-menu-list button:focus-visible {
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  outline: none;
+}
+
+.import-dialog {
+  box-sizing: border-box;
+  width: min(520px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.import-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.import-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.import-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.import-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.import-text {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 var(--mono);
+  resize: vertical;
+}
+
+.import-failure {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border: 2px dashed var(--orange);
+  border-radius: 8px;
+  background: var(--warn);
+}
+
+.import-working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.import-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.draft-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--blue);
+  border-radius: 10px;
+  background: var(--panel);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.draft-bar > span {
+  margin-right: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.import-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 340px;
+  padding: 16px;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.import-panel p {
+  margin: 0;
+}
+
+.import-hint {
+  color: var(--muted);
+}
+
+.import-doubt {
+  padding: 8px 10px;
+  border: 2px dashed var(--orange);
+  border-radius: 8px;
+}
+
+.import-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.import-warning {
+  cursor: pointer;
+}
+
+button.import-warning:hover {
+  border-color: var(--blue);
+}
+
+.import-target {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.import-line {
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.import-gone {
+  opacity: 0.7;
+}

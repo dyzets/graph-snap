@@ -93,6 +93,27 @@ describe("force layout", () => {
     expect(closest(layout())).toBeGreaterThan(50);
   });
 
+  it("keeps the arrangement made in an import's draft (D53)", () => {
+    const arranged: Layout = new Map(
+      [0, 1, 2, 3].map((id) => [id, { x: id * 40, y: id % 2, pinned: false }]),
+    );
+    const { frames, s, layout } = setup();
+    frames.settle();
+    // Another graph, so that the layout does not keep it only for being the same.
+    const graph = buildGraph({
+      n: 4,
+      edges: [
+        [0, 2],
+        [1, 3],
+      ],
+    });
+    s().dispatch(
+      replaceGraph(s().editor, { graph, layout: arranged }, "import"),
+    );
+    frames.settle();
+    expect(layout()).toEqual(arranged);
+  });
+
   it("writes the store once per frame", () => {
     const frames = fakeFrames();
     const store = createEditorStore({

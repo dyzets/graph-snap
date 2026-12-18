@@ -8,9 +8,20 @@ import "./input-panel.css";
 // CodeMirror is by far the largest library; the graph can show before it has loaded.
 const TextBox = lazy(() => import("./TextBox.tsx"));
 
-export function InputPanel({ session }: { readonly session: EditorSession }) {
+export function InputPanel({
+  session,
+  inert = false,
+}: {
+  readonly session: EditorSession;
+  /** While an import's draft is shown, the text box still holds the open graph (D53). */
+  readonly inert?: boolean;
+}) {
   return (
-    <section className="input-panel" aria-labelledby="input-heading">
+    <section
+      className="input-panel"
+      aria-labelledby="input-heading"
+      inert={inert}
+    >
       <h2 id="input-heading" className="panel-heading">
         {t("input.heading")}
       </h2>

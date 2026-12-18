@@ -509,3 +509,19 @@
     display: none;
   }
 }
+
+/* Less certain parts of an import's draft: orange and dashed, so not by color alone. */
+.node.doubtful .node-circle {
+  stroke: var(--orange);
+  stroke-width: 2.5px;
+  stroke-dasharray: 5 3;
+}
+
+.edge.doubtful .edge-line {
+  stroke: var(--orange);
+  stroke-dasharray: 7 4;
+}
+
+.edge.doubtful .edge-arrow {
+  fill: var(--orange);
+}

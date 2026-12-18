@@ -7,15 +7,29 @@ import {
   type EditorStoreState,
 } from "../../store/editor-store.ts";
 import type { EditorSession } from "../editor-session.ts";
+import { ImportMenu } from "../import/ImportMenu.tsx";
 import { MOD_KEY } from "../mod-key.ts";
 import { setPresenting } from "../canvas/view-store.ts";
 import { ShareButton } from "../share/ShareButton.tsx";
 import "./header.css";
 
 export function Header({ session }: { readonly session: EditorSession }) {
-  const { store, view, theme } = session;
+  const { view, theme } = session;
+  // Undo and redo act on an import's draft while it is shown (D53).
+  const draft = useStore(session.importFlow.state, (s) =>
+    s.stage.kind === "draft" ? s.stage.draft.session : undefined,
+  );
+  const store = draft?.store ?? session.store;
   const undoLabel = useStore(store, labelToUndo);
   const redoLabel = useStore(store, (s) => s.future.at(-1)?.command.label);
+  const undo = () => {
+    if (draft === undefined) session.undo();
+    else store.getState().undo();
+  };
+  const redo = () => {
+    if (draft === undefined) session.redo();
+    else store.getState().redo();
+  };
   const { shown, toggle } = useStore(theme);
   const presenting = useStore(view, (s) => s.presenting);
 
@@ -28,7 +42,7 @@ export function Header({ session }: { readonly session: EditorSession }) {
           label={t("header.undo", { key: `${MOD_KEY}+Z` })}
           detail={undoLabel}
           disabled={!useStore(store, canUndo)}
-          onClick={session.undo}
+          onClick={undo}
         >
           <path d="M9 14 4 9l5-5" />
           <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
@@ -37,17 +51,22 @@ export function Header({ session }: { readonly session: EditorSession }) {
           label={t("header.redo", { key: `${MOD_KEY}+Shift+Z` })}
           detail={redoLabel}
           disabled={!useStore(store, canRedo)}
-          onClick={session.redo}
+          onClick={redo}
         >
           <path d="m15 14 5-5-5-5" />
           <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
         </IconButton>
       </div>
       <div className="header-group header-end">
+        <span className="header-editing">
+          <ImportMenu session={session} />
+        </span>
         <button
           type="button"
           className="btn header-editing"
           aria-haspopup="dialog"
+          // It would export the open graph, not the draft on the canvas.
+          disabled={draft !== undefined}
           onClick={() => {
             view.setState({ exportOpen: true });
           }}
@@ -85,7 +104,7 @@ export function Header({ session }: { readonly session: EditorSession }) {
         >
           <path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.01" />
         </IconButton>
-        <span className="header-editing">
+        <span className="header-editing" inert={draft !== undefined}>
           <ShareButton session={session} />
         </span>
       </div>

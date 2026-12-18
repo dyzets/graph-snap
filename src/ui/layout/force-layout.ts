@@ -205,8 +205,8 @@ export function startForceLayout(
     else if (before === undefined) {
       // A saved graph opens exactly as it was left.
       if (placed.size > 0) runLive(LIGHT_ALPHA);
-    } else if (isLink(now) && placed.size === 0) {
-      // The sender's arrangement.
+    } else if (isArranged(now) && placed.size === 0) {
+      // The sender's arrangement, or the one made in an import's draft (D53).
       halt();
     } else if (isNewText(before, now)) {
       runSearch(
@@ -295,8 +295,11 @@ function isNewText(before: EditorStoreState, now: EditorStoreState): boolean {
   );
 }
 
-const isLink = (now: EditorStoreState): boolean =>
-  now.future.length === 0 && now.past.at(-1)?.command.origin === "link";
+/** A link or a confirmed import: a graph that comes with an arrangement of its own. */
+function isArranged(now: EditorStoreState): boolean {
+  const origin = now.past.at(-1)?.command.origin;
+  return now.future.length === 0 && (origin === "link" || origin === "import");
+}
 
 const endsOf = ({ u, v }: GraphEdge): string => `${String(u)} ${String(v)}`;
 

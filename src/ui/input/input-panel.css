@@ -112,3 +112,8 @@ select.detected-item option {
   border-left: 0;
   border-radius: 0 8px 8px 0;
 }
+
+/* While an import's draft is shown, this text is the open graph's, not the draft's (D53). */
+.input-panel[inert] {
+  opacity: 0.45;
+}
