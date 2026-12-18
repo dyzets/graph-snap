@@ -343,14 +343,14 @@ test.beforeEach(async ({ page }) => {
 
 /** Directed is part of the graph, not of the text (D46): set it to what the trace needs. */
 async function setDirected(page: Page, directed: boolean): Promise<void> {
-  const toggle = page.getByRole("button", {
+  const toggle = page.getByRole("switch", {
     name: en.input.directed,
     exact: true,
   });
-  if ((await toggle.getAttribute("aria-pressed")) !== String(directed)) {
+  if ((await toggle.getAttribute("aria-checked")) !== String(directed)) {
     await toggle.click();
   }
-  await expect(toggle).toHaveAttribute("aria-pressed", String(directed));
+  await expect(toggle).toHaveAttribute("aria-checked", String(directed));
 }
 
 /** The state column says in words what the marks on a node say (spec 4.4). */

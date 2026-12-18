@@ -100,6 +100,8 @@ const shown = async (page: Page): Promise<Shown> => ({
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
+const flag = (page: Page, name: string) =>
+  page.getByRole("switch", { name, exact: true });
 /** The names of these two buttons contain the modifier key, which differs per system. */
 const undoButton = (page: Page) => page.getByRole("button", { name: /^Undo/ });
 const redoButton = (page: Page) => page.getByRole("button", { name: /^Redo/ });
@@ -249,7 +251,7 @@ const ACTIONS: readonly {
     name: "make it directed",
     label: en.command.setFlags,
     writesText: true,
-    run: (page) => button(page, en.input.directed).click(),
+    run: (page) => flag(page, en.input.directed).click(),
   },
   {
     name: "number from 0",
@@ -261,7 +263,7 @@ const ACTIONS: readonly {
     name: "hide the weights",
     label: en.command.setFlags,
     writesText: true,
-    run: (page) => button(page, en.input.weighted).click(),
+    run: (page) => flag(page, en.input.weighted).click(),
   },
   {
     name: "read the text with another header",

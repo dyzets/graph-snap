@@ -48,7 +48,8 @@ export function ImportMenu({ session }: { readonly session: EditorSession }) {
         className="btn"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={id}
+        // The menu is only in the page while open, so point at it only then.
+        aria-controls={open ? id : undefined}
         disabled={busy}
         onClick={() => {
           setOpen(!open);

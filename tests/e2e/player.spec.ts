@@ -4,6 +4,8 @@ import { box, paste } from "./support/text-box.ts";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
+const flag = (page: Page, name: string) =>
+  page.getByRole("switch", { name, exact: true });
 /** The one in the panel; the banner on the canvas has another. */
 const run = (page: Page) =>
   page.locator(".run-controls").getByRole("button", { name: en.player.run });
@@ -193,7 +195,7 @@ test("a run of over 100,000 events shows only its result", async ({ page }) => {
 test("runs DFS, with its times, stack and edge kinds", async ({ page }) => {
   await paste(page, "4 5\n1 2\n2 3\n3 1\n1 3\n4 3");
   await expect(page.locator(".node")).toHaveCount(4);
-  await button(page, en.input.directed).click();
+  await flag(page, en.input.directed).click();
   await page
     .getByRole("combobox", { name: en.player.algorithm })
     .selectOption(en.algo.dfs.name);
@@ -309,7 +311,7 @@ test("runs Kruskal, with its edges, sets and total", async ({ page }) => {
   await expect(page.locator(".edge.run-selected")).toHaveCount(3);
   await expect(page.locator(".edge.run-rejected")).toHaveCount(2);
 
-  await button(page, en.input.directed).click();
+  await flag(page, en.input.directed).click();
   await expect(run(page)).toBeDisabled();
   await expect(page.locator(".run-problem")).toHaveText(
     en.algo.problem.needsUndirected,
@@ -380,7 +382,7 @@ test("shows the three steps before the current one, the latest first", async ({
   await page.keyboard.press("Home");
   await expect(past).toHaveCount(0);
 
-  await button(page, en.input.directed).click();
+  await flag(page, en.input.directed).click();
   await expect(stepBox(page)).toHaveText(en.player.stale);
   await expect(
     page.getByRole("list", { name: en.player.previousSteps }),
@@ -402,7 +404,7 @@ test("runs the topological sort, to an order or to a cycle", async ({
     en.algo.problem.needsDirected,
   );
 
-  await button(page, en.input.directed).click();
+  await flag(page, en.input.directed).click();
   await run(page).click();
   await expect(stepBox(page)).toContainText(en.algo.topo.step.count);
   await page.keyboard.press("ArrowRight");
@@ -432,7 +434,7 @@ test("runs SCC, with its components and the edges between them", async ({
     .selectOption(en.algo.scc.name);
   await paste(page, "5 6\n1 2\n2 1\n2 3\n3 4\n4 3\n5 5");
   await expect(page.locator(".node")).toHaveCount(5);
-  await button(page, en.input.directed).click();
+  await flag(page, en.input.directed).click();
 
   await run(page).click();
   await expect(stepBox(page)).toContainText("Enter 1");
