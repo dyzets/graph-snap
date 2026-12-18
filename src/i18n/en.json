@@ -198,6 +198,20 @@
     "textCp": {
       "name": "CP text (edge list)"
     },
+    "parentList": {
+      "name": "Parent list (tree)",
+      "error": {
+        "notANumber": "\"{{token}}\" is not a number.",
+        "notWhole": "{{value}} is not a whole number.",
+        "outOfRange": "Parent {{value}} does not exist: the nodes are numbered {{first}} to {{last}}.",
+        "twoRoots": "A second root: only one node can have parent {{marker}}.",
+        "noRoot": "No node is the root: give it parent -1 when numbering from 0, or 0 when numbering from 1.",
+        "cycle": "Node {{node}} is its own ancestor, so these parents do not form a tree."
+      },
+      "warning": {
+        "readAsMarked": "Read as {{n}} nodes numbered from 1, with 0 marking the root. Numbered from 0 these would be the parents of nodes 1 to {{n}}, making {{other}} nodes; for that, put {{other}} alone on a line before them."
+      }
+    },
     "error": {
       "empty": "There is no graph in this input.",
       "noValidLine": "No line of this text could be read as a node or an edge.",

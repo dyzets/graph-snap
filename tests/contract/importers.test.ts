@@ -1,10 +1,14 @@
 import { expect, it } from "vitest";
 import { importers } from "../../src/importers/registry.ts";
+import { parentListCases } from "./cases/parent-list.ts";
 import { textCpCases } from "./cases/text-cp.ts";
 import { type ContractCases, importerContract } from "./importer.contract.ts";
 
 // Every importer in the registry runs the contract; one without cases fails the test below.
-const cases = new Map<string, ContractCases>([["text-cp", textCpCases]]);
+const cases = new Map<string, ContractCases>([
+  ["text-cp", textCpCases],
+  ["parent-list", parentListCases],
+]);
 
 it("every registered importer has contract cases, and ids are unique", () => {
   const ids = importers.map(({ id }) => id);
