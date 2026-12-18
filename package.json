@@ -19,6 +19,7 @@
     "test:nightly": "FC_RUNS=10000 vitest run --testTimeout=120000",
     "bench": "vitest bench --run",
     "e2e": "playwright test",
+    "lighthouse": "node scripts/lighthouse.js",
     "size": "node scripts/check-bundle-size.js"
   },
   "dependencies": {
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.0",
     "@types/d3-force": "^3.0.10",
     "@types/react": "^19.3.4",
