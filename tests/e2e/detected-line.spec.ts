@@ -5,6 +5,8 @@ import { box, expectText, paste, readDetected } from "./support/text-box.ts";
 const header = (page: Page) => page.getByLabel(en.detected.header);
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
+const flag = (page: Page, name: string) =>
+  page.getByRole("switch", { name, exact: true });
 
 const expectDetected = (page: Page, expected: string) =>
   expect.poll(() => readDetected(page)).toBe(expected);
@@ -64,11 +66,11 @@ test("items switch the graph, keep the drawing and write the text again", async 
 test("the controls below do the same and show the current state", async ({
   page,
 }) => {
-  const directed = button(page, en.input.directed);
-  const weighted = button(page, en.input.weighted);
-  await expect(directed).toHaveAttribute("aria-pressed", "false");
+  const directed = flag(page, en.input.directed);
+  const weighted = flag(page, en.input.weighted);
+  await expect(directed).toHaveAttribute("aria-checked", "false");
   await directed.click();
-  await expect(directed).toHaveAttribute("aria-pressed", "true");
+  await expect(directed).toHaveAttribute("aria-checked", "true");
   await expect(page.locator(".edge-arrow")).toHaveCount(9);
 
   // Weights are hidden, not lost (D20).

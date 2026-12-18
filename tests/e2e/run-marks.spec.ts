@@ -4,6 +4,8 @@ import { box, paste } from "./support/text-box.ts";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
+const flag = (page: Page, name: string) =>
+  page.getByRole("switch", { name, exact: true });
 const legend = (page: Page) => page.locator(".legend");
 const marked = (page: Page) =>
   page.locator('.node[class*="run-"], .edge[class*="run-"], .node-value');
@@ -81,7 +83,7 @@ test("an edit takes the marks away, and the banner runs again", async ({
   await page.keyboard.press("End");
   await expect(page.locator(".node-value")).toHaveCount(6);
 
-  await button(page, en.input.directed).click();
+  await flag(page, en.input.directed).click();
   await expect(marked(page)).toHaveCount(0);
   await expect(legend(page)).toBeHidden();
   await expect(banner).toContainText(en.player.stale);
@@ -99,7 +101,7 @@ test("the legend starts folded on small windows and stays as it was left", async
   await expect(entry).toBeHidden();
   await page.getByText(en.legend.heading).click();
   await expect(entry).toBeVisible();
-  await button(page, en.input.directed).click();
+  await flag(page, en.input.directed).click();
   await button(page, en.player.run).first().click();
   await expect(entry).toBeVisible();
 });
@@ -109,7 +111,7 @@ test("components have a color and a name of their own, in both themes", async ({
 }) => {
   await paste(page, "5 6\n1 2\n2 1\n2 3\n3 4\n4 3\n5 5");
   await expect(page.locator(".node")).toHaveCount(5);
-  await button(page, en.input.directed).click();
+  await flag(page, en.input.directed).click();
   await page
     .getByRole("combobox", { name: en.player.algorithm })
     .selectOption(en.algo.scc.name);

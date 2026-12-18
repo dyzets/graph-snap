@@ -70,12 +70,15 @@ function Toggle({
       <button
         type="button"
         className="btn btn-toggle"
+        role="switch"
         aria-labelledby={id}
-        aria-pressed={on}
+        aria-checked={on}
         onClick={() => {
           onChange(!on);
         }}
       >
+        {/* A switch, so On and Off read as its value and the label beside it is its
+            name (WCAG 2.5.3). */}
         {t(on ? "input.on" : "input.off")}
       </button>
     </div>

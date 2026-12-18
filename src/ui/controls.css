@@ -63,7 +63,8 @@
   font-size: 12px;
 }
 
-.btn-toggle[aria-pressed="true"] {
+.btn-toggle[aria-pressed="true"],
+.btn-toggle[aria-checked="true"] {
   border-color: var(--blue);
   background: var(--blue);
   color: var(--onBlue);
