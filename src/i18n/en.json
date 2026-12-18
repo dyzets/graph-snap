@@ -16,6 +16,7 @@
   "header": {
     "undo": "Undo ({{key}})",
     "redo": "Redo ({{key}})",
+    "importFrom": "Import from…",
     "toLight": "Switch to light theme",
     "toDark": "Switch to dark theme",
     "shortcuts": "Keyboard shortcuts (?)",
@@ -199,7 +200,34 @@
     },
     "error": {
       "empty": "There is no graph in this input.",
-      "noValidLine": "No line of this text could be read as a node or an edge."
+      "noValidLine": "No line of this text could be read as a node or an edge.",
+      "failed": "The import failed. Try again, or try another format."
+    }
+  },
+  "import": {
+    "menu": "Import from",
+    "heading": "Import: {{name}}",
+    "paste": "Paste the input",
+    "file": "Or choose a file",
+    "chooseFile": "Choose a file",
+    "submit": "Import",
+    "cancel": "Cancel",
+    "working": "Importing…",
+    "atLine": "Line {{line}}: {{message}}",
+    "draft": {
+      "bar": "Imported graph ({{name}}): check it, then use it.",
+      "use": "Use this graph",
+      "discard": "Discard",
+      "heading": "Imported graph",
+      "hint": "Edit it here like any graph. Your current graph stays as it is until you use this one.",
+      "doubt_one": "{{count}} part is uncertain: it has an orange, dashed outline.",
+      "doubt_other": "{{count}} parts are uncertain: they have an orange, dashed outline.",
+      "warnings": "Warnings",
+      "noWarnings": "No warnings.",
+      "line": "Line {{line}}",
+      "node": "Node {{label}}",
+      "edge": "Edge {{u}}–{{v}}",
+      "gone": "deleted since"
     }
   },
   "textCp": {

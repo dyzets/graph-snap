@@ -5,6 +5,7 @@ import { nodeLabel } from "../../core/node-label.ts";
 import { t } from "../../i18n/index.ts";
 import { INITIAL_STATE } from "../../player/state.ts";
 import type { CanvasSession } from "../editor-session.ts";
+import { type Doubt, NO_DOUBT } from "../import/import-draft.ts";
 import { useRunState } from "../player/use-run-state.ts";
 import { type EdgeShape, edgeShapes, NODE_RADIUS } from "./edge-geometry.ts";
 import "./graph-canvas.css";
@@ -28,7 +29,14 @@ const PIN_OFFSET = NODE_RADIUS * Math.SQRT1_2;
 const MAX_ANIMATED = 1_200;
 
 /** Draws the graph in the store with the marks of a run, and lets the user edit it (3.2). */
-export function GraphCanvas({ session }: { readonly session: CanvasSession }) {
+export function GraphCanvas({
+  session,
+  doubt = NO_DOUBT,
+}: {
+  readonly session: CanvasSession;
+  /** In an import's draft: what the importer was not sure of (spec 7.4). */
+  readonly doubt?: Doubt;
+}) {
   const { graph, layout } = useStore(session.store, (s) => s.editor);
   const view = useStore(session.view);
   const run = useRunState(session);
@@ -75,6 +83,7 @@ export function GraphCanvas({ session }: { readonly session: CanvasSession }) {
                 color={graph.edges.get(shape.id)?.color}
                 mark={edgeMark(run, shape.id)}
                 selected={shape.id === selectedEdge}
+                doubtful={doubt.edges.has(shape.id)}
               />
             ))}
             {/* Above every line, so that a crossing edge does not strike out a weight. */}
@@ -106,6 +115,7 @@ export function GraphCanvas({ session }: { readonly session: CanvasSession }) {
                     component={componentOf(run, node.id)}
                     pinned={pos.pinned}
                     selected={node.id === selectedNode}
+                    doubtful={doubt.nodes.has(node.id)}
                   />
                 )
               );
@@ -143,17 +153,20 @@ const EdgeLine = memo(function EdgeLine({
   color,
   mark,
   selected,
+  doubtful,
 }: {
   readonly shape: EdgeShape;
   readonly color: string | undefined;
   readonly mark: EdgeMark | undefined;
   readonly selected: boolean;
+  readonly doubtful: boolean;
 }) {
   return (
     <g
       className={classes(
         "edge",
         selected && "selected",
+        doubtful && "doubtful",
         mark !== undefined && `run-${mark}`,
       )}
       data-edge={id}
@@ -204,6 +217,7 @@ const NodeCircle = memo(function NodeCircle({
   component,
   pinned,
   selected,
+  doubtful,
 }: {
   readonly id: number;
   readonly x: number;
@@ -216,12 +230,14 @@ const NodeCircle = memo(function NodeCircle({
   readonly component: number | undefined;
   readonly pinned: boolean;
   readonly selected: boolean;
+  readonly doubtful: boolean;
 }) {
   return (
     <g
       className={classes(
         "node",
         selected && "selected",
+        doubtful && "doubtful",
         marks === "" && color !== undefined && "colored",
         marks,
       )}
@@ -232,7 +248,7 @@ const NodeCircle = memo(function NodeCircle({
       <circle
         className="node-circle"
         r={NODE_RADIUS}
-        style={marks === "" ? { stroke: color } : undefined}
+        style={marks === "" && !doubtful ? { stroke: color } : undefined}
       />
       {marks.includes("run-finished") && (
         <circle className="node-ring" r={NODE_RADIUS + 5} />

@@ -10,6 +10,10 @@ import "./controls.css";
 import type { EditorSession } from "./editor-session.ts";
 import { ExportDialog } from "./export/ExportDialog.tsx";
 import { Header } from "./header/Header.tsx";
+import { DraftBar } from "./import/DraftBar.tsx";
+import type { ImportDraft } from "./import/import-draft.ts";
+import { ImportDialog } from "./import/ImportDialog.tsx";
+import { ImportPanel } from "./import/ImportPanel.tsx";
 import { ShortcutSheet } from "./header/ShortcutSheet.tsx";
 import { InputPanel } from "./input/InputPanel.tsx";
 import { MOD_KEY } from "./mod-key.ts";
@@ -21,34 +25,58 @@ import { useShortcuts } from "./use-shortcuts.ts";
 export function App({ session }: { readonly session: EditorSession }) {
   useShortcuts(session);
   const presenting = useStore(session.view, (s) => s.presenting);
+  const stage = useStore(session.importFlow.state, (s) => s.stage);
+  // An import's draft takes the canvas until it is used or discarded (D53).
+  const draft = stage.kind === "draft" ? stage : undefined;
+  const canvas = draft?.draft.session ?? session;
+  const canvasKey = draft === undefined ? "open" : "draft";
   return (
     // Hidden parts stay mounted, so that the text box keeps its state (D50).
     <div className={presenting ? "app presenting" : "app"}>
       <Header session={session} />
       <Notice session={session} />
       <main className="app-main">
-        <InputPanel session={session} />
+        <InputPanel session={session} inert={draft !== undefined} />
         <section className="app-canvas" aria-label={t("canvas.heading")}>
           <div className="app-canvas-area">
-            <GraphCanvas session={session} />
+            {draft === undefined ? (
+              <GraphCanvas key="canvas-open" session={session} />
+            ) : (
+              <DraftCanvas key="canvas-draft" draft={draft.draft} />
+            )}
             <p className="canvas-hint">{t("canvas.hint")}</p>
-            <CanvasToolbar session={session} />
+            <CanvasToolbar key={`toolbar-${canvasKey}`} session={canvas} />
             <div className="canvas-top">
-              <StaleBanner session={session} />
-              <StyleBar session={session} />
+              {draft === undefined ? (
+                <StaleBanner session={session} />
+              ) : (
+                <DraftBar flow={session.importFlow} entry={draft.entry} />
+              )}
+              <StyleBar key={`style-${canvasKey}`} session={canvas} />
             </div>
-            <Legend session={session} />
+            <Legend session={canvas} />
           </div>
-          <PlayerBar session={session} />
+          {draft === undefined && <PlayerBar session={session} />}
         </section>
-        <AlgorithmPanel session={session} />
+        {draft === undefined ? (
+          <AlgorithmPanel session={session} />
+        ) : (
+          <ImportPanel draft={draft.draft} />
+        )}
       </main>
       <Footer session={session} />
       <ShortcutSheet session={session} />
       <OpenLinkDialog session={session} />
       <ExportDialog session={session} />
+      <ImportDialog session={session} />
     </div>
   );
+}
+
+/** The draft's canvas, with its marks kept up to date as it is edited. */
+function DraftCanvas({ draft }: { readonly draft: ImportDraft }) {
+  const doubt = useStore(draft.marks, (s) => s.doubt);
+  return <GraphCanvas session={draft.session} doubt={doubt} />;
 }
 
 function Notice({ session: { view } }: { readonly session: EditorSession }) {

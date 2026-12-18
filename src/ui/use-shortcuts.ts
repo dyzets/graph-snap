@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { deleteSelection } from "./canvas/edits.ts";
 import { setPresenting } from "./canvas/view-store.ts";
-import type { EditorSession } from "./editor-session.ts";
+import { canvasOf, type EditorSession } from "./editor-session.ts";
 
 const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
@@ -50,39 +50,49 @@ export function useShortcuts(session: EditorSession): void {
       const key = event.key.toLowerCase();
       // While a dialog is open, the page behind it must not change.
       const { shortcutsOpen, exportOpen, linkedGraph } = view.getState();
+      const { stage } = session.importFlow.state.getState();
       if (
         event.altKey ||
         shortcutsOpen ||
         exportOpen ||
-        linkedGraph !== undefined
+        linkedGraph !== undefined ||
+        stage.kind === "input" ||
+        stage.kind === "loading"
       ) {
         return;
       }
+      // An import's draft is edited like the open graph, with its own undo (D53).
+      const canvas = canvasOf(session);
+      const drafting = canvas !== session;
       if (event.ctrlKey || event.metaKey) {
         if (key !== "z") return;
         // Also in text fields: the app's history is the only one (D6).
         event.preventDefault();
-        if (event.shiftKey) session.redo();
+        if (drafting) {
+          const draft = canvas.store.getState();
+          if (event.shiftKey) draft.redo();
+          else draft.undo();
+        } else if (event.shiftKey) session.redo();
         else session.undo();
         return;
       }
       if (isTyping(event.target)) return;
-      if (pressPlayerKey(session, key, event.target)) {
+      if (!drafting && pressPlayerKey(session, key, event.target)) {
         event.preventDefault();
         return;
       }
       if (key === "?") view.setState({ shortcutsOpen: true });
-      else if (key === "f") view.setState({ manual: undefined });
+      else if (key === "f") canvas.view.setState({ manual: undefined });
       else if (key === "escape") {
-        if (view.getState().selection !== undefined) {
-          view.setState({ selection: undefined });
+        if (canvas.view.getState().selection !== undefined) {
+          canvas.view.setState({ selection: undefined });
         } else {
           setPresenting(view, false);
         }
       }
       // The key marked "delete" on a Mac is Backspace.
       else if (key === "delete" || key === "backspace") {
-        deleteSelection(session);
+        deleteSelection(canvas);
       }
     };
     addEventListener("keydown", onKeyDown);

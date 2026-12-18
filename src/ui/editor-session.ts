@@ -12,6 +12,8 @@ import {
   type ViewStore,
   viewportOf,
 } from "./canvas/view-store.ts";
+import { createImportFlow, type ImportFlow } from "./import/import-flow.ts";
+import { createImporterRunner } from "./import/importer-runner.ts";
 import { createTextSync, type TextSync } from "./input/text-sync.ts";
 import { type ForceLayout, startForceLayout } from "./layout/force-layout.ts";
 import { noticeLostLines } from "./lost-lines.ts";
@@ -28,6 +30,8 @@ export interface EditorSession {
   readonly textSync: TextSync;
   readonly theme: ThemeStore;
   readonly player: Player;
+  /** "Import from…" and the draft it opens (D53). */
+  readonly importFlow: ImportFlow;
   /** Undo and redo of the whole app, including typing not read yet (D6, D18). */
   readonly undo: () => void;
   readonly redo: () => void;
@@ -41,6 +45,12 @@ export type CanvasSession = Pick<
   EditorSession,
   "store" | "view" | "forceLayout" | "player"
 >;
+
+/** The draft of an import while one is open, otherwise the open graph (D53). */
+export function canvasOf(session: EditorSession): CanvasSession {
+  const { stage } = session.importFlow.state.getState();
+  return stage.kind === "draft" ? stage.draft.session : session;
+}
 
 // With storage blocked, even reading window.localStorage throws; here that happens inside
 // the calls, where graph-storage handles it.
@@ -119,6 +129,10 @@ export function startEditorSession(): EditorSession {
     textSync,
     theme,
     player: createPlayer(store, createAlgorithmRunner()),
+    importFlow: createImportFlow(
+      { store, view, textSync },
+      createImporterRunner(),
+    ),
     undo: () => {
       textSync.flush();
       store.getState().undo();
