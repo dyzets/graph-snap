@@ -30,11 +30,15 @@ test("counts the visit once the link is answered, and each run by name only", as
   const beacons: Counted[] = [];
   const elsewhere: string[] = [];
   await context.route(`${SITE}**`, async (route: Route) => {
-    const url = route
-      .request()
-      .url()
-      .replace(SITE, baseURL ?? "");
-    await route.fulfill({ response: await route.fetch({ url }) });
+    const request = route.request();
+    const url = request.url().replace(SITE, baseURL ?? "");
+    // Firefox would keep the deployed host here, which the preview server refuses (403).
+    const headers = Object.fromEntries(
+      Object.entries(await request.allHeaders()).filter(
+        ([name]) => name.toLowerCase() !== "host",
+      ),
+    );
+    await route.fulfill({ response: await route.fetch({ url, headers }) });
   });
   await context.route(`${COUNTER}**`, async (route: Route) => {
     const url = new URL(route.request().url());
