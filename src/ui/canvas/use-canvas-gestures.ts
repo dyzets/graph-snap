@@ -181,10 +181,12 @@ export function useCanvasGestures(
         const { point, viewport } = locate(session, event.currentTarget, event);
         view.setState({ manual: viewport });
         addNodeAt(session, point);
-      } else if (
-        target.kind === "edge" &&
-        store.getState().editor.graph.weighted
-      ) {
+      } else if (target.kind === "node") {
+        view.setState(({ labelRequests }) => ({
+          selection: target,
+          labelRequests: labelRequests + 1,
+        }));
+      } else if (store.getState().editor.graph.weighted) {
         view.setState({ editedEdge: target.id });
       }
     };

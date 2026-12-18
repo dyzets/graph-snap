@@ -2,11 +2,14 @@ import {
   addEdge,
   addNode,
   type Command,
+  type EdgeStyle,
   type GraphFlags,
+  type NodeStyle,
   removeEdge,
   removeNode,
   setFlags,
   setPinned,
+  setStyle,
   setWeight,
 } from "../../core/commands/index.ts";
 import type { EdgeId, NodeId } from "../../core/graph.ts";
@@ -66,4 +69,14 @@ export function deleteSelection(stores: Stores): void {
   if (selection === undefined) return;
   const remove = selection.kind === "node" ? removeNode : removeEdge;
   edit(stores, remove(editor, "canvas", selection.id));
+}
+
+export function styleNode(stores: Stores, id: NodeId, style: NodeStyle): void {
+  const { editor } = stores.store.getState();
+  edit(stores, setStyle(editor, "canvas", { nodes: new Map([[id, style]]) }));
+}
+
+export function styleEdge(stores: Stores, id: EdgeId, style: EdgeStyle): void {
+  const { editor } = stores.store.getState();
+  edit(stores, setStyle(editor, "canvas", { edges: new Map([[id, style]]) }));
 }

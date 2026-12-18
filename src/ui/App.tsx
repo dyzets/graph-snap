@@ -5,6 +5,7 @@ import { CanvasToolbar } from "./canvas/CanvasToolbar.tsx";
 import { GraphCanvas } from "./canvas/GraphCanvas.tsx";
 import { Legend } from "./canvas/Legend.tsx";
 import { StaleBanner } from "./canvas/StaleBanner.tsx";
+import { StyleBar } from "./canvas/StyleBar.tsx";
 import "./controls.css";
 import type { EditorSession } from "./editor-session.ts";
 import { ExportDialog } from "./export/ExportDialog.tsx";
@@ -32,7 +33,10 @@ export function App({ session }: { readonly session: EditorSession }) {
             <GraphCanvas session={session} />
             <p className="canvas-hint">{t("canvas.hint")}</p>
             <CanvasToolbar session={session} />
-            <StaleBanner session={session} />
+            <div className="canvas-top">
+              <StaleBanner session={session} />
+              <StyleBar session={session} />
+            </div>
             <Legend session={session} />
           </div>
           <PlayerBar session={session} />

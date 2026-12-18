@@ -20,6 +20,8 @@ export interface ViewState {
   /** Set once the user zooms, pans or drags. Until then the view follows the graph. */
   readonly manual: Viewport | undefined;
   readonly selection: Selection | undefined;
+  /** Counts double-clicks on nodes, each of which focuses the label field (D51). */
+  readonly labelRequests: number;
   /** The edge whose weight editor is open. */
   readonly editedEdge: EdgeId | undefined;
   /** The edge being drawn, from a node to the pointer. */
@@ -43,6 +45,7 @@ export function createViewStore(
   const view = createStore<ViewState>()(() => ({
     manual: undefined,
     selection: undefined,
+    labelRequests: 0,
     editedEdge: undefined,
     newEdge: undefined,
     notice,

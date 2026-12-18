@@ -79,6 +79,8 @@
     "addEdge": "Add an edge, or a self-loop on the same node",
     "doubleEdge": "Double-click an edge",
     "editWeight": "Edit its weight",
+    "doubleNode": "Double-click a node",
+    "editLabel": "Edit its label and color",
     "clickDelete": "Click, then Delete",
     "delete": "Delete the node or edge",
     "wheel": "Mouse wheel",
@@ -135,6 +137,25 @@
     "pinAll": "Pin all",
     "unpinAll": "Unpin all",
     "fit": "Fit to view (F)"
+  },
+  "style": {
+    "node": "Style of node {{label}}",
+    "edge": "Style of edge {{u}}–{{v}}",
+    "label": "Label",
+    "color": "Color",
+    "default": "Default",
+    "other": "Other color",
+    "otherChosen": "Other color, now {{color}}",
+    "colors": {
+      "red": "Red",
+      "pink": "Pink",
+      "purple": "Purple",
+      "cyan": "Cyan",
+      "teal": "Teal",
+      "green": "Green",
+      "gold": "Gold",
+      "brown": "Brown"
+    }
   },
   "command": {
     "addNode": "Add node",
