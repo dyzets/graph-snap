@@ -18,7 +18,8 @@
     "redo": "Redo ({{key}})",
     "toLight": "Switch to light theme",
     "toDark": "Switch to dark theme",
-    "shortcuts": "Keyboard shortcuts (?)"
+    "shortcuts": "Keyboard shortcuts (?)",
+    "export": "Export"
   },
   "share": {
     "button": "Share link",
@@ -35,6 +36,30 @@
       "replace": "Replace",
       "keep": "Keep current"
     }
+  },
+  "export": {
+    "heading": "Export",
+    "format": "Format",
+    "formats": {
+      "png": "PNG",
+      "svg": "SVG",
+      "json": "JSON"
+    },
+    "scale": "Scale",
+    "transparent": "Transparent background",
+    "about": {
+      "png": "An image of the graph as the canvas draws it.",
+      "svg": "A vector image for problem statements and slides, with its fonts and colors inside.",
+      "json": "The whole graph with its positions, labels and colors, to keep as a backup."
+    },
+    "size": "{{width}} × {{height}} px.",
+    "reducedSize": "{{width}} × {{height}} px, smaller than asked, because browsers cannot make a larger image.",
+    "withRun": "It shows the marks of the run at the current step.",
+    "empty": "The graph is empty, so there is nothing to draw.",
+    "failed": "The file could not be made. Try again, or choose another format.",
+    "cancel": "Cancel",
+    "download": "Download",
+    "saving": "Making the file…"
   },
   "footer": {
     "keys": "← → step · Space play · {{mod}}+Z undo · ? shortcuts"

@@ -42,6 +42,16 @@ export function Header({ session }: { readonly session: EditorSession }) {
         </IconButton>
       </div>
       <div className="header-group header-end">
+        <button
+          type="button"
+          className="btn"
+          aria-haspopup="dialog"
+          onClick={() => {
+            view.setState({ exportOpen: true });
+          }}
+        >
+          {t("header.export")}
+        </button>
         <IconButton
           label={t(shown === "dark" ? "header.toLight" : "header.toDark")}
           onClick={toggle}

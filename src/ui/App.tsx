@@ -7,6 +7,7 @@ import { Legend } from "./canvas/Legend.tsx";
 import { StaleBanner } from "./canvas/StaleBanner.tsx";
 import "./controls.css";
 import type { EditorSession } from "./editor-session.ts";
+import { ExportDialog } from "./export/ExportDialog.tsx";
 import { Header } from "./header/Header.tsx";
 import { ShortcutSheet } from "./header/ShortcutSheet.tsx";
 import { InputPanel } from "./input/InputPanel.tsx";
@@ -39,6 +40,7 @@ export function App({ session }: { readonly session: EditorSession }) {
       <Footer session={session} />
       <ShortcutSheet session={session} />
       <OpenLinkDialog session={session} />
+      <ExportDialog session={session} />
     </div>
   );
 }
