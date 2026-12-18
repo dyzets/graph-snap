@@ -17,9 +17,10 @@ import { createImporterRunner } from "./import/importer-runner.ts";
 import { createTextSync, type TextSync } from "./input/text-sync.ts";
 import { type ForceLayout, startForceLayout } from "./layout/force-layout.ts";
 import { noticeLostLines } from "./lost-lines.ts";
+import { browserAnalytics } from "./analytics.ts";
 import { createAlgorithmRunner } from "./player/algorithm-runner.ts";
 import { createPlayer, type Player } from "./player/player.ts";
-import { clearHash, openAddress } from "./share/links.ts";
+import { clearHash, onHashCleared, openAddress } from "./share/links.ts";
 import { createThemeStore, type ThemeStore } from "./theme.ts";
 
 export interface EditorSession {
@@ -106,9 +107,14 @@ export function startEditorSession(): EditorSession {
 
   const links = { store, view, textSync };
   openAddress(links);
+  // Counted only once no graph is left in the address (D28).
+  const analytics = browserAnalytics();
+  analytics.pageview();
+  onHashCleared(analytics.pageview);
   // A link pasted into the address bar of an open page does not load the page again.
   addEventListener("hashchange", () => {
     openAddress(links);
+    analytics.pageview();
   });
 
   const saveNow = () => {
@@ -121,6 +127,14 @@ export function startEditorSession(): EditorSession {
     if (document.visibilityState === "hidden") saveNow();
   });
 
+  const player = createPlayer(store, createAlgorithmRunner());
+  // Each run that ends with steps to show, by algorithm id only (spec section 1).
+  player.state.subscribe(({ shown, algorithm }, before) => {
+    if (shown !== before.shown && shown.kind === "run") {
+      analytics.event(`run:${algorithm.id}`);
+    }
+  });
+
   return {
     store,
     autosave,
@@ -128,7 +142,7 @@ export function startEditorSession(): EditorSession {
     forceLayout,
     textSync,
     theme,
-    player: createPlayer(store, createAlgorithmRunner()),
+    player,
     importFlow: createImportFlow(
       { store, view, textSync },
       createImporterRunner(),

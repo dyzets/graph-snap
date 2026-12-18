@@ -6,9 +6,20 @@ import {
 } from "../../share/share-link.ts";
 import type { EditorSession } from "../editor-session.ts";
 
+const hashCleared = new Set<() => void>();
+
+/** Calls back each time the app takes the link out of the address. */
+export function onHashCleared(listener: () => void): () => void {
+  hashCleared.add(listener);
+  return () => {
+    hashCleared.delete(listener);
+  };
+}
+
 /** A reload must not ask again (spec 7.2). */
 export function clearHash(): void {
   history.replaceState(null, "", location.pathname + location.search);
+  for (const listener of hashCleared) listener();
 }
 
 type OpenSession = Pick<EditorSession, "store" | "view" | "textSync">;
