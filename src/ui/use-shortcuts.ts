@@ -48,8 +48,15 @@ export function useShortcuts(session: EditorSession): void {
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       // While a dialog is open, the page behind it must not change.
-      const { shortcutsOpen, linkedGraph } = view.getState();
-      if (event.altKey || shortcutsOpen || linkedGraph !== undefined) return;
+      const { shortcutsOpen, exportOpen, linkedGraph } = view.getState();
+      if (
+        event.altKey ||
+        shortcutsOpen ||
+        exportOpen ||
+        linkedGraph !== undefined
+      ) {
+        return;
+      }
       if (event.ctrlKey || event.metaKey) {
         if (key !== "z") return;
         // Also in text fields: the app's history is the only one (D6).
