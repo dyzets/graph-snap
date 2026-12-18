@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { deleteSelection } from "./canvas/edits.ts";
+import { setPresenting } from "./canvas/view-store.ts";
 import type { EditorSession } from "./editor-session.ts";
 
 const isTyping = (target: EventTarget | null): boolean =>
@@ -72,7 +73,13 @@ export function useShortcuts(session: EditorSession): void {
       }
       if (key === "?") view.setState({ shortcutsOpen: true });
       else if (key === "f") view.setState({ manual: undefined });
-      else if (key === "escape") view.setState({ selection: undefined });
+      else if (key === "escape") {
+        if (view.getState().selection !== undefined) {
+          view.setState({ selection: undefined });
+        } else {
+          setPresenting(view, false);
+        }
+      }
       // The key marked "delete" on a Mac is Backspace.
       else if (key === "delete" || key === "backspace") {
         deleteSelection(session);
