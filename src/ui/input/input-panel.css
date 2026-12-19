@@ -94,12 +94,6 @@ select.detected-item option {
   gap: 8px;
 }
 
-.flag-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .flag-choice {
   display: flex;
 }

@@ -17,9 +17,11 @@
     "nodeBorder": "Border thickness",
     "labelSize": "Label size",
     "edgeWidth": "Edge thickness",
+    "canvas": "Canvas",
+    "dotGrid": "Dot grid",
     "px": "{{value}} px",
     "reset": "Reset to defaults",
-    "note": "Used for every graph in this browser and for exported pictures. Share links leave these sizes out."
+    "note": "Used for every graph in this browser. Exported pictures have these sizes but never the dot grid; share links leave all of this out."
   },
   "autosave": {
     "error": {

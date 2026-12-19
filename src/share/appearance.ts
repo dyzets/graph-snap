@@ -1,17 +1,22 @@
-/** How large the canvas draws things, in units of the graph (D62). */
+/** How the canvas looks for every graph (D62, D63). Sizes are in units of the graph. */
 export interface Appearance {
   /** The diameter of a node. */
   readonly nodeSize: number;
   readonly nodeBorder: number;
   readonly labelSize: number;
   readonly edgeWidth: number;
+  /** The dots behind the graph. */
+  readonly dotGrid: boolean;
 }
+
+export type SizeKey = Exclude<keyof Appearance, "dotGrid">;
 
 export const DEFAULT_APPEARANCE: Appearance = {
   nodeSize: 42,
   nodeBorder: 1.5,
   labelSize: 15,
   edgeWidth: 2,
+  dotGrid: true,
 };
 
 /**
@@ -20,7 +25,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
  */
 export const APPEARANCE_RANGES: Readonly<
   Record<
-    keyof Appearance,
+    SizeKey,
     { readonly min: number; readonly max: number; readonly step: number }
   >
 > = {
@@ -34,14 +39,15 @@ export const isDefaultAppearance = (a: Appearance): boolean =>
   a.nodeSize === DEFAULT_APPEARANCE.nodeSize &&
   a.nodeBorder === DEFAULT_APPEARANCE.nodeBorder &&
   a.labelSize === DEFAULT_APPEARANCE.labelSize &&
-  a.edgeWidth === DEFAULT_APPEARANCE.edgeWidth;
+  a.edgeWidth === DEFAULT_APPEARANCE.edgeWidth &&
+  a.dotGrid === DEFAULT_APPEARANCE.dotGrid;
 
-/** Reads saved data. A size that is missing or out of range gets its default. */
+/** Reads saved data. What is missing or out of range gets its default. */
 export function readAppearance(value: unknown): Appearance {
   const saved = new Map<string, unknown>(
     typeof value === "object" && value !== null ? Object.entries(value) : [],
   );
-  const size = (key: keyof Appearance): number => {
+  const size = (key: SizeKey): number => {
     const found = saved.get(key);
     const { min, max } = APPEARANCE_RANGES[key];
     return typeof found === "number" && found >= min && found <= max
@@ -53,5 +59,6 @@ export function readAppearance(value: unknown): Appearance {
     nodeBorder: size("nodeBorder"),
     labelSize: size("labelSize"),
     edgeWidth: size("edgeWidth"),
+    dotGrid: saved.get("dotGrid") !== false,
   };
 }

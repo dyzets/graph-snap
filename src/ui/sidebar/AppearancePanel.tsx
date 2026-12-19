@@ -1,11 +1,12 @@
 import { useStore } from "zustand";
 import { t } from "../../i18n/index.ts";
 import {
-  type Appearance,
   APPEARANCE_RANGES,
   DEFAULT_APPEARANCE,
   isDefaultAppearance,
+  type SizeKey,
 } from "../../share/appearance.ts";
+import { Toggle } from "../Toggle.tsx";
 import type { AppearanceStore } from "./sidebar-stores.ts";
 
 const GROUPS = [
@@ -13,10 +14,10 @@ const GROUPS = [
   { heading: "edges", sizes: ["edgeWidth"] },
 ] as const satisfies readonly {
   heading: string;
-  sizes: readonly (keyof Appearance)[];
+  sizes: readonly SizeKey[];
 }[];
 
-/** Sizes of the whole drawing; colors belong to single nodes and edges (D51, D62). */
+/** The look of the whole drawing; colors belong to single nodes and edges (D51, D62). */
 export function AppearancePanel({
   appearance,
 }: {
@@ -52,6 +53,18 @@ export function AppearancePanel({
           ))}
         </section>
       ))}
+      <section aria-labelledby="appearance-canvas">
+        <h2 id="appearance-canvas" className="panel-heading">
+          {t("appearance.canvas")}
+        </h2>
+        <Toggle
+          label={t("appearance.dotGrid")}
+          on={now.dotGrid}
+          onChange={(dotGrid) => {
+            appearance.setState({ dotGrid });
+          }}
+        />
+      </section>
       <button
         type="button"
         className="btn"

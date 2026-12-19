@@ -122,6 +122,46 @@ test("sizes change the drawing at once, last, and can be reset", async ({
   await expect(reset).toBeDisabled();
 });
 
+test("the dot grid can be turned off, also after a reload", async ({
+  page,
+}) => {
+  const grid = () => css(page, ".graph-canvas", "background-image");
+  const toggle = page.getByRole("switch", {
+    name: en.appearance.dotGrid,
+    exact: true,
+  });
+  expect(await grid()).toContain("radial-gradient");
+  await tab(page, en.appearance.heading).click();
+  await toggle.click();
+  expect(await grid()).toBe("none");
+
+  await page.reload();
+  await expect(page.locator(".node")).toHaveCount(6);
+  expect(await grid()).toBe("none");
+  await tab(page, en.appearance.heading).click();
+  await expect(toggle).not.toBeChecked();
+  await button(page, en.appearance.reset).click();
+  await expect(toggle).toBeChecked();
+  expect(await grid()).toContain("radial-gradient");
+});
+
+test("edge weights have no box, on the canvas and in a picture", async ({
+  page,
+}) => {
+  expect(await css(page, ".edge-weight rect", "stroke")).toBe("none");
+  expect(await css(page, ".edge-weight rect", "fill")).toBe("rgba(0, 0, 0, 0)");
+  await button(page, en.header.export).click();
+  const dialog = page.getByRole("dialog", { name: en.export.heading });
+  await dialog
+    .getByRole("radio", { name: en.export.formats.svg, exact: true })
+    .check();
+  const saved = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: en.export.download }).click();
+  const svg = await readFile(await (await saved).path(), "utf8");
+  // Only the background.
+  expect(svg.match(/<rect/g)).toHaveLength(1);
+});
+
 test("the arrow keys move a size or the tabs, not the step of a run", async ({
   page,
 }) => {

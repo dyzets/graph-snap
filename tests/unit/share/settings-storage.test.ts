@@ -47,7 +47,10 @@ describe("settings storage", () => {
     expect(load({ nodeSize: 60, nodeBorder: 99, edgeWidth: "3" })).toEqual({
       appearance: { ...DEFAULT_APPEARANCE, nodeSize: 60 },
     });
-    for (const bad of [null, 3, "x", [], { nodeSize: -1 }]) {
+    expect(load({ dotGrid: false })).toEqual({
+      appearance: { ...DEFAULT_APPEARANCE, dotGrid: false },
+    });
+    for (const bad of [{ dotGrid: "no" }, null, 3, "x", [], { nodeSize: -1 }]) {
       expect(load(bad)).toEqual({});
     }
   });

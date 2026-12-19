@@ -68,7 +68,11 @@ export function GraphCanvas({
     <>
       <svg
         ref={svg}
-        className={classes("graph-canvas", animated && "animated")}
+        className={classes(
+          "graph-canvas",
+          sizes.dotGrid && "dotted",
+          animated && "animated",
+        )}
         role="img"
         style={size && viewport ? gridBackground(viewport, size) : undefined}
         {...gestures}
@@ -205,12 +209,13 @@ const EdgeWeight = memo(function EdgeWeight({
       data-edge={id}
       transform={`translate(${String(center.x)} ${String(center.y)})`}
     >
+      {/* Easier to click than the digits alone. */}
       <rect
+        className="edge-weight-hit"
         x={-width / 2}
         y={-height / 2}
         width={width}
         height={height}
-        rx={6}
       />
       <text dy="0.35em">{text}</text>
     </g>
