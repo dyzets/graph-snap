@@ -27,7 +27,12 @@
 
 .player-slider {
   flex: 1;
-  min-width: 120px;
+  /*
+   * Low, so the slider shrinks before the speed control wraps to a second row. With a
+   * higher minimum the bar wrapped in the wider fallback font and unwrapped once Inter
+   * arrived, so the canvas changed height and the graph jumped right after load.
+   */
+  min-width: 64px;
   height: 36px;
   margin: 0;
   accent-color: var(--blue);
