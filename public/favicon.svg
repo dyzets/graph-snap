@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26" stroke-width="2.2" fill="none">
+  <!-- The header logo (src/ui/header/Header.tsx), with the theme colors of spec 3.3. -->
+  <style>
+    .blue { stroke: #2b59e0; } .blue-fill { fill: #2b59e0; }
+    .text { stroke: #161a21; } .edge { stroke: #a3a9b4; }
+    .orange { stroke: #b4500a; } .panel { fill: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      .blue { stroke: #7c9dff; } .blue-fill { fill: #7c9dff; }
+      .text { stroke: #e6e8ec; } .edge { stroke: #596070; }
+      .orange { stroke: #f39a4c; } .panel { fill: #161920; }
+    }
+  </style>
+  <path class="blue" d="M6 19 13 6"/>
+  <path class="text" d="m13 6 8 11"/>
+  <path class="edge" d="m6 19 15-2" stroke-dasharray="2 3"/>
+  <circle class="blue-fill" cx="6" cy="19" r="4"/>
+  <g stroke-width="2">
+    <circle class="panel text" cx="13" cy="6" r="4"/>
+    <circle class="panel orange" cx="21" cy="17" r="4"/>
+  </g>
+</svg>
