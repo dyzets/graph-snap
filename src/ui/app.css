@@ -104,6 +104,16 @@
   color: var(--muted);
 }
 
+.app-footer-end {
+  display: flex;
+  gap: 16px;
+}
+
+.app-footer a {
+  color: inherit;
+  white-space: nowrap;
+}
+
 @media (pointer: coarse) {
   .app-footer-keys {
     display: none;
