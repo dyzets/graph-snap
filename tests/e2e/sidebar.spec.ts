@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
-import { openApp } from "./support/app.ts";
+import { openApp, openDrawTab } from "./support/app.ts";
 
 // The right column: hiding it (D61) and its Appearance tab (D62).
 
@@ -183,6 +183,7 @@ test("an exported picture has the chosen sizes and the color of a node", async (
 }) => {
   await tab(page, en.appearance.heading).click();
   await slider(page, en.appearance.nodeBorder).fill("4");
+  await openDrawTab(page);
   await page.getByRole("radio", { name: "Dark red", exact: true }).check();
   await page.locator('[data-node="0"]').click();
 

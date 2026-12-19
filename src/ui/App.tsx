@@ -8,7 +8,6 @@ import { StaleBanner } from "./canvas/StaleBanner.tsx";
 import { StyleBar } from "./canvas/StyleBar.tsx";
 import "./controls.css";
 import type { EditorSession } from "./editor-session.ts";
-import { DrawingBar } from "./drawing/DrawingBar.tsx";
 import { ExportDialog } from "./export/ExportDialog.tsx";
 import { Header } from "./header/Header.tsx";
 import { DraftBar } from "./import/DraftBar.tsx";
@@ -18,13 +17,14 @@ import { ImportPanel } from "./import/ImportPanel.tsx";
 import { ShortcutSheet } from "./header/ShortcutSheet.tsx";
 import { InputPanel } from "./input/InputPanel.tsx";
 import { MOD_KEY } from "./mod-key.ts";
+import { REPO_URL } from "./repo-url.ts";
 import { PlayerBar } from "./player/PlayerBar.tsx";
 import { OpenLinkDialog } from "./share/OpenLinkDialog.tsx";
 import { Sidebar } from "./sidebar/Sidebar.tsx";
 import type { AppearanceStore } from "./sidebar/sidebar-stores.ts";
 import { useShortcuts } from "./use-shortcuts.ts";
 
-const REPORT_URL = "https://github.com/dyzets/graph-snap/issues/new";
+const REPORT_URL = `${REPO_URL}/issues/new`;
 
 export function App({ session }: { readonly session: EditorSession }) {
   useShortcuts(session);
@@ -42,11 +42,6 @@ export function App({ session }: { readonly session: EditorSession }) {
       <main className="app-main">
         <InputPanel session={session} inert={draft !== undefined} />
         <section className="app-canvas" aria-label={t("canvas.heading")}>
-          <DrawingBar
-            key={`drawing-${canvasKey}`}
-            session={canvas}
-            drawable={draft === undefined}
-          />
           <div className="app-canvas-area">
             {draft === undefined ? (
               <GraphCanvas

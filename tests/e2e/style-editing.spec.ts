@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
 import { box } from "./support/text-box.ts";
-import { openApp } from "./support/app.ts";
+import { openApp, openDrawTab } from "./support/app.ts";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -109,6 +109,7 @@ test("a long label makes its node wider, up to 16 characters", async ({
 test("the palette colors nodes and edges by clicking them", async ({
   page,
 }) => {
+  await openDrawTab(page);
   await color(page, "Dark indigo").check();
   await expect(button(page, en.drawing.fill)).toHaveAttribute(
     "aria-pressed",
@@ -147,6 +148,7 @@ test("the palette colors nodes and edges by clicking them", async ({
 });
 
 test("any other color is taken when the picker closes", async ({ page }) => {
+  await openDrawTab(page);
   const picker = page.getByLabel(en.drawing.other);
   // What the browser does: input while the color moves, change once it is chosen.
   await picker.evaluate((input) => {
@@ -170,6 +172,7 @@ test("styles change during a run without stopping it, and the bar leaves for pre
 }) => {
   await button(page, en.player.run).click();
   await expect(page.locator(".player-position")).toContainText("Step 1 /");
+  await openDrawTab(page);
   await color(page, "Dark gold").check();
   await node(page, 4).click();
   await page.keyboard.press("Escape");

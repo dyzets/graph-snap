@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
-import { openApp } from "./support/app.ts";
+import { openApp, openDrawTab } from "./support/app.ts";
 import { box } from "./support/text-box.ts";
 
 const button = (page: Page, name: string) =>
@@ -37,6 +37,7 @@ test("draws with the pen, erases, clears, and undoes each", async ({
   page,
 }) => {
   const clear = button(page, en.drawing.clear);
+  await openDrawTab(page);
   await expect(clear).toBeDisabled();
   await button(page, en.drawing.pen).click();
   // Over the nodes too, which stay where they are.
@@ -54,7 +55,7 @@ test("draws with the pen, erases, clears, and undoes each", async ({
   expect(await node.getAttribute("transform")).toBe(place);
 
   await button(page, en.drawing.eraser).click();
-  await drag(page, [0.5, 0.02], [0.5, 0.15]);
+  await drag(page, [0.3, 0.04], [0.3, 0.15]);
   await expect(strokes(page)).toHaveCount(1);
   await page.keyboard.press("ControlOrMeta+z");
   await expect(strokes(page)).toHaveCount(2);
@@ -67,6 +68,7 @@ test("draws with the pen, erases, clears, and undoes each", async ({
 });
 
 test("a drawing survives a reload and is in the picture", async ({ page }) => {
+  await openDrawTab(page);
   await button(page, en.drawing.pen).click();
   await drag(page, [0.1, 0.1], [0.9, 0.1]);
   await expect(strokes(page)).toHaveCount(1);
@@ -87,13 +89,29 @@ test("a drawing survives a reload and is in the picture", async ({ page }) => {
   expect(svg).toMatch(/<path[^>]*stroke-linecap: round/);
 });
 
+test("a tool is put away when its tab is left or hidden", async ({ page }) => {
+  const pen = button(page, en.drawing.pen);
+  const canvas = page.locator(".graph-canvas");
+  await openDrawTab(page);
+  await pen.click();
+  await expect(canvas).toHaveClass(/tool-pen/);
+  await page.getByRole("tab", { name: en.player.heading }).click();
+  await expect(canvas).not.toHaveClass(/tool-pen/);
+
+  await openDrawTab(page);
+  await expect(pen).toHaveAttribute("aria-pressed", "false");
+  await pen.click();
+  await button(page, en.sidebar.hide).click();
+  await expect(canvas).not.toHaveClass(/tool-pen/);
+});
+
 test("the canvas fills the screen and comes back", async ({ page }) => {
   const isFull = () =>
     page.evaluate(() => document.fullscreenElement?.className);
-  await button(page, en.drawing.full).click();
+  await button(page, en.canvas.full).click();
   await expect.poll(isFull).toContain("app-canvas");
   await expect(page.locator(".node")).toHaveCount(6);
-  await button(page, en.drawing.exitFull).click();
+  await button(page, en.canvas.exitFull).click();
   await expect.poll(isFull).toBeUndefined();
 });
 

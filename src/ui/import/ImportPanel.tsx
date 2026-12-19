@@ -4,6 +4,7 @@ import { nodeLabel } from "../../core/node-label.ts";
 import { t, translate } from "../../i18n/index.ts";
 import type { ImportWarning } from "../../importers/types.ts";
 import type { NodeOrigins } from "./follow-nodes.ts";
+import { DrawingPanel } from "../drawing/DrawingPanel.tsx";
 import { type ImportDraft, nodeNow } from "./import-draft.ts";
 
 /** In place of the algorithm panel while a draft is shown: what to check (spec 7.4). */
@@ -56,6 +57,7 @@ export function ImportPanel({ draft }: { readonly draft: ImportDraft }) {
           </ul>
         )}
       </section>
+      <DrawingPanel session={draft.session} drawable={false} />
     </aside>
   );
 }

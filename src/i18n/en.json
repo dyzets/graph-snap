@@ -42,7 +42,8 @@
     "shortcuts": "Keyboard shortcuts (?)",
     "export": "Export",
     "present": "Present",
-    "exitPresentation": "Exit presentation"
+    "exitPresentation": "Exit presentation",
+    "github": "GraphSnap on GitHub"
   },
   "share": {
     "button": "Share link",
@@ -157,6 +158,8 @@
     "hint": "Click: pin · Double-click: add node · Shift-drag: add edge · Delete: remove",
     "weight": "Weight",
     "weightInvalid": "Enter a number, such as 5 or -2.5.",
+    "full": "Full screen",
+    "exitFull": "Exit full screen",
     "relayout": "Re-layout",
     "pinAll": "Pin all",
     "unpinAll": "Unpin all",
@@ -167,6 +170,8 @@
     "label": "Label"
   },
   "drawing": {
+    "heading": "Draw",
+    "names": { "fill": "Fill", "pen": "Pen", "eraser": "Eraser" },
     "bar": "Colors and drawing",
     "color": "Color",
     "default": "Default color",
@@ -198,9 +203,7 @@
     "fill": "Fill: click a node or an edge to color it",
     "pen": "Pen: draw on the canvas",
     "eraser": "Eraser: drag over drawn lines",
-    "clear": "Clear all drawings",
-    "full": "Full screen",
-    "exitFull": "Exit full screen"
+    "clear": "Clear all drawings"
   },
   "command": {
     "addNode": "Add node",

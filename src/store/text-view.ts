@@ -60,14 +60,19 @@ export function writeText(
     // No text without edges can show that the graph is weighted (D32).
     (graph.weighted && graph.edges.size === 0);
 
+  // Names can all be numbers, or be few, so the text alone may not show that they are
+  // names. Where it does, the next text is free to have numbers (D64).
+  const holdNames =
+    named &&
+    (overrides.names === true || parseCpText(text).detection.names !== true);
+
   return readText(
     text,
     {
       indexBase: graph.indexBase,
       ...(holdWeighted ? { weighted: graph.weighted } : {}),
       ...(overrides.header === undefined ? {} : { header }),
-      // Names can all be numbers, so the text alone may not show that they are names.
-      ...(named ? { names: true } : {}),
+      ...(holdNames ? { names: true } : {}),
     },
     graph.directed,
   ).view;

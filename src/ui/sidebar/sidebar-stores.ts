@@ -24,7 +24,7 @@ export function createAppearanceStore(
   return store;
 }
 
-export type SidebarTab = "algorithm" | "appearance";
+export type SidebarTab = "algorithm" | "appearance" | "drawing";
 
 export interface SidebarState {
   readonly hidden: boolean;

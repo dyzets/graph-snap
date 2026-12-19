@@ -1,6 +1,7 @@
-import { type KeyboardEvent, useRef } from "react";
+import { type KeyboardEvent, useEffect, useRef } from "react";
 import { useStore } from "zustand";
 import { t } from "../../i18n/index.ts";
+import { DrawingPanel } from "../drawing/DrawingPanel.tsx";
 import type { EditorSession } from "../editor-session.ts";
 import { AlgorithmPanel } from "../player/AlgorithmPanel.tsx";
 import { AppearancePanel } from "./AppearancePanel.tsx";
@@ -10,12 +11,20 @@ import type { SidebarTab } from "./sidebar-stores.ts";
 const TABS: readonly { readonly id: SidebarTab; readonly name: string }[] = [
   { id: "algorithm", name: t("player.heading") },
   { id: "appearance", name: t("appearance.heading") },
+  { id: "drawing", name: t("drawing.heading") },
 ];
 
-/** The right column: running an algorithm, and how the canvas looks (D61, D62). */
+/** The right column: running an algorithm, how the canvas looks, and drawing (D61, D62, D67). */
 export function Sidebar({ session }: { readonly session: EditorSession }) {
   const { hidden, tab, pick } = useStore(session.sidebar);
   const list = useRef<HTMLDivElement>(null);
+
+  // A tool whose button is out of sight would change clicks on the canvas for no visible
+  // reason.
+  const drawing = !hidden && tab === "drawing";
+  useEffect(() => {
+    if (!drawing) session.view.setState({ tool: undefined });
+  }, [drawing, session]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const now = TABS.findIndex(({ id }) => id === tab);
@@ -71,8 +80,10 @@ export function Sidebar({ session }: { readonly session: EditorSession }) {
         >
           {id === "algorithm" ? (
             <AlgorithmPanel session={session} />
-          ) : (
+          ) : id === "appearance" ? (
             <AppearancePanel appearance={session.appearance} />
+          ) : (
+            <DrawingPanel session={session} drawable />
           )}
         </div>
       ))}

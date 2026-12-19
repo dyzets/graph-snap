@@ -2,6 +2,7 @@ import { useStore } from "zustand";
 import { setPinned } from "../../core/commands/index.ts";
 import { t } from "../../i18n/index.ts";
 import type { CanvasSession } from "../editor-session.ts";
+import { FullScreenButton } from "./FullScreenButton.tsx";
 
 export function CanvasToolbar({
   session: { store, view, forceLayout },
@@ -72,6 +73,7 @@ export function CanvasToolbar({
           <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
         </svg>
       </button>
+      <FullScreenButton />
     </div>
   );
 }

@@ -28,7 +28,7 @@
   color: var(--muted);
   font-size: 12px;
   /* Leaves room for the toolbar on the right. */
-  max-width: calc(100% - 350px);
+  max-width: calc(100% - 392px);
   pointer-events: none;
 }
 

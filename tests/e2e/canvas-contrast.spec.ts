@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
 import { canvasContrast } from "./support/contrast.ts";
 import { box, paste } from "./support/text-box.ts";
-import { openApp } from "./support/app.ts";
+import { openApp, openDrawTab } from "./support/app.ts";
 
 // Spec 8.1, WCAG AA: every text drawn in the canvas has at least 4.5:1 against what it is
 // drawn on, in every display state of spec 3.3 and in both themes. All canvas text is
@@ -61,6 +61,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
 
     test("labels on nodes of every color of the palette", async ({ page }) => {
+      await openDrawTab(page);
       const colors = page.locator(".palette input[type=radio]");
       await expect(colors).toHaveCount(39);
       for (let first = 1; first < 39; first += 6) {

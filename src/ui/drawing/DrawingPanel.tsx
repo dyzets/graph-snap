@@ -1,19 +1,13 @@
-import {
-  type MouseEvent,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef } from "react";
 import { useStore } from "zustand";
 import { t } from "../../i18n/index.ts";
 import type { Tool } from "../canvas/view-store.ts";
 import type { CanvasSession } from "../editor-session.ts";
-import "./drawing-bar.css";
+import "./drawing-panel.css";
 import { HUES, isInPalette, SHADES } from "./palette.ts";
 
-/** Colors, and the tools that use them: fill, pen and eraser (D66). */
-export function DrawingBar({
+/** Colors, and the tools that use them: fill, pen and eraser (D66, D67). */
+export function DrawingPanel({
   session,
   drawable,
 }: {
@@ -24,25 +18,28 @@ export function DrawingBar({
   const { store, view } = session;
   const tool = useStore(view, (s) => s.tool);
   const empty = useStore(store, (s) => s.drawing.length === 0);
-  const pick = (next: Tool) => {
-    view.setState({
-      tool: tool === next ? undefined : next,
-      selection: undefined,
-    });
-  };
+  const button = (id: Tool, icon: ReactNode) => (
+    <ToolButton
+      name={t(`drawing.names.${id}`)}
+      label={t(`drawing.${id}`)}
+      pressed={tool === id}
+      onClick={() => {
+        view.setState({
+          tool: tool === id ? undefined : id,
+          selection: undefined,
+        });
+      }}
+    >
+      {icon}
+    </ToolButton>
+  );
 
   return (
-    <div className="drawing-bar" role="group" aria-label={t("drawing.bar")}>
-      <div className="drawing-bar-row">
-        <Palette session={session} />
-        <div className="drawing-tools">
-          <ToolButton
-            label={t("drawing.fill")}
-            pressed={tool === "fill"}
-            onClick={() => {
-              pick("fill");
-            }}
-          >
+    <div className="drawing-panel" role="group" aria-label={t("drawing.bar")}>
+      <div className="drawing-tools">
+        {button(
+          "fill",
+          <>
             <path d="m11 3 8 8-7.6 7.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8Z" />
             <path d="M3 12h15M8 6 5.5 3.5" />
             <path
@@ -50,42 +47,34 @@ export function DrawingBar({
               fill="currentColor"
               stroke="none"
             />
-          </ToolButton>
-          {drawable && (
-            <>
-              <ToolButton
-                label={t("drawing.pen")}
-                pressed={tool === "pen"}
-                onClick={() => {
-                  pick("pen");
-                }}
-              >
-                <path d="M17 3.5a2.1 2.1 0 0 1 3 3L8 18.5l-4.5 1.5L5 15.5ZM14.5 6l3 3" />
-              </ToolButton>
-              <ToolButton
-                label={t("drawing.eraser")}
-                pressed={tool === "eraser"}
-                onClick={() => {
-                  pick("eraser");
-                }}
-              >
-                <path d="m12.5 4.5 7 7a1.8 1.8 0 0 1 0 2.6L14 19.5H8.5l-4-4a1.8 1.8 0 0 1 0-2.6L10 4.5a1.8 1.8 0 0 1 2.5 0ZM7.5 8.5l8 8M14 19.5h7" />
-              </ToolButton>
-              <ToolButton
-                label={t("drawing.clear")}
-                disabled={empty}
-                onClick={() => {
-                  store.getState().setDrawing([], "command.clearDrawing");
-                }}
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="m9 9 6 6m0-6-6 6" />
-              </ToolButton>
-            </>
-          )}
-          <FullScreenButton />
-        </div>
+          </>,
+        )}
+        {drawable && (
+          <>
+            {button(
+              "pen",
+              <path d="M17 3.5a2.1 2.1 0 0 1 3 3L8 18.5l-4.5 1.5L5 15.5ZM14.5 6l3 3" />,
+            )}
+            {button(
+              "eraser",
+              <path d="m12.5 4.5 7 7a1.8 1.8 0 0 1 0 2.6L14 19.5H8.5l-4-4a1.8 1.8 0 0 1 0-2.6L10 4.5a1.8 1.8 0 0 1 2.5 0ZM7.5 8.5l8 8M14 19.5h7" />,
+            )}
+          </>
+        )}
       </div>
+      <Palette session={session} />
+      {drawable && (
+        <button
+          type="button"
+          className="btn"
+          disabled={empty}
+          onClick={() => {
+            store.getState().setDrawing([], "command.clearDrawing");
+          }}
+        >
+          {t("drawing.clear")}
+        </button>
+      )}
     </div>
   );
 }
@@ -198,65 +187,27 @@ function CustomColor({
   );
 }
 
-/** The canvas with its bars on the whole screen; where the browser can do that. */
-function FullScreenButton() {
-  const [full, setFull] = useState(() => document.fullscreenElement !== null);
-  useEffect(() => {
-    const update = () => {
-      setFull(document.fullscreenElement !== null);
-    };
-    document.addEventListener("fullscreenchange", update);
-    return () => {
-      document.removeEventListener("fullscreenchange", update);
-    };
-  }, []);
-  if (!document.fullscreenEnabled) return null;
-
-  return (
-    <ToolButton
-      className="drawing-full"
-      label={t(full ? "drawing.exitFull" : "drawing.full")}
-      onClick={(event) => {
-        const change = full
-          ? document.exitFullscreen()
-          : event.currentTarget.closest(".app-canvas")?.requestFullscreen();
-        // The browser may refuse, and then nothing changes.
-        change?.catch(() => undefined);
-      }}
-    >
-      {full ? (
-        <path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5M9 9 4 4m11 5 5-5M9 15l-5 5m11-5 5 5" />
-      ) : (
-        <path d="M4 9V4h5m6 0h5v5M9 20H4v-5m16 0v5h-5M4 4l5.5 5.5M20 4l-5.5 5.5M4 20l5.5-5.5M20 20l-5.5-5.5" />
-      )}
-    </ToolButton>
-  );
-}
-
 function ToolButton({
-  className,
+  name,
   label,
   pressed,
-  disabled = false,
   onClick,
   children,
 }: {
-  readonly className?: string;
+  readonly name: string;
+  /** The name, and how to use the tool. */
   readonly label: string;
-  /** For tools that stay on. */
-  readonly pressed?: boolean;
-  readonly disabled?: boolean;
-  readonly onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  readonly pressed: boolean;
+  readonly onClick: () => void;
   readonly children: ReactNode;
 }) {
   return (
     <button
       type="button"
-      className={["btn btn-icon btn-toggle", className].join(" ")}
+      className="btn btn-toggle"
       aria-label={label}
       title={label}
       aria-pressed={pressed}
-      disabled={disabled}
       onClick={onClick}
     >
       <svg
@@ -272,6 +223,7 @@ function ToolButton({
       >
         {children}
       </svg>
+      {name}
     </button>
   );
 }

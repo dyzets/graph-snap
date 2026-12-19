@@ -44,6 +44,22 @@ describe("a text that names its nodes (D64)", () => {
     expect(labels()).toEqual(["1", "b", "3"]);
   });
 
+  it("holds names only where the text alone does not show them", () => {
+    const { s, stores, labels } = setup("a b\nb c");
+    labelNode(stores, 0, "x");
+    s().setText("1 2\n2 3");
+    expect(s().textView.detection.names).not.toBe(true);
+    expect(labels()).toEqual([undefined, undefined, undefined]);
+
+    s().setText("a b");
+    labelNode(stores, 0, "1");
+    labelNode(stores, 1, "7");
+    expect(s().textView.text).toBe("1 7");
+    expect(labels()).toEqual(["1", "7"]);
+    s().setText("1 7\n7 9");
+    expect(labels()).toEqual(["1", "7", "9"]);
+  });
+
   it("keeps place and color by name while the text is edited", () => {
     const { s, labels } = setup("a b\nb c");
     s().dispatch(
