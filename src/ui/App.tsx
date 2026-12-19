@@ -22,6 +22,8 @@ import { PlayerBar } from "./player/PlayerBar.tsx";
 import { OpenLinkDialog } from "./share/OpenLinkDialog.tsx";
 import { useShortcuts } from "./use-shortcuts.ts";
 
+const REPORT_URL = "https://github.com/dyzets/graph-snap/issues/new";
+
 export function App({ session }: { readonly session: EditorSession }) {
   useShortcuts(session);
   const presenting = useStore(session.view, (s) => s.presenting);
@@ -114,8 +116,14 @@ function Footer({
           t(`autosave.status.${status}`),
         ].join(" · ")}
       </span>
-      <span className="app-footer-keys">
-        {t("footer.keys", { mod: MOD_KEY })}
+      <span className="app-footer-end">
+        <span className="app-footer-keys">
+          {t("footer.keys", { mod: MOD_KEY })}
+        </span>
+        {/* GitHub learns nothing about the page, and the graph stays open. */}
+        <a href={REPORT_URL} target="_blank" rel="noopener noreferrer">
+          {t("footer.report")}
+        </a>
       </span>
     </footer>
   );

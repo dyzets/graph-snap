@@ -65,6 +65,10 @@ Everything but `store/`, `workers/` and `ui/` runs in plain Node, with no DOM or
 - **Open for extension.** An algorithm is one file plus one line in `src/algorithms/registry.ts`; an importer is one file plus one entry in `src/importers/registry.ts`. Neither needs a change to the UI: the algorithm picker and the "Import from…" menu are built from the registries.
 - **Links stay readable.** Links and saved graphs use a versioned `GraphJSON` format. A change to it adds a migration, and fixtures of old links are kept so that they still open.
 
+## Feedback
+
+Found a bug or missing something? [Open an issue](https://github.com/dyzets/graph-snap/issues/new), or use **Report a problem** at the bottom of the app.
+
 ## Development
 
 Needs Node 26 (see `.nvmrc`).

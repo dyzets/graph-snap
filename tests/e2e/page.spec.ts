@@ -81,6 +81,18 @@ test("? opens the shortcut sheet, and the page behind it does not react", async 
   await expect(sheet).toBeHidden();
 });
 
+test("the footer links to a new GitHub issue, telling GitHub nothing", async ({
+  page,
+}) => {
+  const link = page.getByRole("link", { name: en.footer.report });
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://github.com/dyzets/graph-snap/issues/new",
+  );
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", /noreferrer/);
+});
+
 test("a question mark typed into the text box stays there", async ({
   page,
 }) => {
