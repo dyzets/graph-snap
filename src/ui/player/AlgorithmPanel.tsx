@@ -4,6 +4,7 @@ import { runProblem } from "../../algorithms/requirements.ts";
 import type { I18nMessage } from "../../core/i18n-key.ts";
 import { nodeLabel } from "../../core/node-label.ts";
 import { t, translate } from "../../i18n/index.ts";
+import { isOutdated } from "../app-update.ts";
 import type { EditorSession } from "../editor-session.ts";
 import "./algorithm-panel.css";
 import { EdgeKinds } from "./EdgeKinds.tsx";
@@ -187,6 +188,6 @@ function withoutSteps(shown: Shown): I18nMessage {
     case "stale":
       return { msg: "player.stale" };
     case "failed":
-      return { msg: "player.failed" };
+      return { msg: isOutdated() ? "app.updated" : "player.failed" };
   }
 }

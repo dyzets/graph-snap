@@ -136,6 +136,32 @@ describe("import flow", () => {
     });
   });
 
+  it("asks for a reload when it breaks after a new version took over", async () => {
+    vi.resetModules();
+    const update = await import("../../../src/ui/app-update.ts");
+    const flowModule = await import("../../../src/ui/import/import-flow.ts");
+    const listeners: (() => void)[] = [];
+    update.watchForNewVersion({
+      controller: {},
+      addEventListener: (_type, listener) => listeners.push(listener),
+    });
+    for (const listener of listeners) listener();
+    // Fresh modules, so that the import flow sees this page as outdated and the other
+    // tests do not.
+    const store = createEditorStore({ initial: OPEN });
+    const textSync = { edited: vi.fn(), flush: vi.fn(), left: vi.fn() };
+    const flow = flowModule.createImportFlow(
+      { store, view: createViewStore(store), textSync },
+      fakeRunner(() => Promise.reject(new Error("no worker"))).runner,
+      { layout: fakeFrames(), runner: noAlgorithms },
+    );
+    flow.choose(textCp);
+    await flow.submit(text("1 2"));
+    expect(flow.state.getState().stage).toMatchObject({
+      failure: { reason: { msg: "app.updated" } },
+    });
+  });
+
   it("cancel stops the import and goes back to the input; again closes", async () => {
     const { flow, hold, cancel } = setup();
     flow.choose(textCp);
