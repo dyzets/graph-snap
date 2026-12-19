@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
-import { openApp } from "./support/app.ts";
+import { openApp, untilStill } from "./support/app.ts";
 
 const nodes = (page: Page) => page.locator(".node");
 const lines = (page: Page) => page.locator(".edge");
@@ -10,6 +10,7 @@ const editor = (page: Page) =>
 
 /** The middle of a node, or of an edge's weight. */
 async function middle(page: Page, selector: string) {
+  await untilStill(page);
   const box = await page.locator(selector).boundingBox();
   if (box === null) throw new Error(`${selector} is not visible`);
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
