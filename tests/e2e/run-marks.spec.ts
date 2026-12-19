@@ -143,6 +143,9 @@ test("components have a color and a name of their own, in both themes", async ({
 });
 
 test("a run that is too long marks its tree", async ({ page }) => {
+  // 2,000 nodes and 10,000 edges take 20–30 s in Firefox on CI, too close to the
+  // default 30 s; slow() gives three times as long without changing what is checked.
+  test.slow();
   const edges = Array.from({ length: 10_000 }, (_, i) => {
     const u = i % 2_000;
     const v = (u + 1 + 7 * Math.floor(i / 2_000)) % 2_000;
