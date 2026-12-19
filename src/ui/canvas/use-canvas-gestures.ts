@@ -65,8 +65,15 @@ export function useCanvasGestures(
     };
     // React's onWheel is passive and could not prevent the default.
     element.addEventListener("wheel", onWheel, { passive: false });
+    // React does not have this event. Safari selects the box around the canvas even though
+    // the canvas cannot be selected (see user-select in graph-canvas.css).
+    const onSelectStart = (event: Event) => {
+      event.preventDefault();
+    };
+    element.addEventListener("selectstart", onSelectStart);
     return () => {
       element.removeEventListener("wheel", onWheel);
+      element.removeEventListener("selectstart", onSelectStart);
     };
   }, [svg, session]);
 

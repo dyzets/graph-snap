@@ -6,6 +6,11 @@
   cursor: grab;
   /* The canvas handles touch itself: the page must not scroll while a node is dragged. */
   touch-action: none;
+  /* A drag must not select the drawing: the browser would take the next one for moving the
+     selection, and the canvas would get neither its moves nor its end. Safari needs the
+     prefix. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .graph-canvas.dotted {

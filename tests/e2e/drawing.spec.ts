@@ -67,6 +67,28 @@ test("draws with the pen, erases, clears, and undoes each", async ({
   await expect(strokes(page)).toHaveCount(2);
 });
 
+test("dragging on the canvas selects nothing", async ({ page }) => {
+  // A browser drags a selection away instead of passing the pointer on, so the next line
+  // would stop after its first points.
+  const canvas = page.locator(".graph-canvas");
+  await openDrawTab(page);
+  await button(page, en.drawing.pen).click();
+  await drag(page, [0.05, 0.1], [0.95, 0.9]);
+  expect(await page.evaluate(() => getSelection()?.type)).not.toBe("Range");
+
+  // Nor when all of the page is selected.
+  await page.evaluate(() => {
+    getSelection()?.selectAllChildren(document.body);
+  });
+  await drag(page, [0.05, 0.9], [0.95, 0.1]);
+  await expect(strokes(page)).toHaveCount(2);
+  const [first, second] = await strokes(page).evaluateAll((lines) =>
+    lines.map((line) => line.getBoundingClientRect().width),
+  );
+  expect(second).toBeCloseTo(first ?? 0, 0);
+  await expect(canvas).toHaveCSS("-webkit-user-select", "none");
+});
+
 test("a drawing survives a reload and is in the picture", async ({ page }) => {
   await openDrawTab(page);
   await button(page, en.drawing.pen).click();
