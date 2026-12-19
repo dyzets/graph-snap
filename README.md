@@ -4,7 +4,7 @@ Paste the input of a graph problem, see it drawn, and run graph algorithms on it
 
 **Open it: <https://dyzets.github.io/graph-snap/>**
 
-![Typing a weighted graph in CP format, then running Dijkstra on it step by step](docs/demo.gif)
+![Typing a graph in CP format, making it directed, then running Tarjan's algorithm on it step by step until each strongly connected component has its own color](docs/demo.gif)
 
 ## What you can do
 
