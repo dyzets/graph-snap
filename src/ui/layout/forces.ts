@@ -11,7 +11,9 @@ import {
   type SimulationNodeDatum,
 } from "d3-force";
 import type { Graph, NodeId } from "../../core/graph.ts";
+import { nodeLabel } from "../../core/node-label.ts";
 import type { Point } from "../../core/place-nodes.ts";
+import { fitLabel } from "../canvas/style-choices.ts";
 
 export const LINK_DISTANCE = 140;
 const COLLISION_RADIUS = 34;
@@ -106,7 +108,14 @@ export function simulate(
       );
   }
   if (shapeOnly) return simulation;
-  simulation.force("collision", forceCollide<SimNode>(COLLISION_RADIUS));
+  simulation.force(
+    "collision",
+    forceCollide<SimNode>(({ id }) => {
+      const node = graph.nodes.get(id) ?? { id };
+      // Wide nodes keep the same distance from their ends (D64).
+      return COLLISION_RADIUS + fitLabel(nodeLabel(graph, node)).extra;
+    }),
+  );
   if (nodes.length * edges.length <= MAX_CLEARANCE_PAIRS) {
     simulation.force("clearance", clearance(edges));
   }

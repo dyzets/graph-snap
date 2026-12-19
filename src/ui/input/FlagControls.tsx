@@ -10,6 +10,8 @@ export function FlagControls({ session }: { readonly session: EditorSession }) {
     session.store,
     (s) => s.editor.graph,
   );
+  // Names have no numbering (D64).
+  const names = useStore(session.store, (s) => s.textView.detection.names);
   return (
     <div className="flag-controls">
       <Toggle
@@ -39,6 +41,7 @@ export function FlagControls({ session }: { readonly session: EditorSession }) {
               type="button"
               className="btn btn-toggle"
               aria-pressed={base === indexBase}
+              disabled={names}
               onClick={() => {
                 if (base !== indexBase) {
                   changeFlags(session, { indexBase: base });

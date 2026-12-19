@@ -1,4 +1,5 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
+import type { Stroke } from "../../core/drawing.ts";
 import type {
   EdgeId,
   EditorState,
@@ -15,6 +16,9 @@ export type Selection =
   | { readonly kind: "node"; readonly id: NodeId }
   | { readonly kind: "edge"; readonly id: EdgeId };
 
+/** What a press on the canvas does instead of editing the graph (D66). */
+export type Tool = "fill" | "pen" | "eraser";
+
 /** What the page shows besides the graph; never saved and not part of the history. */
 export interface ViewState {
   /** Set once the user zooms, pans or drags. Until then the view follows the graph. */
@@ -26,6 +30,12 @@ export interface ViewState {
   readonly editedEdge: EdgeId | undefined;
   /** The edge being drawn, from a node to the pointer. */
   readonly newEdge: { readonly from: NodeId; readonly to: Point } | undefined;
+  readonly tool: Tool | undefined;
+  /** The color of the tools; null for the default. */
+  readonly ink: string | null;
+  /** The line being drawn, and those the eraser has touched, until the pointer is up. */
+  readonly stroke: Stroke | undefined;
+  readonly erased: ReadonlySet<Stroke> | undefined;
   readonly notice: I18nMessage | undefined;
   readonly shortcutsOpen: boolean;
   readonly exportOpen: boolean;
@@ -48,6 +58,10 @@ export function createViewStore(
     labelRequests: 0,
     editedEdge: undefined,
     newEdge: undefined,
+    tool: undefined,
+    ink: null,
+    stroke: undefined,
+    erased: undefined,
     notice,
     shortcutsOpen: false,
     exportOpen: false,

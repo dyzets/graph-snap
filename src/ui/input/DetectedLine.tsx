@@ -16,18 +16,23 @@ export function DetectedLine({
 }) {
   const { detection, overrides } = useStore(session.store, (s) => s.textView);
   const directed = useStore(session.store, (s) => s.editor.graph.directed);
-  const { header, weighted, indexBase } = detection;
+  const { header, weighted, indexBase, names = false } = detection;
 
   const items: readonly {
     readonly now: string;
     readonly other: string;
     readonly flags: Partial<GraphFlags>;
   }[] = [
-    {
-      now: t(indexBase === 0 ? "detected.base0" : "detected.base1"),
-      other: t(indexBase === 0 ? "detected.base1" : "detected.base0"),
-      flags: { indexBase: indexBase === 0 ? 1 : 0 },
-    },
+    // Names have no numbering.
+    ...(names
+      ? []
+      : [
+          {
+            now: t(indexBase === 0 ? "detected.base0" : "detected.base1"),
+            other: t(indexBase === 0 ? "detected.base1" : "detected.base0"),
+            flags: { indexBase: indexBase === 0 ? 1 : 0 } as const,
+          },
+        ]),
     {
       now: t(weighted ? "detected.weighted" : "detected.unweighted"),
       other: t(weighted ? "detected.unweighted" : "detected.weighted"),
@@ -70,6 +75,20 @@ export function DetectedLine({
           </option>
         ))}
       </select>
+      {" · "}
+      <button
+        type="button"
+        className="detected-item"
+        title={t("detected.switch", {
+          value: t(names ? "detected.numbers" : "detected.names"),
+        })}
+        onClick={() => {
+          session.textSync.flush();
+          session.store.getState().setNames(!names);
+        }}
+      >
+        {t(names ? "detected.names" : "detected.numbers")}
+      </button>
       {items.map(({ now, other, flags }) => (
         <Fragment key={Object.keys(flags).join()}>
           {" · "}

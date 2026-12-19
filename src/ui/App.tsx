@@ -8,6 +8,7 @@ import { StaleBanner } from "./canvas/StaleBanner.tsx";
 import { StyleBar } from "./canvas/StyleBar.tsx";
 import "./controls.css";
 import type { EditorSession } from "./editor-session.ts";
+import { DrawingBar } from "./drawing/DrawingBar.tsx";
 import { ExportDialog } from "./export/ExportDialog.tsx";
 import { Header } from "./header/Header.tsx";
 import { DraftBar } from "./import/DraftBar.tsx";
@@ -41,6 +42,11 @@ export function App({ session }: { readonly session: EditorSession }) {
       <main className="app-main">
         <InputPanel session={session} inert={draft !== undefined} />
         <section className="app-canvas" aria-label={t("canvas.heading")}>
+          <DrawingBar
+            key={`drawing-${canvasKey}`}
+            session={canvas}
+            drawable={draft === undefined}
+          />
           <div className="app-canvas-area">
             {draft === undefined ? (
               <GraphCanvas
@@ -63,8 +69,8 @@ export function App({ session }: { readonly session: EditorSession }) {
               ) : (
                 <DraftBar flow={session.importFlow} entry={draft.entry} />
               )}
-              <StyleBar key={`style-${canvasKey}`} session={canvas} />
             </div>
+            <StyleBar key={`style-${canvasKey}`} session={canvas} />
             <Legend session={canvas} />
           </div>
           {draft === undefined && <PlayerBar session={session} />}

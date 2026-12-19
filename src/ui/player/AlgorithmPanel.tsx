@@ -74,7 +74,7 @@ export function AlgorithmPanel({
 
 function RunControls({ session }: { readonly session: EditorSession }) {
   const { store, player } = session;
-  const { algorithm, params, running } = useStore(player.state);
+  const { algorithm, params, running, shown } = useStore(player.state);
   const graph = useStore(store, (s) => s.editor.graph);
   const problem = runProblem(graph, algorithm);
   const values = paramsFor(algorithm, graph, params);
@@ -119,13 +119,23 @@ function RunControls({ session }: { readonly session: EditorSession }) {
             </select>
           </label>
         ))}
-        {running === "slow" ? (
-          <button type="button" className="btn" onClick={player.cancel}>
-            {t("player.cancel")}
+        <div className="run-actions">
+          {running === "slow" ? (
+            <button type="button" className="btn" onClick={player.cancel}>
+              {t("player.cancel")}
+            </button>
+          ) : (
+            <RunButton session={session} />
+          )}
+          <button
+            type="button"
+            className="btn"
+            disabled={shown.kind === "nothing"}
+            onClick={player.clear}
+          >
+            {t("player.clear")}
           </button>
-        ) : (
-          <RunButton session={session} />
-        )}
+        </div>
       </div>
       {problem !== undefined && (
         <p className="run-problem">{translate({ msg: problem })}</p>

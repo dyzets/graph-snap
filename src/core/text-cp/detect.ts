@@ -7,6 +7,8 @@ export interface Detection {
   readonly header: HeaderStyle;
   readonly indexBase: 0 | 1;
   readonly weighted: boolean;
+  /** The nodes are names, not numbers (D64). Missing: numbers. */
+  readonly names?: boolean;
 }
 
 /** The user's choices on the "Detected" line; a missing one is detected. */

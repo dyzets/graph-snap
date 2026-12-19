@@ -81,7 +81,9 @@ for (const { name, header = [], edges, nodes, detected } of [
       .toEqual({ nodes, edges, arrows: 0, pinned: [] });
     const [style, ...items] = detected;
     expect(await readDetected(page)).toBe(
-      [`${style ?? ""} (auto)`, ...items, undirected].join(" · "),
+      [`${style ?? ""} (auto)`, en.detected.numbers, ...items, undirected].join(
+        " · ",
+      ),
     );
     await expect(page.locator(".cm-lintRange")).toHaveCount(0);
   });

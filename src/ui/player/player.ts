@@ -42,6 +42,8 @@ export interface Player {
   readonly pickParam: (key: string, value: NodeId | undefined) => void;
   readonly run: () => Promise<void>;
   readonly cancel: () => void;
+  /** Takes the run and its marks away; the picked algorithm stays (D65). */
+  readonly clear: () => void;
 }
 
 /** The picked parameters, with the first node for any that is missing or gone. */
@@ -137,6 +139,9 @@ export function createPlayer(
     cancel: () => {
       runner.cancel();
       endRun();
+    },
+    clear: () => {
+      clear({ kind: "nothing" });
     },
   };
 }

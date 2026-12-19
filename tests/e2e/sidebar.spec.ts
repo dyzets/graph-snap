@@ -183,12 +183,8 @@ test("an exported picture has the chosen sizes and the color of a node", async (
 }) => {
   await tab(page, en.appearance.heading).click();
   await slider(page, en.appearance.nodeBorder).fill("4");
-  const at = await circle(page).boundingBox();
-  if (at === null) throw new Error("node 1 is not visible");
-  await page.keyboard.down("Shift");
-  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
-  await page.keyboard.up("Shift");
-  await button(page, en.style.colors.red).click();
+  await page.getByRole("radio", { name: "Dark red", exact: true }).check();
+  await page.locator('[data-node="0"]').click();
 
   await button(page, en.header.export).click();
   const dialog = page.getByRole("dialog", { name: en.export.heading });
@@ -199,6 +195,6 @@ test("an exported picture has the chosen sizes and the color of a node", async (
   await dialog.getByRole("button", { name: en.export.download }).click();
   const svg = await readFile(await (await saved).path(), "utf8");
   expect(svg).toMatch(
-    /<circle r="21" style="fill: rgb\(215, 38, 61\); stroke: rgb\(22, 26, 33\); stroke-width: 4px/,
+    /<circle r="21" style="fill: rgb\(153, 0, 1\); stroke: rgb\(22, 26, 33\); stroke-width: 4px/,
   );
 });

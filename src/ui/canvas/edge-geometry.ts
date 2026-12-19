@@ -1,6 +1,14 @@
-import type { EdgeId, Graph, GraphEdge, Layout } from "../../core/graph.ts";
+import type {
+  EdgeId,
+  Graph,
+  GraphEdge,
+  Layout,
+  NodeId,
+} from "../../core/graph.ts";
+import { nodeLabel } from "../../core/node-label.ts";
 import type { Point } from "../../core/place-nodes.ts";
 import { type Appearance, DEFAULT_APPEARANCE } from "../../share/appearance.ts";
+import { fitLabel } from "./style-choices.ts";
 
 /** At the default node size. */
 export const NODE_RADIUS = DEFAULT_APPEARANCE.nodeSize / 2;
@@ -24,6 +32,14 @@ const sizesOf = ({ nodeSize, nodeBorder, edgeWidth }: Appearance): Sizes => {
     arrowHalfWidth: 5 + extra,
   };
 };
+
+/** From the middle of a node to its border; a wide node is a box with round ends (D64). */
+function reachOf({ radius }: Sizes, extra: number, { x, y }: Point): number {
+  if (extra === 0) return radius;
+  const flat = radius / Math.abs(y);
+  if (Math.abs(flat * x) <= extra) return flat;
+  return extra * Math.abs(x) + Math.sqrt(radius ** 2 - (extra * y) ** 2);
+}
 
 /** Between neighboring parallel edges, enough for a weight to fit. */
 const PARALLEL_SPACING = 36;
@@ -92,6 +108,11 @@ export function edgeShapes(
   appearance: Appearance = DEFAULT_APPEARANCE,
 ): EdgeShape[] {
   const sizes = sizesOf(appearance);
+  const extras = new Map<NodeId, number>();
+  for (const node of graph.nodes.values()) {
+    const { extra } = fitLabel(nodeLabel(graph, node), appearance);
+    if (extra > 0) extras.set(node.id, extra);
+  }
   const groups = new Map<string, EdgeId[]>();
   for (const { id, u, v } of graph.edges.values()) {
     const key = `${String(Math.min(u, v))} ${String(Math.max(u, v))}`;
@@ -109,12 +130,21 @@ export function edgeShapes(
     const from = layout.get(edge.u);
     const to = layout.get(edge.v);
     if (from === undefined || to === undefined) continue;
+    const extraU = extras.get(edge.u) ?? 0;
+    const extraV = extras.get(edge.v) ?? 0;
     const [index, count] = place.get(edge.id) ?? [0, 1];
     const text =
       graph.weighted && edge.w !== undefined ? String(edge.w) : undefined;
     shapes.push(
       edge.u === edge.v
-        ? loop(edge, from, index, graph.directed, text, sizes)
+        ? loop(
+            edge,
+            { x: from.x + extraU, y: from.y },
+            index,
+            graph.directed,
+            text,
+            sizes,
+          )
         : arc(
             edge,
             from,
@@ -123,6 +153,7 @@ export function edgeShapes(
             graph.directed,
             text,
             sizes,
+            [extraU, extraV],
           ),
     );
   }
@@ -146,17 +177,24 @@ function arc(
   directed: boolean,
   text: string | undefined,
   sizes: Sizes,
+  /** Of the nodes at the two ends. */
+  [extraU, extraV]: readonly [number, number],
 ): EdgeShape {
-  const { radius, arrowGap, arrowLength } = sizes;
+  const { arrowGap, arrowLength } = sizes;
   const along = direction(from, to);
   const normal = { x: -along.y, y: along.x };
   const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
   // A quadratic curve gets half as far from its chord as its control point.
   const control = add(middle, normal, 2 * offset);
 
-  const start = add(from, direction(from, control), radius);
+  const out = direction(from, control);
+  const start = add(from, out, reachOf(sizes, extraU, out));
   const back = direction(to, control);
-  const end = add(to, back, radius + (directed ? arrowGap : 0));
+  const end = add(
+    to,
+    back,
+    reachOf(sizes, extraV, back) + (directed ? arrowGap : 0),
+  );
   const lineEnd = directed ? add(end, back, arrowLength - 1) : end;
 
   // 1/4 of each end and 1/2 of the control point. The arrow counts as part of the line.

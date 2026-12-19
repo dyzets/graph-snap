@@ -13,8 +13,10 @@ import {
   setWeight,
 } from "../../core/commands/index.ts";
 import type { EdgeId, NodeId } from "../../core/graph.ts";
+import { freeNumber, namesInUse, usableName } from "../../core/node-name.ts";
 import type { Point } from "../../core/place-nodes.ts";
 import type { CanvasSession } from "../editor-session.ts";
+import type { Selection } from "./view-store.ts";
 
 type Stores = Pick<CanvasSession, "store" | "view">;
 
@@ -27,8 +29,36 @@ function edit({ store, view }: Stores, command: Command): boolean {
   return result.ok;
 }
 
+/** Where the text names its nodes, every node needs a name of its own (D64). */
+const hasNames = ({ store }: Stores): boolean =>
+  store.getState().textView.detection.names === true;
+
 export function addNodeAt(stores: Stores, point: Point): void {
-  edit(stores, addNode(stores.store.getState().editor, "canvas", point));
+  const { editor } = stores.store.getState();
+  const { graph } = editor;
+  const name = hasNames(stores)
+    ? freeNumber(namesInUse(graph), graph.nodes.size + graph.indexBase)
+    : undefined;
+  edit(stores, addNode(editor, "canvas", point, name));
+}
+
+/** Null goes back to the number. Names are made into one word that no other node has. */
+export function labelNode(
+  stores: Stores,
+  id: NodeId,
+  label: string | null,
+): void {
+  if (!hasNames(stores)) {
+    styleNode(stores, id, { label });
+    return;
+  }
+  const { graph } = stores.store.getState().editor;
+  const used = namesInUse(graph, id);
+  const name =
+    usableName(label ?? "", used) || freeNumber(used, id + graph.indexBase);
+  if (name !== graph.nodes.get(id)?.label) {
+    styleNode(stores, id, { label: name });
+  }
 }
 
 /** In a weighted graph the new edge opens its weight editor at once (D20). */
@@ -74,6 +104,16 @@ export function deleteSelection(stores: Stores): void {
 export function styleNode(stores: Stores, id: NodeId, style: NodeStyle): void {
   const { editor } = stores.store.getState();
   edit(stores, setStyle(editor, "canvas", { nodes: new Map([[id, style]]) }));
+}
+
+/** Fills a node, or colors an edge, with the color of the palette (D66). */
+export function paint(stores: Stores, { kind, id }: Selection): void {
+  const { ink } = stores.view.getState();
+  const { nodes, edges } = stores.store.getState().editor.graph;
+  const item = kind === "node" ? nodes.get(id) : edges.get(id);
+  if (item === undefined || (item.color ?? null) === ink) return;
+  if (kind === "node") styleNode(stores, id, { color: ink });
+  else styleEdge(stores, id, { color: ink });
 }
 
 export function styleEdge(stores: Stores, id: EdgeId, style: EdgeStyle): void {

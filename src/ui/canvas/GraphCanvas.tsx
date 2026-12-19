@@ -5,6 +5,7 @@ import { nodeLabel } from "../../core/node-label.ts";
 import { t } from "../../i18n/index.ts";
 import { INITIAL_STATE } from "../../player/state.ts";
 import { type Appearance } from "../../share/appearance.ts";
+import { DrawingLayer } from "../drawing/DrawingLayer.tsx";
 import type { CanvasSession } from "../editor-session.ts";
 import { type Doubt, NO_DOUBT } from "../import/import-draft.ts";
 import { useRunState } from "../player/use-run-state.ts";
@@ -18,7 +19,7 @@ import {
   edgeMark,
   nodeMarks,
 } from "./run-marks.ts";
-import { labelColorOn, labelFontSize } from "./style-choices.ts";
+import { fitLabel, labelColorOn } from "./style-choices.ts";
 import { useCanvasGestures } from "./use-canvas-gestures.ts";
 import { useElementSize } from "./use-element-size.ts";
 import { WeightEditor } from "./WeightEditor.tsx";
@@ -40,6 +41,7 @@ export function GraphCanvas({
   readonly doubt?: Doubt;
 }) {
   const { graph, layout } = useStore(session.store, (s) => s.editor);
+  const drawing = useStore(session.store, (s) => s.drawing);
   const view = useStore(session.view);
   const run = useRunState(session);
   const running = run !== INITIAL_STATE;
@@ -71,6 +73,7 @@ export function GraphCanvas({
         className={classes(
           "graph-canvas",
           sizes.dotGrid && "dotted",
+          view.tool !== undefined && `tool-${view.tool}`,
           animated && "animated",
         )}
         role="img"
@@ -113,6 +116,8 @@ export function GraphCanvas({
             )}
             {[...graph.nodes.values()].map((node) => {
               const pos = layout.get(node.id);
+              const label = nodeLabel(graph, node);
+              const { fontSize, extra } = fitLabel(label, sizes);
               return (
                 pos !== undefined && (
                   <NodeCircle
@@ -121,8 +126,9 @@ export function GraphCanvas({
                     x={pos.x}
                     y={pos.y}
                     radius={sizes.nodeSize / 2}
-                    label={nodeLabel(graph, node)}
-                    labelSize={labelFontSize(nodeLabel(graph, node), sizes)}
+                    extra={extra}
+                    label={label}
+                    labelSize={fontSize}
                     color={node.color}
                     marks={nodeMarks(run, node.id)}
                     value={run.labels.get(node.id)}
@@ -134,6 +140,11 @@ export function GraphCanvas({
                 )
               );
             })}
+            <DrawingLayer
+              drawing={drawing}
+              erased={view.erased}
+              current={view.stroke}
+            />
           </g>
         )}
       </svg>
@@ -227,6 +238,7 @@ const NodeCircle = memo(function NodeCircle({
   x,
   y,
   radius,
+  extra,
   label,
   labelSize,
   color,
@@ -241,6 +253,8 @@ const NodeCircle = memo(function NodeCircle({
   readonly x: number;
   readonly y: number;
   readonly radius: number;
+  /** How much wider than a circle on each side, for a long label (D64). */
+  readonly extra: number;
   readonly label: string;
   /** In px. */
   readonly labelSize: number;
@@ -257,6 +271,7 @@ const NodeCircle = memo(function NodeCircle({
   const fill = marks.includes("run-finished") ? undefined : color;
   // Lower right on the circle, where no marker of a run is drawn (D35).
   const pin = radius * Math.SQRT1_2;
+  const shape = { radius, extra };
   return (
     <g
       className={classes(
@@ -269,13 +284,13 @@ const NodeCircle = memo(function NodeCircle({
       transform={`translate(${String(x)} ${String(y)})`}
       style={component === undefined ? undefined : componentStyle(component)}
     >
-      {selected && <circle className="node-selection" r={radius + 5} />}
-      <circle className="node-circle" r={radius} style={{ fill }} />
+      {selected && <Outline className="node-selection" {...shape} gap={5} />}
+      <Outline className="node-circle" {...shape} fill={fill} />
       {marks.includes("run-finished") && (
-        <circle className="node-ring" r={radius + 5} />
+        <Outline className="node-ring" {...shape} gap={5} />
       )}
       {marks.includes("run-current") && (
-        <circle className="node-halo" r={radius + 10} />
+        <Outline className="node-halo" {...shape} gap={10} />
       )}
       <text
         className="node-label"
@@ -298,7 +313,40 @@ const NodeCircle = memo(function NodeCircle({
           {componentName(component)}
         </text>
       )}
-      {pinned && <circle className="node-pin" cx={pin} cy={pin} r={4.5} />}
+      {pinned && (
+        <circle className="node-pin" cx={pin + extra} cy={pin} r={4.5} />
+      )}
     </g>
   );
 });
+
+/** The shape of a node, or a ring around it: a circle, or a box with round ends. */
+function Outline({
+  className,
+  radius,
+  extra,
+  gap = 0,
+  fill,
+}: {
+  readonly className: string;
+  readonly radius: number;
+  readonly extra: number;
+  readonly gap?: number;
+  readonly fill?: string | undefined;
+}) {
+  const r = radius + gap;
+  if (extra === 0) {
+    return <circle className={className} r={r} style={{ fill }} />;
+  }
+  return (
+    <rect
+      className={className}
+      x={-r - extra}
+      y={-r}
+      width={2 * (r + extra)}
+      height={2 * r}
+      rx={r}
+      style={{ fill }}
+    />
+  );
+}

@@ -3,6 +3,7 @@ import {
   loadGraph,
   saveGraph,
 } from "../share/graph-storage.ts";
+import { loadDrawing, saveDrawing } from "../share/drawing-storage.ts";
 import { readShareLink } from "../share/share-link.ts";
 import { type Autosave, startAutosave } from "../store/autosave.ts";
 import { createEditorStore, type EditorStore } from "../store/editor-store.ts";
@@ -87,11 +88,22 @@ export function startEditorSession(): EditorSession {
     opened === undefined
       ? initialState(saved)
       : { state: opened, notice: undefined };
-  const store = createEditorStore({ initial: state });
+  // A drawing belongs to the graph it was saved with.
+  const drawing =
+    opened === undefined && saved.kind === "loaded"
+      ? loadDrawing(browserStorage)
+      : [];
+  const store = createEditorStore({ initial: state, drawing });
   // Before force layout, so that its first positions are saved too.
-  const autosave = startAutosave(store, (editor) =>
-    saveGraph(browserStorage, editor),
-  );
+  let savedDrawing = drawing;
+  const autosave = startAutosave(store, (editor, now) => {
+    if (!saveGraph(browserStorage, editor)) return false;
+    // Nodes move far more often than something is drawn.
+    if (now === savedDrawing) return true;
+    if (!saveDrawing(browserStorage, now)) return false;
+    savedDrawing = now;
+    return true;
+  });
   const view = createViewStore(store, notice);
   const forceLayout = startForceLayout(store, {
     // Only the center is used, and that does not depend on the canvas size.

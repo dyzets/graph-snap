@@ -34,6 +34,10 @@ export function readText(
   return { view: { text, overrides, detection, diagnostics }, graph };
 }
 
+/** The text to start from when the names of the nodes move into it (D64). */
+export const namedText = (graph: Graph, previous: TextView): string =>
+  serializeCpText(graph, headerInUse(previous), true).text;
+
 /** The header style to keep when the text is written again (D14). */
 function headerInUse({ text, detection }: TextView): HeaderStyle {
   // A graph created from an empty canvas uses `n m`.
@@ -48,8 +52,9 @@ export function writeText(
   graph: Graph,
   previous: TextView,
   overrides: DetectionOverrides,
+  named: boolean,
 ): TextView {
-  const { text, header } = serializeCpText(graph, headerInUse(previous));
+  const { text, header } = serializeCpText(graph, headerInUse(previous), named);
   const holdWeighted =
     overrides.weighted !== undefined ||
     // No text without edges can show that the graph is weighted (D32).
@@ -61,6 +66,8 @@ export function writeText(
       indexBase: graph.indexBase,
       ...(holdWeighted ? { weighted: graph.weighted } : {}),
       ...(overrides.header === undefined ? {} : { header }),
+      // Names can all be numbers, so the text alone may not show that they are names.
+      ...(named ? { names: true } : {}),
     },
     graph.directed,
   ).view;

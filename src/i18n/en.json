@@ -102,7 +102,7 @@
     "doubleEdge": "Double-click an edge",
     "editWeight": "Edit its weight",
     "doubleNode": "Double-click a node",
-    "editLabel": "Edit its label and color",
+    "editLabel": "Edit its label",
     "clickDelete": "Click, then Delete",
     "delete": "Delete the node or edge",
     "wheel": "Mouse wheel",
@@ -110,7 +110,7 @@
     "dragBackground": "Drag the background",
     "pan": "Move the view",
     "fit": "Fit the graph to the view",
-    "escape": "Clear the selection, then leave presentation mode",
+    "escape": "Put the drawing tool away, clear the selection, then leave presentation mode",
     "undo": "Undo, also for text",
     "redo": "Redo",
     "step": "Previous or next step of a run",
@@ -145,6 +145,8 @@
     "base1": "1-indexed",
     "weighted": "weighted",
     "unweighted": "unweighted",
+    "numbers": "numbers",
+    "names": "names",
     "directed": "directed",
     "undirected": "undirected",
     "switch": "Switch to {{value}}"
@@ -161,23 +163,44 @@
     "fit": "Fit to view (F)"
   },
   "style": {
-    "node": "Style of node {{label}}",
-    "edge": "Style of edge {{u}}–{{v}}",
-    "label": "Label",
+    "node": "Label of node {{label}}",
+    "label": "Label"
+  },
+  "drawing": {
+    "bar": "Colors and drawing",
     "color": "Color",
-    "default": "Default",
+    "default": "Default color",
     "other": "Other color",
     "otherChosen": "Other color, now {{color}}",
-    "colors": {
-      "red": "Red",
-      "pink": "Pink",
-      "purple": "Purple",
-      "cyan": "Cyan",
-      "teal": "Teal",
-      "green": "Green",
-      "gold": "Gold",
-      "brown": "Brown"
-    }
+    "light": "Light {{hue}}",
+    "dark": "Dark {{hue}}",
+    "hues": {
+      "amber": "amber",
+      "yellow": "yellow",
+      "lime": "lime",
+      "green": "green",
+      "mint": "mint",
+      "aqua": "aqua",
+      "sky": "sky",
+      "azure": "azure",
+      "cobalt": "cobalt",
+      "blue": "blue",
+      "indigo": "indigo",
+      "violet": "violet",
+      "purple": "purple",
+      "magenta": "magenta",
+      "rose": "rose",
+      "red": "red",
+      "orange": "orange",
+      "apricot": "apricot",
+      "gold": "gold"
+    },
+    "fill": "Fill: click a node or an edge to color it",
+    "pen": "Pen: draw on the canvas",
+    "eraser": "Eraser: drag over drawn lines",
+    "clear": "Clear all drawings",
+    "full": "Full screen",
+    "exitFull": "Exit full screen"
   },
   "command": {
     "addNode": "Add node",
@@ -190,6 +213,9 @@
     "pinNodes": "Pin nodes",
     "unpinNodes": "Unpin nodes",
     "setStyle": "Change style",
+    "draw": "Draw",
+    "erase": "Erase drawing",
+    "clearDrawing": "Clear drawings",
     "editText": "Edit text",
     "import": "Import graph",
     "openLink": "Open link",
@@ -286,7 +312,11 @@
       "nodeBelowBase": "Node {{node}} does not exist: numbering starts at {{base}}.",
       "extraEdge": "The header allows only {{expected}} edges.",
       "tooManyNodes": "This needs {{count}} nodes; the limit is {{max}}.",
-      "tooManyEdges": "The graph has more than {{max}} edges, which is the limit."
+      "tooManyEdges": "The graph has more than {{max}} edges, which is the limit.",
+      "tooManyParts": "A line has at most two nodes and a weight; this one has {{actual}} parts.",
+      "wrongParts": "This edge has {{actual}} parts; the other edges have {{expected}}.",
+      "nameTooLong": "The name \"{{name}}\" is too long: names have at most 16 characters.",
+      "tooManyNames": "The header gives {{n}} nodes, and they all have other names already."
     },
     "warning": {
       "missingEdges": "The header expects {{expected}} edges; there are {{actual}}."
@@ -501,6 +531,7 @@
     "heading": "Algorithm",
     "algorithm": "Algorithm",
     "none": "None",
+    "clear": "Clear",
     "run": "Run",
     "cancel": "Cancel",
     "intro": "Press Run to go through the algorithm step by step.",

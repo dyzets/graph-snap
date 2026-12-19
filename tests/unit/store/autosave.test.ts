@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addNode } from "../../../src/core/commands/index.ts";
+import type { Drawing } from "../../../src/core/drawing.ts";
 import type { EditorState } from "../../../src/core/graph.ts";
 import {
   AUTOSAVE_DELAY_MS,
@@ -17,7 +18,9 @@ afterEach(() => {
 function setup() {
   const store = createEditorStore();
   const s = () => store.getState();
-  const save = vi.fn<(state: EditorState) => boolean>(() => true);
+  const save = vi.fn<(state: EditorState, drawing: Drawing) => boolean>(
+    () => true,
+  );
   const autosave = startAutosave(store, save);
   return {
     s,
@@ -39,8 +42,16 @@ describe("autosave", () => {
     expect(save).not.toHaveBeenCalled();
     expect(status()).toBe("pending");
     wait(1);
-    expect(save).toHaveBeenCalledExactlyOnceWith(s().editor);
+    expect(save).toHaveBeenCalledExactlyOnceWith(s().editor, []);
     expect(status()).toBe("saved");
+  });
+
+  it("saves a change of the drawing alone", () => {
+    const { s, save, wait } = setup();
+    const drawing = [{ color: null, points: [{ x: 1, y: 2 }] }];
+    s().setDrawing(drawing, "command.draw");
+    wait();
+    expect(save).toHaveBeenCalledExactlyOnceWith(s().editor, drawing);
   });
 
   it("does not save when neither graph nor layout changed", () => {
@@ -65,7 +76,7 @@ describe("autosave", () => {
     expect(save).not.toHaveBeenCalled();
     s().setLayoutRunning(false);
     wait();
-    expect(save).toHaveBeenCalledExactlyOnceWith(s().editor);
+    expect(save).toHaveBeenCalledExactlyOnceWith(s().editor, []);
     expect(s().editor.layout.get(0)?.x).toBe(4);
   });
 

@@ -85,7 +85,9 @@ export function useShortcuts(session: EditorSession): void {
       if (key === "?") view.setState({ shortcutsOpen: true });
       else if (key === "f") canvas.view.setState({ manual: undefined });
       else if (key === "escape") {
-        if (canvas.view.getState().selection !== undefined) {
+        if (canvas.view.getState().tool !== undefined) {
+          canvas.view.setState({ tool: undefined });
+        } else if (canvas.view.getState().selection !== undefined) {
           canvas.view.setState({ selection: undefined });
         } else {
           setPresenting(view, false);

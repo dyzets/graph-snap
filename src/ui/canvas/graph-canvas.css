@@ -337,7 +337,7 @@
   }
 }
 
-/* The banner and the style bar, one below the other, between the hint and the toolbar. */
+/* The banner of a stale run or a draft, between the hint and the toolbar. */
 .canvas-top {
   position: absolute;
   top: 64px;
@@ -350,7 +350,7 @@
   width: max-content;
   max-width: calc(100% - 24px);
   transform: translateX(-50%);
-  /* The canvas below stays usable around the bars. */
+  /* The canvas below stays usable around the bar. */
   pointer-events: none;
 }
 
@@ -370,18 +370,23 @@
   white-space: nowrap;
 }
 
+/*
+ * In place of the hint. Anywhere else it could come up over the node being clicked, and
+ * take the second half of a double-click.
+ */
 .style-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 14px;
-  max-width: 560px;
+  position: absolute;
+  top: 12px;
+  left: 12px;
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--panel);
   box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+.app-canvas-area:has(.style-bar) .canvas-hint {
+  visibility: hidden;
 }
 
 .style-label {
@@ -395,7 +400,7 @@
 
 .style-label-input {
   box-sizing: border-box;
-  width: 11ch;
+  width: 19ch;
   height: 32px;
   padding: 0 8px;
   border: 1px solid var(--line);
@@ -408,86 +413,6 @@
 .style-label-input:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 1px;
-}
-
-.style-colors {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.style-default {
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel);
-  color: var(--text);
-  font: 500 12px var(--sans);
-  cursor: pointer;
-}
-
-.style-swatch {
-  position: relative;
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-/* The chosen color has a ring and a check mark, not only a different look (spec 3.3). */
-.style-swatch[aria-pressed="true"],
-.style-custom.chosen,
-.style-default[aria-pressed="true"] {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-.style-swatch[aria-pressed="true"]::after,
-.style-custom.chosen::after {
-  content: "✓";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font: 700 13px var(--sans);
-  pointer-events: none;
-}
-
-.style-swatch:focus-visible,
-.style-default:focus-visible,
-.style-custom:has(input:focus-visible) {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
-
-/* A rainbow until a color of its own is chosen. */
-.style-custom {
-  background: conic-gradient(
-    #d7263d,
-    #a87f00,
-    #2f9e44,
-    #1a8fb8,
-    #9a4fe0,
-    #d63384,
-    #d7263d
-  );
-}
-
-.style-custom input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  cursor: pointer;
 }
 
 /* Editing by touch is left for after version 1 (D15). */

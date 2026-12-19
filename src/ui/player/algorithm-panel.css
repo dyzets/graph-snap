@@ -39,8 +39,14 @@
   flex: 1 1 120px;
 }
 
-.run-controls .btn {
-  min-width: 72px;
+.run-actions {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.run-actions .btn:first-child {
+  flex: 1;
 }
 
 .run-problem {

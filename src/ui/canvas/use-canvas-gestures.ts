@@ -7,19 +7,25 @@ import {
   useRef,
 } from "react";
 import { moveNodes } from "../../core/commands/index.ts";
+import { simplify, touches } from "../../core/drawing.ts";
 import type { EditorState } from "../../core/graph.ts";
 import type { Point } from "../../core/place-nodes.ts";
 import type { CanvasSession } from "../editor-session.ts";
-import { addNodeAt, connect, togglePin } from "./edits.ts";
+import { addNodeAt, connect, paint, togglePin } from "./edits.ts";
 import { type Selection, viewportOf } from "./view-store.ts";
 import { panBy, toGraphPoint, zoomAt } from "./viewport.ts";
 
 /** A press that moves less than this is a click, which pins a node instead of moving it. */
 const DRAG_THRESHOLD = 4;
 
+/** In pixels, as large as its pointer. */
+const ERASER_RADIUS = 8;
+/** How far, in pixels, a drawn line may be from where the pointer went. */
+const STROKE_TOLERANCE = 0.5;
+
 interface Press {
   readonly pointerId: number;
-  readonly kind: "pan" | "move-node" | "draw-edge";
+  readonly kind: "pan" | "move-node" | "draw-edge" | "pen" | "eraser";
   /** What was pressed; a click selects it, and pins or unpins a node. */
   readonly target: Selection | undefined;
   /** The state when the press began; undoing a drag goes back to its positions. */
@@ -36,7 +42,8 @@ const minus = (a: Point, b: Point): Point => ({ x: a.x - b.x, y: a.y - b.y });
 /**
  * The mouse and touch actions of spec 3.2. Wheel: zoom. Drag: pan, or move a node.
  * Shift-drag from a node: add an edge. Click: select, and pin or unpin a node.
- * Double-click: add a node or edit a weight.
+ * Double-click: add a node or edit a weight. The tools of D66 take the press for themselves:
+ * the pen and the eraser all of it, fill only the click.
  */
 export function useCanvasGestures(
   svg: RefObject<SVGSVGElement | null>,
@@ -72,11 +79,71 @@ export function useCanvasGestures(
       forceLayout.endDrag();
     };
 
+    /** One step of the pen or the eraser, also between two events of a fast pointer. */
+    const draw = (active: Press, at: ReturnType<typeof locate>) => {
+      const { stroke, erased, ink } = view.getState();
+      if (active.kind === "pen") {
+        view.setState({
+          stroke: {
+            color: ink,
+            points: [...(stroke?.points ?? []), at.point],
+          },
+        });
+        return;
+      }
+      const from = toGraphPoint(at.viewport, at.size, active.last);
+      const radius = ERASER_RADIUS / at.viewport.scale;
+      const hit = store
+        .getState()
+        .drawing.filter(
+          (line) =>
+            erased?.has(line) !== true && touches(line, from, at.point, radius),
+        );
+      if (hit.length > 0) {
+        view.setState({ erased: new Set([...(erased ?? []), ...hit]) });
+      }
+      active.last = at.pixel;
+    };
+
+    /** Takes the pointer's work over from the view, as one undo step. */
+    const endDrawing = (scale: number) => {
+      const { stroke, erased } = view.getState();
+      view.setState({ stroke: undefined, erased: undefined });
+      const s = store.getState();
+      if (stroke !== undefined) {
+        const points = simplify(stroke.points, STROKE_TOLERANCE / scale);
+        s.setDrawing([...s.drawing, { ...stroke, points }], "command.draw");
+      } else if (erased !== undefined) {
+        s.setDrawing(
+          s.drawing.filter((line) => !erased.has(line)),
+          "command.erase",
+        );
+      }
+    };
+
     const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
       lastPointer.current = event.pointerType;
       if (event.button !== 0 || press.current !== undefined) return;
-      const { pixel, point } = locate(session, event.currentTarget, event);
+      const at = locate(session, event.currentTarget, event);
+      const { pixel, point } = at;
       const { editor } = store.getState();
+      const { tool } = view.getState();
+      if (tool === "pen" || tool === "eraser") {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        press.current = {
+          pointerId: event.pointerId,
+          kind: tool,
+          target: undefined,
+          before: editor,
+          grip: { x: 0, y: 0 },
+          last: pixel,
+          dragging: true,
+        };
+        // The drawing must not move under the pointer.
+        view.setState({ manual: at.viewport });
+        draw(press.current, at);
+        return;
+      }
       const target = targetAt(event);
       const pos =
         target?.kind === "node" ? editor.layout.get(target.id) : undefined;
@@ -87,7 +154,7 @@ export function useCanvasGestures(
         kind:
           pos === undefined
             ? "pan"
-            : event.shiftKey
+            : event.shiftKey && tool === undefined
               ? "draw-edge"
               : "move-node",
         target,
@@ -102,6 +169,16 @@ export function useCanvasGestures(
       const active = press.current;
       if (active?.pointerId !== event.pointerId) return;
       const at = locate(session, event.currentTarget, event);
+      if (active.kind === "pen" || active.kind === "eraser") {
+        const native = event.nativeEvent;
+        // Safari before 18.2 does not have it.
+        const all =
+          "getCoalescedEvents" in native ? native.getCoalescedEvents() : [];
+        for (const step of all.length > 0 ? all : [event]) {
+          draw(active, locate(session, event.currentTarget, step));
+        }
+        return;
+      }
       const moved = minus(at.pixel, active.last);
 
       if (!active.dragging) {
@@ -136,7 +213,15 @@ export function useCanvasGestures(
       if (active?.pointerId !== event.pointerId) return;
       press.current = undefined;
       const { target, before, grip } = active;
+      if (active.kind === "pen" || active.kind === "eraser") {
+        endDrawing(locate(session, event.currentTarget, event).viewport.scale);
+        return;
+      }
 
+      if (!active.dragging && view.getState().tool === "fill") {
+        if (target !== undefined) paint(session, target);
+        return;
+      }
       if (!active.dragging) {
         view.setState({ selection: target });
         if (target !== undefined && active.kind === "move-node") {
@@ -162,8 +247,10 @@ export function useCanvasGestures(
     const onPointerCancel = (event: PointerEvent<SVGSVGElement>) => {
       const active = press.current;
       if (active?.pointerId !== event.pointerId) return;
-      // The browser took the pointer away: keep a moved node, but do not add an edge.
-      if (active.kind === "move-node") onPointerUp(event);
+      // The browser took the pointer away: keep what was moved or drawn, but do not add an
+      // edge.
+      if (active.kind !== "pan" && active.kind !== "draw-edge")
+        onPointerUp(event);
       else abort();
     };
 
@@ -176,6 +263,8 @@ export function useCanvasGestures(
     const onDoubleClick = (event: MouseEvent<SVGSVGElement>) => {
       // Touch does not edit the structure (D15).
       if (lastPointer.current === "touch") return;
+      // Two quick clicks with a tool are two uses of it.
+      if (view.getState().tool !== undefined) return;
       const target = targetAt(event);
       if (target === undefined) {
         const { point, viewport } = locate(session, event.currentTarget, event);

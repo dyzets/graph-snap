@@ -6,6 +6,7 @@ import {
   edgeShapes,
   NODE_RADIUS,
 } from "../../../src/ui/canvas/edge-geometry.ts";
+import { fitLabel } from "../../../src/ui/canvas/style-choices.ts";
 import { buildGraph, type GraphSpec } from "../../support/build-graph.ts";
 
 const layoutOf = (...points: readonly (readonly [number, number])[]): Layout =>
@@ -133,4 +134,22 @@ describe("edge shapes", () => {
     ] as const;
     expect(shapes({ n: 3, edges }).map(({ id }) => id)).toEqual([0]);
   });
+});
+
+it("ends at the border of a node widened for a long name (D64)", () => {
+  const graph = buildGraph({ n: 2, edges: [[0, 1]] });
+  const nodes = new Map(graph.nodes).set(0, { id: 0, label: "Hanoi Station" });
+  const startOf = (layout: Layout) => {
+    const [shape] = edgeShapes({ ...graph, nodes }, layout);
+    const [x = 0, y = 0] = numbers(shape?.line);
+    return { x, y };
+  };
+  const { extra } = fitLabel("Hanoi Station");
+  const side = startOf(layoutOf([0, 0], [200, 0]));
+  expect(side.x).toBeCloseTo(NODE_RADIUS + extra, 1);
+  expect(side.y).toBe(0);
+  expect(startOf(layoutOf([0, 0], [0, 200]))).toEqual({ x: 0, y: NODE_RADIUS });
+  // On the round end: as far from its middle as the radius.
+  const end = startOf(layoutOf([0, 0], [200, 30]));
+  expect(Math.hypot(end.x - extra, end.y)).toBeCloseTo(NODE_RADIUS, 1);
 });
