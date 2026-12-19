@@ -7,6 +7,7 @@ import type {
   ImportInput,
   ImportResult,
 } from "../../importers/types.ts";
+import { isOutdated } from "../app-update.ts";
 import type { EditorSession } from "../editor-session.ts";
 import {
   type DraftOptions,
@@ -136,7 +137,11 @@ export function createImportFlow(
                 reason: error.reason,
                 ...(error.line === undefined ? {} : { line: error.line }),
               }
-            : { reason: { msg: "importers.error.failed" } };
+            : {
+                reason: {
+                  msg: isOutdated() ? "app.updated" : "importers.error.failed",
+                },
+              };
       }
       if (current()) {
         state.setState({ stage: { kind: "input", entry, failure } });

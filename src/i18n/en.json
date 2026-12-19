@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "GraphSnap",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "updated": "GraphSnap has been updated since this page was opened. Reload the page to go on."
   },
   "autosave": {
     "error": {

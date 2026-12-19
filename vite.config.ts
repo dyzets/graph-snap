@@ -10,7 +10,7 @@ export default defineConfig({
     // Offline after the first load (spec 8.1, D56). Every built file is precached, the
     // workers and lazy chunks included, since an importer picked while offline must load.
     VitePWA({
-      // A new version waits until every tab is closed: no prompt, no reload mid-edit (D56).
+      // No prompt: the page never reloads on its own, so nothing is lost mid-edit (D56).
       registerType: "prompt",
       // A tiny deferred script, so the registration code stays out of the main bundle.
       injectRegister: "script-defer",
@@ -19,6 +19,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{html,js,css,woff2,svg,png,ico,json,txt}"],
         cleanupOutdatedCaches: true,
+        // A new version takes over as soon as it is installed, so the next load or refresh
+        // shows it, without closing every tab first (D56).
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],
