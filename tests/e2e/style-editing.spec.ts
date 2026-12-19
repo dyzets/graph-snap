@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
 import { box } from "./support/text-box.ts";
+import { openApp } from "./support/app.ts";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -32,7 +33,7 @@ async function select(page: Page, id: number): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openApp(page);
   await expect(box(page)).toBeVisible();
   await expect(page.locator(".node")).toHaveCount(6);
   await expect(page.getByRole("contentinfo")).toContainText(

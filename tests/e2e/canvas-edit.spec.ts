@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
+import { openApp } from "./support/app.ts";
 
 const nodes = (page: Page) => page.locator(".node");
 const lines = (page: Page) => page.locator(".edge");
@@ -39,7 +40,7 @@ async function shiftDrag(page: Page, from: number, to: number) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openApp(page);
   await expect(nodes(page)).toHaveCount(6);
 });
 

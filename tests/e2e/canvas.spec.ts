@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
+import { openApp } from "./support/app.ts";
 
 const KEY = "graph-snap:graph";
 
@@ -11,7 +12,7 @@ async function openWith(page: Page, saved: string): Promise<void> {
     },
     [KEY, saved] as const,
   );
-  await page.goto("./");
+  await openApp(page);
 }
 
 const nodePositions = (page: Page) =>
@@ -20,7 +21,7 @@ const nodePositions = (page: Page) =>
     .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("transform")));
 
 test("the first visit shows the sample graph", async ({ page }) => {
-  await page.goto("./");
+  await openApp(page);
   await expect(
     page.getByRole("img", { name: "Graph with 6 nodes and 9 edges" }),
   ).toBeVisible();

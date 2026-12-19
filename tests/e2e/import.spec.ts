@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
 import bridges from "../fixtures/cp-inputs/bridges.json" with { type: "json" };
 import { box, readText } from "./support/text-box.ts";
+import { openApp } from "./support/app.ts";
 
 const BRIDGES_NODES = bridges.expected.nodes;
 
@@ -28,7 +29,7 @@ async function importText(page: Page, text: string): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openApp(page);
   await expect(box(page)).toBeVisible();
   await expect(nodes(page)).toHaveCount(6);
 });

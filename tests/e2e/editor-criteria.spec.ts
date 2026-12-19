@@ -2,11 +2,12 @@ import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
 import { type Drawing, readDrawing } from "./support/drawing.ts";
 import { box, paste, readDetected, readText } from "./support/text-box.ts";
+import { openApp } from "./support/app.ts";
 
 // Criteria 1 and 2 of spec section 10, checked on the whole page.
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openApp(page);
   await expect(box(page)).toBeVisible();
 });
 
