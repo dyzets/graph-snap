@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
+import { openApp } from "./support/app.ts";
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name });
@@ -13,7 +14,7 @@ const LIGHT = "rgb(243, 244, 246)";
 const DARK = "rgb(13, 15, 19)";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openApp(page);
   await expect(nodes(page)).toHaveCount(6);
 });
 

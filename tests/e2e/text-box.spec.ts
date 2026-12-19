@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
 import { box, expectText, paste } from "./support/text-box.ts";
+import { openApp } from "./support/app.ts";
 
 const nodes = (page: Page) => page.locator(".node");
 const weights = (page: Page) => page.locator(".edge-weight");
@@ -8,7 +9,7 @@ const SAMPLE =
   "6 9\n1 2 7\n1 3 9\n1 6 14\n2 3 10\n2 4 15\n3 4 11\n3 6 2\n4 5 6\n5 6 9";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openApp(page);
   await expect(box(page)).toBeVisible();
 });
 

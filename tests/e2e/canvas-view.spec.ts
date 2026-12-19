@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { decodeGraphJSON } from "../../src/core/graph-json.ts";
 import en from "../../src/i18n/en.json" with { type: "json" };
+import { openApp } from "./support/app.ts";
 
 const node = (page: Page, id: number) =>
   page.locator(`[data-node="${String(id)}"]`);
@@ -39,7 +40,7 @@ const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await openApp(page);
   await expect(page.locator(".node")).toHaveCount(6);
 });
 

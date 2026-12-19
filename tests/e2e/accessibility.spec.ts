@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
 import { axeViolations } from "./support/axe.ts";
 import { box, paste } from "./support/text-box.ts";
+import { openApp } from "./support/app.ts";
 
 // Spec 8.1: WCAG 2.2 A/AA by axe-core, in every main state of the app and in both themes.
 // axe only sees what is shown, so each state is opened before the scan.
@@ -20,7 +21,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     test.use({ colorScheme });
 
     test.beforeEach(async ({ page }) => {
-      await page.goto("./");
+      await openApp(page);
       await expect(box(page)).toBeVisible();
       await expect(page.locator(".graph-canvas .node")).toHaveCount(6);
     });
