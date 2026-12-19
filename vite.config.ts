@@ -47,7 +47,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{html,js,css,woff2,svg,png,ico,json,txt}"],
         // Not part of the app, so not worth a download by every visitor.
-        globIgnores: ["licenses/**"],
+        globIgnores: ["licenses/**", "link-preview.png"],
         cleanupOutdatedCaches: true,
         // A new version takes over as soon as it is installed, so the next load or refresh
         // shows it, without closing every tab first (D56).
