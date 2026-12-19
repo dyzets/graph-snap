@@ -32,3 +32,28 @@ export async function openApp(page: Page): Promise<void> {
     }
   });
 }
+
+/**
+ * Waits until no node has moved for a few frames. After a change to the graph, such as an
+ * undo, the force layout moves the nodes for a moment: a spot measured then may be missed
+ * by a click that comes later on a slow machine.
+ */
+export async function untilStill(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const frame = () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(resolve);
+      });
+    const places = () =>
+      [...document.querySelectorAll(".graph-canvas .node")]
+        .map((node) => node.getAttribute("transform"))
+        .join(" ");
+    let last = places();
+    for (let still = 0; still < 3;) {
+      await frame();
+      const now = places();
+      still = now === last ? still + 1 : 0;
+      last = now;
+    }
+  });
+}
