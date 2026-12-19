@@ -1,6 +1,5 @@
 /*
- * Fonts are bundled, not loaded from a font CDN: no third-party requests (CLAUDE.md,
- * privacy) and the app must work offline (spec 8.1).
+ * Fonts are bundled, not loaded from a font CDN: no third-party requests, and offline use.
  * Inter 4.1 and JetBrains Mono 2.304, both SIL Open Font License 1.1 (licenses alongside).
  * Only the weights the design uses are shipped: Inter 400–700, JetBrains Mono 400–600.
  */
