@@ -120,10 +120,9 @@ export function createEditorStore({
       overrides: DetectionOverrides,
     ): TextView => {
       const { editor, textView } = get();
-      const named =
-        command.origin === "import" || command.origin === "link"
-          ? isNamed(after.graph)
-          : textView.detection.names === true;
+      const named = bringsNewGraph(command)
+        ? isNamed(after.graph)
+        : textView.detection.names === true;
       // A name is part of a text with names, so a new one on the canvas is written there.
       const renamed =
         named &&
@@ -154,9 +153,7 @@ export function createEditorStore({
         nextOverrides(command, editor.graph, after.graph, overrides),
       );
       // It was drawn over another graph.
-      const wiped =
-        drawing.length > 0 &&
-        (command.origin === "import" || command.origin === "link");
+      const wiped = drawing.length > 0 && bringsNewGraph(command);
       const entry: HistoryEntry = {
         ...(wiped ? { drawing: { before: drawing, after: [] } } : {}),
         command,
@@ -360,6 +357,12 @@ const hasOtherLabels = (before: Graph, after: Graph): boolean =>
     ([id, { label }]) => label !== before.nodes.get(id)?.label,
   );
 
+/** An imported, linked or random graph, as opposed to an edit of the open one. */
+const bringsNewGraph = (command: Command): boolean =>
+  command.label === "command.replaceGraph" ||
+  command.origin === "import" ||
+  command.origin === "link";
+
 /** The overrides once a new command has run. */
 function nextOverrides(
   command: Command,
@@ -367,19 +370,13 @@ function nextOverrides(
   after: Graph,
   overrides: DetectionOverrides,
 ): DetectionOverrides {
-  switch (command.origin) {
-    case "text":
-      return overrides;
-    // A new graph comes in, so the choices made for the old text no longer apply.
-    case "import":
-    case "link":
-      return {};
-    default:
-      // Pressing the Weighted toggle is a choice that holds (D34).
-      return before.weighted === after.weighted
-        ? overrides
-        : { ...overrides, weighted: after.weighted };
-  }
+  if (command.origin === "text") return overrides;
+  // The choices made for the old text no longer apply.
+  if (bringsNewGraph(command)) return {};
+  // Pressing the Weighted toggle is a choice that holds (D34).
+  return before.weighted === after.weighted
+    ? overrides
+    : { ...overrides, weighted: after.weighted };
 }
 
 /** One entry from the old state of the older to the new state of the newer (6.3). */

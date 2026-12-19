@@ -50,12 +50,14 @@ export function useShortcuts(session: EditorSession): void {
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       // While a dialog is open, the page behind it must not change.
-      const { shortcutsOpen, exportOpen, linkedGraph } = view.getState();
+      const { shortcutsOpen, exportOpen, randomOpen, linkedGraph } =
+        view.getState();
       const { stage } = session.importFlow.state.getState();
       if (
         event.altKey ||
         shortcutsOpen ||
         exportOpen ||
+        randomOpen ||
         linkedGraph !== undefined ||
         stage.kind === "input" ||
         stage.kind === "loading"

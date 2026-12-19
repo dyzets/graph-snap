@@ -102,6 +102,17 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expectNoViolations(page);
     });
 
+    test("the random graph dialog, with a number that does not fit", async ({
+      page,
+    }) => {
+      await button(page, en.input.random).click();
+      const dialog = page.getByRole("dialog", { name: en.random.heading });
+      await dialog
+        .getByRole("spinbutton", { name: en.random.edges })
+        .fill("99");
+      await expectNoViolations(page);
+    });
+
     test("the keyboard shortcuts", async ({ page }) => {
       await button(page, en.header.shortcuts).click();
       await expect(

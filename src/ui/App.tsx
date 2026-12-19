@@ -16,6 +16,7 @@ import { ImportDialog } from "./import/ImportDialog.tsx";
 import { ImportPanel } from "./import/ImportPanel.tsx";
 import { ShortcutSheet } from "./header/ShortcutSheet.tsx";
 import { InputPanel } from "./input/InputPanel.tsx";
+import { RandomDialog } from "./input/RandomDialog.tsx";
 import { MOD_KEY } from "./mod-key.ts";
 import { REPO_URL } from "./repo-url.ts";
 import { PlayerBar } from "./player/PlayerBar.tsx";
@@ -81,6 +82,7 @@ export function App({ session }: { readonly session: EditorSession }) {
       <OpenLinkDialog session={session} />
       <ExportDialog session={session} />
       <ImportDialog session={session} />
+      <RandomDialog session={session} />
     </div>
   );
 }

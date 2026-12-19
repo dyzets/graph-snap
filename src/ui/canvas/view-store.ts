@@ -39,6 +39,7 @@ export interface ViewState {
   readonly notice: I18nMessage | undefined;
   readonly shortcutsOpen: boolean;
   readonly exportOpen: boolean;
+  readonly randomOpen: boolean;
   /** Presentation mode (D50). */
   readonly presenting: boolean;
   /** From a link, waiting for the user to replace the current graph or keep it. */
@@ -65,6 +66,7 @@ export function createViewStore(
     notice,
     shortcutsOpen: false,
     exportOpen: false,
+    randomOpen: false,
     presenting: false,
     linkedGraph: undefined,
   }));

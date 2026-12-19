@@ -123,6 +123,9 @@
   "input": {
     "heading": "Input",
     "label": "Graph as text",
+    "random": "Random…",
+    "clear": "Clear",
+    "clearGraph": "Clear the graph",
     "directed": "Directed",
     "weighted": "Weighted",
     "numbering": "Numbering",
@@ -132,6 +135,19 @@
     "off": "Off",
     "placeholder": "Paste or type a graph, such as 3 2 and then one edge per line: 1 2",
     "linesLost": "The text was written again from the drawing, so its lines with errors are gone. Undo brings them back."
+  },
+  "random": {
+    "heading": "Random graph",
+    "nodes": "Nodes",
+    "edges": "Edges",
+    "components": "Components",
+    "tree": "Tree (a forest with several components)",
+    "minWeight": "Lowest weight",
+    "maxWeight": "Highest weight",
+    "range": "{{min}} to {{max}}",
+    "outside": "Must be {{min}} to {{max}}",
+    "cancel": "Cancel",
+    "create": "Create"
   },
   "detected": {
     "heading": "Detected:",
