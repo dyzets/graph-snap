@@ -67,13 +67,16 @@ export function useCanvasGestures(
     element.addEventListener("wheel", onWheel, { passive: false });
     // React does not have this event. Safari selects the box around the canvas even though
     // the canvas cannot be selected (see user-select in graph-canvas.css).
-    const onSelectStart = (event: Event) => {
+    const prevent = (event: Event) => {
       event.preventDefault();
     };
-    element.addEventListener("selectstart", onSelectStart);
+    element.addEventListener("selectstart", prevent);
+    // With the whole page selected (Ctrl+A), a press here would drag the selection away.
+    element.addEventListener("dragstart", prevent);
     return () => {
       element.removeEventListener("wheel", onWheel);
-      element.removeEventListener("selectstart", onSelectStart);
+      element.removeEventListener("selectstart", prevent);
+      element.removeEventListener("dragstart", prevent);
     };
   }, [svg, session]);
 

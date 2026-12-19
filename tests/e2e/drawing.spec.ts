@@ -15,6 +15,7 @@ async function drag(
   page: Page,
   from: readonly [number, number],
   to: readonly [number, number],
+  hold = 0,
 ) {
   const area = await page.locator(".graph-canvas").boundingBox();
   if (area === null) throw new Error("no canvas");
@@ -22,6 +23,7 @@ async function drag(
     [area.x + x * area.width, area.y + y * area.height] as const;
   await page.mouse.move(...at(from));
   await page.mouse.down();
+  await page.waitForTimeout(hold);
   await page.mouse.move(...at(to), { steps: 8 });
   await page.mouse.up();
 }
@@ -76,11 +78,12 @@ test("dragging on the canvas selects nothing", async ({ page }) => {
   await drag(page, [0.05, 0.1], [0.95, 0.9]);
   expect(await page.evaluate(() => getSelection()?.type)).not.toBe("Range");
 
-  // Nor when all of the page is selected.
+  // Nor is the page dragged away when all of it is selected. On a Mac, browsers only do
+  // that after the pointer was held still.
   await page.evaluate(() => {
     getSelection()?.selectAllChildren(document.body);
   });
-  await drag(page, [0.05, 0.9], [0.95, 0.1]);
+  await drag(page, [0.05, 0.9], [0.95, 0.1], 400);
   await expect(strokes(page)).toHaveCount(2);
   const [first, second] = await strokes(page).evaluateAll((lines) =>
     lines.map((line) => line.getBoundingClientRect().width),
