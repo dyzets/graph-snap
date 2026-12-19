@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Layout } from "../../../src/core/graph.ts";
+import { DEFAULT_APPEARANCE } from "../../../src/share/appearance.ts";
 import {
   type EdgeShape,
   edgeShapes,
@@ -40,6 +41,20 @@ describe("edge shapes", () => {
     expect(tipX).toBeLessThan(NODE_RADIUS + 4);
     expect(tipY).toBe(0);
     expect(numbers(shape?.line)[2]).toBeGreaterThan(tipX);
+  });
+
+  it("starts at larger circles and keeps the arrow clear of a thick border", () => {
+    const [shape] = edgeShapes(
+      buildGraph({ n: 2, edges: [[1, 0]], directed: true }),
+      PAIR,
+      { ...DEFAULT_APPEARANCE, nodeSize: 60, nodeBorder: 5, edgeWidth: 5 },
+    );
+    expect(numbers(shape?.line)[0]).toBe(170);
+    const [tipX = 0, , baseX = 0, side = 0] = numbers(shape?.arrow);
+    expect(tipX).toBeGreaterThan(30 + 5 / 2);
+    expect(baseX).toBeGreaterThan(tipX);
+    // Wider than half of a selected edge (7.5), so the head still shows.
+    expect(Math.abs(side)).toBeGreaterThan(7.5 / 2 + 2);
   });
 
   it("separates u→v and v→u into two arcs, one on each side", () => {

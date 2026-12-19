@@ -1,6 +1,6 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 import type { KeyValueStorage } from "../share/graph-storage.ts";
-import { loadSettings, saveSettings } from "../share/settings-storage.ts";
+import { loadSettings, updateSettings } from "../share/settings-storage.ts";
 
 export type ThemeName = "light" | "dark";
 
@@ -35,7 +35,7 @@ export function createThemeStore(
     toggle: () => {
       const next = get().shown === "dark" ? "light" : "dark";
       chosen = next === os() ? undefined : next;
-      saveSettings(storage, chosen === undefined ? {} : { theme: chosen });
+      updateSettings(storage, { theme: chosen });
       apply(chosen);
       set({ shown: next });
     },

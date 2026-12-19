@@ -84,7 +84,7 @@
 .edge-line {
   fill: none;
   stroke: currentColor;
-  stroke-width: 2px;
+  stroke-width: var(--edge-width);
 }
 
 .edge-hit {
@@ -125,14 +125,15 @@
 }
 
 .node-circle {
+  /* A color of the user's own replaces the fill, never the border (D60). */
   fill: var(--panel);
-  stroke: var(--edge);
-  stroke-width: 1.5px;
+  stroke: var(--text);
+  stroke-width: var(--node-border);
 }
 
-/* A color of the user's own, thick enough to be seen; the marks of a run replace it. */
-.node.colored .node-circle {
-  stroke-width: 2.5px;
+/* Paler until a run reaches them. */
+.running .node-circle {
+  stroke: var(--edge);
 }
 
 .node-pin {
@@ -147,14 +148,14 @@
 
 /*
  * The marks of a run (spec 3.3). Each one also differs by dashes, width or an extra ring,
- * never by color alone.
+ * never by color alone. Widths follow the chosen ones, so that they differ at any size (D62).
  */
 .edge.run-examined {
   color: var(--orange);
 }
 
 .edge.run-examined .edge-line {
-  stroke-width: 3.5px;
+  stroke-width: calc(var(--edge-width) + 1.5px);
   stroke-dasharray: 8 5;
 }
 
@@ -163,7 +164,7 @@
 }
 
 .edge.run-selected .edge-line {
-  stroke-width: 4.5px;
+  stroke-width: calc(var(--edge-width) + 2.5px);
 }
 
 .edge.run-rejected {
@@ -171,13 +172,13 @@
 }
 
 .edge.run-rejected .edge-line {
-  stroke-width: 1.5px;
+  stroke-width: max(1px, var(--edge-width) - 0.5px);
   stroke-dasharray: 2 5;
 }
 
 .node.run-reached .node-circle {
   stroke: var(--text);
-  stroke-width: 2px;
+  stroke-width: calc(var(--node-border) + 0.5px);
 }
 
 /* Once a component is complete, its nodes share a color, and its name is written below. */
@@ -188,7 +189,7 @@
 .node.run-finished .node-circle {
   fill: var(--finished, var(--blue));
   stroke: var(--finished, var(--blue));
-  stroke-width: 2px;
+  stroke-width: calc(var(--node-border) + 0.5px);
 }
 
 .node.run-finished text {
@@ -197,7 +198,7 @@
 
 .node.run-current .node-circle {
   stroke: var(--orange);
-  stroke-width: 3.5px;
+  stroke-width: calc(var(--node-border) + 2px);
 }
 
 .node-ring,
@@ -493,7 +494,7 @@
 /* Less certain parts of an import's draft: orange and dashed, so not by color alone. */
 .node.doubtful .node-circle {
   stroke: var(--orange);
-  stroke-width: 2.5px;
+  stroke-width: calc(var(--node-border) + 1px);
   stroke-dasharray: 5 3;
 }
 

@@ -60,6 +60,25 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expectReadable(page, ["node-label", "edge-weight"]);
     });
 
+    test("labels on nodes of every swatch color", async ({ page }) => {
+      const swatches = page.locator(".style-swatch:not(.style-custom)");
+      for (let id = 0; id < 6; id++) {
+        const at = await page
+          .locator(`[data-node="${String(id)}"] .node-circle`)
+          .boundingBox();
+        if (at === null) throw new Error("the node is not visible");
+        await page.keyboard.down("Shift");
+        await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+        await page.keyboard.up("Shift");
+        await swatches.nth(id).click();
+      }
+      await expectReadable(page, ["node-label"]);
+      await swatches.nth(6).click();
+      await expectReadable(page, ["node-label"]);
+      await swatches.nth(7).click();
+      await expectReadable(page, ["node-label"]);
+    });
+
     test("current, reached and finished nodes with their distances", async ({
       page,
     }) => {

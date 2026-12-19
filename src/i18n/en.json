@@ -4,6 +4,23 @@
     "dismiss": "Dismiss",
     "updated": "GraphSnap has been updated since this page was opened. Reload the page to go on."
   },
+  "sidebar": {
+    "label": "Side panel",
+    "show": "Show the side panel",
+    "hide": "Hide the side panel"
+  },
+  "appearance": {
+    "heading": "Appearance",
+    "nodes": "Nodes",
+    "edges": "Edges",
+    "nodeSize": "Node size",
+    "nodeBorder": "Border thickness",
+    "labelSize": "Label size",
+    "edgeWidth": "Edge thickness",
+    "px": "{{value}} px",
+    "reset": "Reset to defaults",
+    "note": "Used for every graph in this browser and for exported pictures. Share links leave these sizes out."
+  },
   "autosave": {
     "error": {
       "corrupt": "The saved graph could not be read, so a sample graph was opened instead."

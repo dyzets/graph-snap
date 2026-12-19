@@ -7,8 +7,9 @@ const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
     ["TEXTAREA", "SELECT"].includes(target.tagName) ||
-    // The step slider takes no text, and its keys do the same as the player's.
-    (target instanceof HTMLInputElement && target.type !== "range"));
+    // The step slider's keys do the same as the player's; other sliders keep theirs.
+    (target instanceof HTMLInputElement &&
+      !target.classList.contains("player-slider")));
 
 /** The player's keys (spec 4.4). Returns whether the key was one of them. */
 function pressPlayerKey(

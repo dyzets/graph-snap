@@ -63,6 +63,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expectNoViolations(page);
     });
 
+    test("the appearance tab", async ({ page }) => {
+      await page.getByRole("tab", { name: en.appearance.heading }).click();
+      await expect(page.locator(".appearance-panel")).toBeVisible();
+      await expectNoViolations(page);
+    });
+
     test("the import menu, dialog and draft", async ({ page }) => {
       await button(page, en.header.importFrom).click();
       await expect(page.getByRole("menu")).toBeVisible();

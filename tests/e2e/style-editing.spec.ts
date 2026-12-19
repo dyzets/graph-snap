@@ -13,6 +13,8 @@ const swatch = (page: Page, name: keyof typeof en.style.colors) =>
 const labels = (page: Page) => page.locator(".graph-canvas .node-label");
 const circle = (page: Page, id: number) =>
   page.locator(`[data-node="${String(id)}"] .node-circle`);
+const fill = (page: Page, id: number) =>
+  circle(page, id).evaluate((element) => getComputedStyle(element).fill);
 const stroke = (page: Page, selector: string) =>
   page
     .locator(selector)
@@ -114,16 +116,14 @@ test("colors nodes and edges with a marker on the chosen swatch", async ({
     "aria-pressed",
     "false",
   );
-  // #9A4FE0, drawn thicker than an outline without a color of its own.
-  expect(await stroke(page, '[data-node="0"] .node-circle')).toBe(
-    "rgb(154, 79, 224)",
-  );
-  const width = (id: number) =>
-    circle(page, id).evaluate(
-      (element) => getComputedStyle(element).strokeWidth,
+  // #9A4FE0 fills the circle; the border is the same as that of any other node (D60).
+  expect(await fill(page, 0)).toBe("rgb(154, 79, 224)");
+  expect(await fill(page, 1)).toBe("rgb(255, 255, 255)");
+  for (const id of [0, 1]) {
+    expect(await stroke(page, `[data-node="${String(id)}"] .node-circle`)).toBe(
+      "rgb(22, 26, 33)",
     );
-  expect(await width(0)).toBe("2.5px");
-  expect(await width(1)).toBe("1.5px");
+  }
 
   const edge = await middleOf(page, '.edge-weight[data-edge="0"]');
   await page.mouse.click(edge.x, edge.y);
@@ -151,14 +151,10 @@ test("the color picker saves once, when it closes", async ({ page }) => {
     }
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  expect(await stroke(page, '[data-node="3"] .node-circle')).toBe(
-    "rgb(18, 52, 86)",
-  );
+  expect(await fill(page, 3)).toBe("rgb(18, 52, 86)");
   await expect(bar(page).getByLabel("Other color, now #123456")).toBeVisible();
   await page.keyboard.press("ControlOrMeta+z");
-  expect(await stroke(page, '[data-node="3"] .node-circle')).toBe(
-    "rgb(163, 169, 180)",
-  );
+  expect(await fill(page, 3)).toBe("rgb(255, 255, 255)");
   await expect(page.getByRole("button", { name: /^Undo/ })).toBeDisabled();
 });
 
@@ -174,6 +170,10 @@ test("styles change during a run without stopping it, and the bar leaves for pre
   await expect(page.locator(".stale-banner")).toHaveCount(0);
   await expect(page.locator(".player-position")).toContainText("Step 1 /");
   await expect(labels(page).nth(4)).toHaveText("t");
+  await expect.poll(() => fill(page, 4)).toBe("rgb(168, 127, 0)");
+  // A finished node looks the same whatever its color.
+  await button(page, en.player.last).click();
+  await expect.poll(() => fill(page, 4)).toBe("rgb(43, 89, 224)");
 
   await button(page, en.header.present).click();
   await expect(bar(page)).toBeHidden();

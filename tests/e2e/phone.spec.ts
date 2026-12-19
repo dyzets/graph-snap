@@ -31,6 +31,10 @@ for (const width of [390, 320]) {
       await expect(page.locator(".player-position")).toContainText("Step 1");
       expect(await sideways(page)).toBe(0);
 
+      await page.getByRole("tab", { name: en.appearance.heading }).tap();
+      await expect(page.locator(".appearance-panel")).toBeVisible();
+      expect(await sideways(page)).toBe(0);
+
       await page.getByRole("button", { name: en.header.present }).tap();
       await expect(
         page.getByRole("button", { name: en.header.exitPresentation }),

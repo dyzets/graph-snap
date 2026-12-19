@@ -32,6 +32,7 @@ export function Header({ session }: { readonly session: EditorSession }) {
   };
   const { shown, toggle } = useStore(theme);
   const presenting = useStore(view, (s) => s.presenting);
+  const sidebar = useStore(session.sidebar);
 
   return (
     <header className="header">
@@ -107,6 +108,18 @@ export function Header({ session }: { readonly session: EditorSession }) {
         <span className="header-editing" inert={draft !== undefined}>
           <ShareButton session={session} />
         </span>
+        <IconButton
+          label={t(sidebar.hidden ? "sidebar.show" : "sidebar.hide")}
+          // A draft has a panel of its own there, which is always shown (D61).
+          disabled={draft !== undefined}
+          onClick={sidebar.toggle}
+        >
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M15 4v16" />
+          {!sidebar.hidden && (
+            <path d="M15 5h5v14h-5z" fill="currentColor" stroke="none" />
+          )}
+        </IconButton>
       </div>
     </header>
   );

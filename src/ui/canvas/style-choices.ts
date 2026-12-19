@@ -1,4 +1,6 @@
 import type { Graph, GraphNode } from "../../core/graph.ts";
+import { DEFAULT_APPEARANCE } from "../../share/appearance.ts";
+import { contrast } from "./component-colors.ts";
 
 /**
  * At least 3:1 on --panel in both themes, and apart from the blue and orange of a run
@@ -14,6 +16,15 @@ export const SWATCHES = [
   { name: "gold", color: "#A87F00" },
   { name: "brown", color: "#9C6B4E" },
 ] as const;
+
+/**
+ * Black or white, whichever can be read better on a node of this color. One of the two
+ * always has at least 4.5:1, which the softer --text would not (D60).
+ */
+export const labelColorOn = (fill: string): string =>
+  contrast(fill, "#000000") >= contrast(fill, "#ffffff")
+    ? "#000000"
+    : "#ffffff";
 
 export const MAX_LABEL_LENGTH = 8;
 
@@ -38,14 +49,18 @@ export function labelChange(
   return next === (node.label ?? null) ? undefined : next;
 }
 
-export const FULL_LABEL_SIZE = 15;
 const SMALLEST = 10;
-/** The width a label may take inside the circle, and the width of a character per px. */
-const ROOM = 34;
+/** Between a label and the circle, both sides together. */
+const LABEL_PADDING = 8;
+/** The width of a character per px. */
 const CHAR_WIDTH = 0.62;
 
 /** The font size of a node's label, in px: smaller for long labels (D51). */
-export function labelFontSize(label: string): number {
-  const fit = ROOM / (CHAR_WIDTH * characters(label).length);
-  return Math.max(SMALLEST, Math.min(FULL_LABEL_SIZE, Math.floor(fit * 2) / 2));
+export function labelFontSize(
+  label: string,
+  { nodeSize, labelSize } = DEFAULT_APPEARANCE,
+): number {
+  const fit =
+    (nodeSize - LABEL_PADDING) / (CHAR_WIDTH * characters(label).length);
+  return Math.max(SMALLEST, Math.min(labelSize, Math.floor(fit * 2) / 2));
 }

@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_APPEARANCE } from "../../../src/share/appearance.ts";
 import {
-  FULL_LABEL_SIZE,
   labelChange,
+  labelColorOn,
   labelFontSize,
   SWATCHES,
 } from "../../../src/ui/canvas/style-choices.ts";
 
+const FULL_LABEL_SIZE = DEFAULT_APPEARANCE.labelSize;
 const oneBased = { indexBase: 1 } as const;
 
 describe("labelChange", () => {
@@ -48,13 +50,20 @@ describe("labelFontSize", () => {
 
   it("draws longer labels smaller, down to 10 px", () => {
     const sizes = ["abcd", "abcde", "abcdef", "abcdefgh", "a".repeat(30)].map(
-      labelFontSize,
+      (label) => labelFontSize(label),
     );
     expect(sizes[0]).toBeLessThan(FULL_LABEL_SIZE);
     for (let i = 1; i < sizes.length; i++) {
       expect(sizes[i]).toBeLessThanOrEqual(sizes[i - 1] ?? 0);
     }
     expect(sizes.at(-1)).toBe(10);
+  });
+
+  it("follows the chosen label and node sizes", () => {
+    const look = { ...DEFAULT_APPEARANCE, labelSize: 22 };
+    expect(labelFontSize("1", look)).toBe(22);
+    expect(labelFontSize("999", look)).toBeLessThan(22);
+    expect(labelFontSize("999", { ...look, nodeSize: 64 })).toBe(22);
   });
 });
 
@@ -82,5 +91,17 @@ describe("SWATCHES", () => {
   it("are colors that links accept, and all different", () => {
     for (const { color } of SWATCHES) expect(color).toMatch(/^#[0-9A-F]{6}$/);
     expect(new Set(SWATCHES.map((s) => s.color)).size).toBe(8);
+  });
+});
+
+describe("labelColorOn", () => {
+  it("can be read on every swatch and on any other color", () => {
+    const channel = ["00", "33", "66", "77", "99", "CC", "FF"];
+    const any = channel.flatMap((r) =>
+      channel.flatMap((g) => channel.map((b) => `#${r}${g}${b}`)),
+    );
+    for (const fill of [...SWATCHES.map(({ color }) => color), ...any]) {
+      expect(contrast(fill, labelColorOn(fill))).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
