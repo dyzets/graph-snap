@@ -7,6 +7,7 @@ import { INITIAL_STATE } from "../../player/state.ts";
 import type { CanvasSession } from "../editor-session.ts";
 import { type Doubt, NO_DOUBT } from "../import/import-draft.ts";
 import { useRunState } from "../player/use-run-state.ts";
+import { componentStyle } from "./component-colors.ts";
 import { type EdgeShape, edgeShapes, NODE_RADIUS } from "./edge-geometry.ts";
 import "./graph-canvas.css";
 import {
@@ -243,6 +244,7 @@ const NodeCircle = memo(function NodeCircle({
       )}
       data-node={id}
       transform={`translate(${String(x)} ${String(y)})`}
+      style={component === undefined ? undefined : componentStyle(component)}
     >
       {selected && <circle className="node-selection" r={NODE_RADIUS + 5} />}
       <circle

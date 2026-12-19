@@ -16,12 +16,6 @@
   --blue: light-dark(#2b59e0, #7c9dff);
   --onBlue: light-dark(#ffffff, #0d0f13);
   --orange: light-dark(#b4500a, #f39a4c);
-  /* Components after the first, which is blue. None is close to the orange of a step. */
-  --component-1: light-dark(#be185d, #f472b6);
-  --component-2: light-dark(#4d7c0f, #a3e635);
-  --component-3: light-dark(#7e22ce, #c084fc);
-  --component-4: light-dark(#0e7490, #22d3ee);
-  --component-5: light-dark(#713f12, #d6b98c);
   --hl: light-dark(#fff1cc, #3a3016);
   --warn: light-dark(#fff4e5, #33261a);
 

@@ -78,17 +78,29 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
 
     test("every component color, with its name", async ({ page }) => {
-      // A path one way only: each node is a component of its own, seven of them, so
-      // the six colors all show (component-0 to component-5).
-      await paste(page, "7 6\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7");
-      await expect(page.locator(".graph-canvas .node")).toHaveCount(7);
+      // A path one way only: each node is a component of its own. Twelve of them: the
+      // ten fixed colors and two generated ones, all different.
+      const n = 12;
+      const edges = Array.from(
+        { length: n - 1 },
+        (_, i) => `${String(i + 1)} ${String(i + 2)}`,
+      );
+      await paste(page, [`${String(n)} ${String(n - 1)}`, ...edges].join("\n"));
+      await expect(page.locator(".graph-canvas .node")).toHaveCount(n);
       await page.getByRole("switch", { name: en.input.directed }).click();
       await runTo(page, en.algo.scc.name, "last");
-      for (const n of [0, 1, 2, 3, 4, 5]) {
-        await expect(
-          page.locator(`.node.component-${String(n)}`).first(),
-        ).toBeVisible();
-      }
+      await expect(page.locator(".node.run-finished.component")).toHaveCount(n);
+      // Polled: the fills fade in from the panel color.
+      await expect
+        .poll(async () => {
+          const fills = await page
+            .locator(".node.component .node-circle")
+            .evaluateAll((circles) =>
+              circles.map((c) => getComputedStyle(c).fill),
+            );
+          return new Set(fills).size;
+        })
+        .toBe(n);
       await expectReadable(page, ["node-label", "node-value"]);
     });
   });
