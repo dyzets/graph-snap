@@ -22,6 +22,8 @@
 
 .header-group {
   display: flex;
+  /* On a phone the buttons do not fit in one row. */
+  flex-wrap: wrap;
   gap: 4px;
   margin-left: 8px;
 }
