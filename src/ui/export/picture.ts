@@ -7,7 +7,8 @@ import { type Box, type PngSize, pictureFrame } from "./export-frame.ts";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** The marks of editing, which a picture leaves out (D49). */
-const EDITING_ONLY = ".edge-hit, .node-selection, .node-pin, .new-edge";
+const EDITING_ONLY =
+  ".edge-hit, .edge-weight-hit, .node-selection, .node-pin, .new-edge";
 
 /** The group of the canvas that holds the graph, inside the zoom and pan. */
 export const findDrawing = (): SVGGElement | null =>

@@ -1,12 +1,45 @@
-import type { EdgeId, Graph, GraphEdge, Layout } from "../../core/graph.ts";
+import type {
+  EdgeId,
+  Graph,
+  GraphEdge,
+  Layout,
+  NodeId,
+} from "../../core/graph.ts";
+import { nodeLabel } from "../../core/node-label.ts";
 import type { Point } from "../../core/place-nodes.ts";
+import { type Appearance, DEFAULT_APPEARANCE } from "../../share/appearance.ts";
+import { fitLabel } from "./style-choices.ts";
 
-export const NODE_RADIUS = 21;
+/** At the default node size. */
+export const NODE_RADIUS = DEFAULT_APPEARANCE.nodeSize / 2;
 
-const ARROW_LENGTH = 11;
-const ARROW_HALF_WIDTH = 5;
-/** Between the node's circle and the arrow tip, so the node's outline does not cover it. */
-const ARROW_GAP = 2;
+/** What the shapes depend on besides the graph (D62). */
+interface Sizes {
+  readonly radius: number;
+  /** Between the circle and the arrow tip, so the node's border does not cover it. */
+  readonly arrowGap: number;
+  readonly arrowLength: number;
+  readonly arrowHalfWidth: number;
+}
+
+/** The arrowhead grows with the line, or a thick line would hide it. */
+const sizesOf = ({ nodeSize, nodeBorder, edgeWidth }: Appearance): Sizes => {
+  const extra = Math.max(0, edgeWidth - DEFAULT_APPEARANCE.edgeWidth);
+  return {
+    radius: nodeSize / 2,
+    arrowGap: Math.max(2, nodeBorder / 2 + 1),
+    arrowLength: 11 + 2 * extra,
+    arrowHalfWidth: 5 + extra,
+  };
+};
+
+/** From the middle of a node to its border; a wide node is a box with round ends (D64). */
+function reachOf({ radius }: Sizes, extra: number, { x, y }: Point): number {
+  if (extra === 0) return radius;
+  const flat = radius / Math.abs(y);
+  if (Math.abs(flat * x) <= extra) return flat;
+  return extra * Math.abs(x) + Math.sqrt(radius ** 2 - (extra * y) ** 2);
+}
 
 /** Between neighboring parallel edges, enough for a weight to fit. */
 const PARALLEL_SPACING = 36;
@@ -69,7 +102,17 @@ const at = ({ x, y }: Point): string => `${x.toFixed(2)} ${y.toFixed(2)}`;
  * Shapes of all edges whose two nodes are placed, in edge order. Edges between the same two
  * nodes, in either direction, are spread into separate arcs (spec 3.2).
  */
-export function edgeShapes(graph: Graph, layout: Layout): EdgeShape[] {
+export function edgeShapes(
+  graph: Graph,
+  layout: Layout,
+  appearance: Appearance = DEFAULT_APPEARANCE,
+): EdgeShape[] {
+  const sizes = sizesOf(appearance);
+  const extras = new Map<NodeId, number>();
+  for (const node of graph.nodes.values()) {
+    const { extra } = fitLabel(nodeLabel(graph, node), appearance);
+    if (extra > 0) extras.set(node.id, extra);
+  }
   const groups = new Map<string, EdgeId[]>();
   for (const { id, u, v } of graph.edges.values()) {
     const key = `${String(Math.min(u, v))} ${String(Math.max(u, v))}`;
@@ -87,13 +130,31 @@ export function edgeShapes(graph: Graph, layout: Layout): EdgeShape[] {
     const from = layout.get(edge.u);
     const to = layout.get(edge.v);
     if (from === undefined || to === undefined) continue;
+    const extraU = extras.get(edge.u) ?? 0;
+    const extraV = extras.get(edge.v) ?? 0;
     const [index, count] = place.get(edge.id) ?? [0, 1];
     const text =
       graph.weighted && edge.w !== undefined ? String(edge.w) : undefined;
     shapes.push(
       edge.u === edge.v
-        ? loop(edge, from, index, graph.directed, text)
-        : arc(edge, from, to, bulge(edge, index, count), graph.directed, text),
+        ? loop(
+            edge,
+            { x: from.x + extraU, y: from.y },
+            index,
+            graph.directed,
+            text,
+            sizes,
+          )
+        : arc(
+            edge,
+            from,
+            to,
+            bulge(edge, index, count),
+            graph.directed,
+            text,
+            sizes,
+            [extraU, extraV],
+          ),
     );
   }
   return shapes;
@@ -115,17 +176,26 @@ function arc(
   offset: number,
   directed: boolean,
   text: string | undefined,
+  sizes: Sizes,
+  /** Of the nodes at the two ends. */
+  [extraU, extraV]: readonly [number, number],
 ): EdgeShape {
+  const { arrowGap, arrowLength } = sizes;
   const along = direction(from, to);
   const normal = { x: -along.y, y: along.x };
   const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
   // A quadratic curve gets half as far from its chord as its control point.
   const control = add(middle, normal, 2 * offset);
 
-  const start = add(from, direction(from, control), NODE_RADIUS);
+  const out = direction(from, control);
+  const start = add(from, out, reachOf(sizes, extraU, out));
   const back = direction(to, control);
-  const end = add(to, back, NODE_RADIUS + (directed ? ARROW_GAP : 0));
-  const lineEnd = directed ? add(end, back, ARROW_LENGTH - 1) : end;
+  const end = add(
+    to,
+    back,
+    reachOf(sizes, extraV, back) + (directed ? arrowGap : 0),
+  );
+  const lineEnd = directed ? add(end, back, arrowLength - 1) : end;
 
   // 1/4 of each end and 1/2 of the control point. The arrow counts as part of the line.
   const curveMiddle =
@@ -143,7 +213,7 @@ function arc(
       offset === 0
         ? `M${at(start)}L${at(lineEnd)}`
         : `M${at(start)}Q${at(control)} ${at(lineEnd)}`,
-    arrow: directed ? arrowhead(end, back) : undefined,
+    arrow: directed ? arrowhead(end, back, sizes) : undefined,
     weight: pill(text, curveMiddle, {
       x: normal.x * outward,
       y: normal.y * outward,
@@ -157,30 +227,35 @@ function loop(
   index: number,
   directed: boolean,
   text: string | undefined,
+  sizes: Sizes,
 ): EdgeShape {
-  const reach = NODE_RADIUS + LOOP_SIZE + index * LOOP_STEP;
+  const { radius, arrowGap, arrowLength } = sizes;
+  const reach = radius + LOOP_SIZE + index * LOOP_STEP;
   const out = polar(LOOP_ANGLE - LOOP_HALF_OPENING);
   const back = polar(LOOP_ANGLE + LOOP_HALF_OPENING);
-  const start = add(node, out, NODE_RADIUS);
-  const end = add(node, back, NODE_RADIUS + (directed ? ARROW_GAP : 0));
-  const lineEnd = directed ? add(end, back, ARROW_LENGTH - 1) : end;
+  const start = add(node, out, radius);
+  const end = add(node, back, radius + (directed ? arrowGap : 0));
+  const lineEnd = directed ? add(end, back, arrowLength - 1) : end;
   const top = polar(LOOP_ANGLE);
   // The middle of a cubic curve: 1/8 of each end, 3/8 of each control point.
-  const apex =
-    Math.cos(LOOP_HALF_OPENING) * (0.25 * NODE_RADIUS + 0.75 * reach);
+  const apex = Math.cos(LOOP_HALF_OPENING) * (0.25 * radius + 0.75 * reach);
   return {
     id,
     line: `M${at(start)}C${at(add(node, out, reach))} ${at(add(node, back, reach))} ${at(lineEnd)}`,
-    arrow: directed ? arrowhead(end, back) : undefined,
+    arrow: directed ? arrowhead(end, back, sizes) : undefined,
     weight: pill(text, add(node, top, apex), top),
   };
 }
 
 /** A triangle with its tip at `tip`; `back` points away from the node. */
-function arrowhead(tip: Point, back: Point): string {
-  const base = add(tip, back, ARROW_LENGTH);
+function arrowhead(
+  tip: Point,
+  back: Point,
+  { arrowLength, arrowHalfWidth }: Sizes,
+): string {
+  const base = add(tip, back, arrowLength);
   const side = { x: -back.y, y: back.x };
-  return `M${at(tip)}L${at(add(base, side, ARROW_HALF_WIDTH))}L${at(add(base, side, -ARROW_HALF_WIDTH))}Z`;
+  return `M${at(tip)}L${at(add(base, side, arrowHalfWidth))}L${at(add(base, side, -arrowHalfWidth))}Z`;
 }
 
 /** Puts the weight beside the line, just far enough not to touch it. */

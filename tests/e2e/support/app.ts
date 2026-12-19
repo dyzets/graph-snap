@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import en from "../../../src/i18n/en.json" with { type: "json" };
 
 /**
  * Opens the app and waits until the canvas stops moving, for tests that click at a
@@ -57,3 +58,7 @@ export async function untilStill(page: Page): Promise<void> {
     }
   });
 }
+
+/** The tab with the palette and the tools (D67). */
+export const openDrawTab = (page: Page): Promise<void> =>
+  page.getByRole("tab", { name: en.drawing.heading }).click();

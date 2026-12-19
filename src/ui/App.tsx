@@ -16,13 +16,16 @@ import { ImportDialog } from "./import/ImportDialog.tsx";
 import { ImportPanel } from "./import/ImportPanel.tsx";
 import { ShortcutSheet } from "./header/ShortcutSheet.tsx";
 import { InputPanel } from "./input/InputPanel.tsx";
+import { RandomDialog } from "./input/RandomDialog.tsx";
 import { MOD_KEY } from "./mod-key.ts";
-import { AlgorithmPanel } from "./player/AlgorithmPanel.tsx";
+import { REPO_URL } from "./repo-url.ts";
 import { PlayerBar } from "./player/PlayerBar.tsx";
 import { OpenLinkDialog } from "./share/OpenLinkDialog.tsx";
+import { Sidebar } from "./sidebar/Sidebar.tsx";
+import type { AppearanceStore } from "./sidebar/sidebar-stores.ts";
 import { useShortcuts } from "./use-shortcuts.ts";
 
-const REPORT_URL = "https://github.com/dyzets/graph-snap/issues/new";
+const REPORT_URL = `${REPO_URL}/issues/new`;
 
 export function App({ session }: { readonly session: EditorSession }) {
   useShortcuts(session);
@@ -42,9 +45,17 @@ export function App({ session }: { readonly session: EditorSession }) {
         <section className="app-canvas" aria-label={t("canvas.heading")}>
           <div className="app-canvas-area">
             {draft === undefined ? (
-              <GraphCanvas key="canvas-open" session={session} />
+              <GraphCanvas
+                key="canvas-open"
+                session={session}
+                appearance={session.appearance}
+              />
             ) : (
-              <DraftCanvas key="canvas-draft" draft={draft.draft} />
+              <DraftCanvas
+                key="canvas-draft"
+                draft={draft.draft}
+                appearance={session.appearance}
+              />
             )}
             <p className="canvas-hint">{t("canvas.hint")}</p>
             <CanvasToolbar key={`toolbar-${canvasKey}`} session={canvas} />
@@ -54,14 +65,14 @@ export function App({ session }: { readonly session: EditorSession }) {
               ) : (
                 <DraftBar flow={session.importFlow} entry={draft.entry} />
               )}
-              <StyleBar key={`style-${canvasKey}`} session={canvas} />
             </div>
+            <StyleBar key={`style-${canvasKey}`} session={canvas} />
             <Legend session={canvas} />
           </div>
           {draft === undefined && <PlayerBar session={session} />}
         </section>
         {draft === undefined ? (
-          <AlgorithmPanel session={session} />
+          <Sidebar session={session} />
         ) : (
           <ImportPanel draft={draft.draft} />
         )}
@@ -71,14 +82,27 @@ export function App({ session }: { readonly session: EditorSession }) {
       <OpenLinkDialog session={session} />
       <ExportDialog session={session} />
       <ImportDialog session={session} />
+      <RandomDialog session={session} />
     </div>
   );
 }
 
 /** The draft's canvas, with its marks kept up to date as it is edited. */
-function DraftCanvas({ draft }: { readonly draft: ImportDraft }) {
+function DraftCanvas({
+  draft,
+  appearance,
+}: {
+  readonly draft: ImportDraft;
+  readonly appearance: AppearanceStore;
+}) {
   const doubt = useStore(draft.marks, (s) => s.doubt);
-  return <GraphCanvas session={draft.session} doubt={doubt} />;
+  return (
+    <GraphCanvas
+      session={draft.session}
+      appearance={appearance}
+      doubt={doubt}
+    />
+  );
 }
 
 function Notice({ session: { view } }: { readonly session: EditorSession }) {

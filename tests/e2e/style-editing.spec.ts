@@ -1,18 +1,22 @@
 import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
 import { box } from "./support/text-box.ts";
-import { openApp } from "./support/app.ts";
+import { openApp, openDrawTab } from "./support/app.ts";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const bar = (page: Page) => page.locator(".style-bar");
 const labelField = (page: Page) =>
   bar(page).getByRole("textbox", { name: en.style.label });
-const swatch = (page: Page, name: keyof typeof en.style.colors) =>
-  bar(page).getByRole("button", { name: en.style.colors[name] });
+const color = (page: Page, name: string) =>
+  page.getByRole("radio", { name, exact: true });
 const labels = (page: Page) => page.locator(".graph-canvas .node-label");
+const node = (page: Page, id: number) =>
+  page.locator(`[data-node="${String(id)}"]`);
 const circle = (page: Page, id: number) =>
   page.locator(`[data-node="${String(id)}"] .node-circle`);
+const fill = (page: Page, id: number) =>
+  circle(page, id).evaluate((element) => getComputedStyle(element).fill);
 const stroke = (page: Page, selector: string) =>
   page
     .locator(selector)
@@ -45,8 +49,8 @@ test("double-click a node to give it a label, which undo takes back", async ({
   page,
 }) => {
   await expect(bar(page)).toHaveCount(0);
-  const node = await middleOf(page, '[data-node="1"] .node-circle');
-  await page.mouse.dblclick(node.x, node.y);
+  const at = await middleOf(page, '[data-node="1"] .node-circle');
+  await page.mouse.dblclick(at.x, at.y);
   await expect(labelField(page)).toBeFocused();
   await expect(labelField(page)).toHaveAttribute("placeholder", "2");
   await page.keyboard.type("src");
@@ -85,63 +89,67 @@ test("Escape drops what was typed and keeps the selection", async ({
   await expect(page.getByRole("button", { name: /^Undo/ })).toBeDisabled();
 });
 
-test("a long label is drawn smaller and at most 8 characters long", async ({
+test("a long label makes its node wider, up to 16 characters", async ({
   page,
 }) => {
   await select(page, 0);
-  await labelField(page).fill("Hanoi");
+  await labelField(page).fill("Ho Chi Minh City Center");
   await labelField(page).press("Enter");
-  await labelField(page).fill("Ho Chi Minh City");
-  await labelField(page).press("Enter");
-  await expect(labels(page).first()).toHaveText("Ho Chi M");
-  const size = await labels(page)
-    .first()
-    .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-  expect(size).toBe(10);
-  const other = await labels(page)
-    .nth(1)
-    .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-  expect(other).toBe(15);
+  await expect(labels(page).first()).toHaveText("Ho Chi Minh City");
+  const [wide, text, other] = await Promise.all([
+    circle(page, 0).boundingBox(),
+    labels(page).first().boundingBox(),
+    circle(page, 1).boundingBox(),
+  ]);
+  if (wide === null || text === null || other === null) throw new Error("gone");
+  expect(wide.height).toBeCloseTo(other.height, 0);
+  expect(wide.width).toBeGreaterThan(text.width);
 });
 
-test("colors nodes and edges with a marker on the chosen swatch", async ({
+test("the palette colors nodes and edges by clicking them", async ({
   page,
 }) => {
-  await select(page, 0);
-  await swatch(page, "purple").click();
-  await expect(swatch(page, "purple")).toHaveAttribute("aria-pressed", "true");
-  await expect(button(page, en.style.default)).toHaveAttribute(
+  await openDrawTab(page);
+  await color(page, "Dark indigo").check();
+  await expect(button(page, en.drawing.fill)).toHaveAttribute(
     "aria-pressed",
-    "false",
+    "true",
   );
-  // #9A4FE0, drawn thicker than an outline without a color of its own.
-  expect(await stroke(page, '[data-node="0"] .node-circle')).toBe(
-    "rgb(154, 79, 224)",
-  );
-  const width = (id: number) =>
-    circle(page, id).evaluate(
-      (element) => getComputedStyle(element).strokeWidth,
+  await node(page, 0).click();
+  // #3B00A9 fills the circle; the border is the same as that of any other node (D60).
+  expect(await fill(page, 0)).toBe("rgb(59, 0, 169)");
+  expect(await fill(page, 1)).toBe("rgb(255, 255, 255)");
+  for (const id of [0, 1]) {
+    expect(await stroke(page, `[data-node="${String(id)}"] .node-circle`)).toBe(
+      "rgb(22, 26, 33)",
     );
-  expect(await width(0)).toBe("2.5px");
-  expect(await width(1)).toBe("1.5px");
+  }
+  // The click colors and does nothing else.
+  await expect(page.locator(".node-pin")).toHaveCount(0);
+  await expect(page.locator(".selected")).toHaveCount(0);
 
-  const edge = await middleOf(page, '.edge-weight[data-edge="0"]');
-  await page.mouse.click(edge.x, edge.y);
-  await expect(bar(page)).toHaveAttribute("aria-label", "Style of edge 1–2");
-  await expect(labelField(page)).toHaveCount(0);
-  await swatch(page, "teal").click();
+  const edge = page.locator('.edge-weight[data-edge="0"]');
+  await edge.click();
   expect(await stroke(page, '.edge[data-edge="0"] .edge-line')).toBe(
-    "rgb(12, 148, 136)",
+    "rgb(59, 0, 169)",
   );
-  await button(page, en.style.default).click();
+  await color(page, en.drawing.default).check();
+  await edge.click();
+  await node(page, 0).click();
   expect(await stroke(page, '.edge[data-edge="0"] .edge-line')).toBe(
     "rgb(163, 169, 180)",
   );
+  expect(await fill(page, 0)).toBe("rgb(255, 255, 255)");
+
+  // Escape puts the tool away: a click pins again.
+  await page.keyboard.press("Escape");
+  await node(page, 0).click();
+  await expect(page.locator(".node-pin")).toHaveCount(1);
 });
 
-test("the color picker saves once, when it closes", async ({ page }) => {
-  await select(page, 3);
-  const picker = bar(page).getByLabel(en.style.other);
+test("any other color is taken when the picker closes", async ({ page }) => {
+  await openDrawTab(page);
+  const picker = page.getByLabel(en.drawing.other);
   // What the browser does: input while the color moves, change once it is chosen.
   await picker.evaluate((input) => {
     if (!(input instanceof HTMLInputElement)) throw new Error("no input");
@@ -151,14 +159,11 @@ test("the color picker saves once, when it closes", async ({ page }) => {
     }
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  expect(await stroke(page, '[data-node="3"] .node-circle')).toBe(
-    "rgb(18, 52, 86)",
-  );
-  await expect(bar(page).getByLabel("Other color, now #123456")).toBeVisible();
+  await expect(page.getByLabel("Other color, now #123456")).toBeVisible();
+  await node(page, 3).click();
+  expect(await fill(page, 3)).toBe("rgb(18, 52, 86)");
   await page.keyboard.press("ControlOrMeta+z");
-  expect(await stroke(page, '[data-node="3"] .node-circle')).toBe(
-    "rgb(163, 169, 180)",
-  );
+  expect(await fill(page, 3)).toBe("rgb(255, 255, 255)");
   await expect(page.getByRole("button", { name: /^Undo/ })).toBeDisabled();
 });
 
@@ -167,13 +172,20 @@ test("styles change during a run without stopping it, and the bar leaves for pre
 }) => {
   await button(page, en.player.run).click();
   await expect(page.locator(".player-position")).toContainText("Step 1 /");
+  await openDrawTab(page);
+  await color(page, "Dark gold").check();
+  await node(page, 4).click();
+  await page.keyboard.press("Escape");
   await select(page, 4);
-  await swatch(page, "gold").click();
   await labelField(page).fill("t");
   await labelField(page).press("Enter");
   await expect(page.locator(".stale-banner")).toHaveCount(0);
   await expect(page.locator(".player-position")).toContainText("Step 1 /");
   await expect(labels(page).nth(4)).toHaveText("t");
+  await expect.poll(() => fill(page, 4)).toBe("rgb(158, 100, 0)");
+  // A finished node looks the same whatever its color.
+  await button(page, en.player.last).click();
+  await expect.poll(() => fill(page, 4)).toBe("rgb(43, 89, 224)");
 
   await button(page, en.header.present).click();
   await expect(bar(page)).toBeHidden();

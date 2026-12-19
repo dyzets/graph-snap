@@ -32,8 +32,18 @@ it.each(cpFixtures)("is correct for $name", ({ text, expected }) => {
   const headers = new Map(Object.entries(en.detected.headers));
   expect(shownFor(text)).toEqual([
     `${headers.get(expected.header) ?? "?"} (auto)`,
+    en.detected.numbers,
     expected.indexBase === 0 ? en.detected.base0 : en.detected.base1,
     expected.weighted ? en.detected.weighted : en.detected.unweighted,
+    en.detected.undirected,
+  ]);
+});
+
+it("says names instead of a numbering for a text of names (D64)", () => {
+  expect(shownFor("Hanoi Hue 5\nHue Vinh 3")).toEqual([
+    `${en.detected.headers.none} (auto)`,
+    en.detected.names,
+    en.detected.weighted,
     en.detected.undirected,
   ]);
 });

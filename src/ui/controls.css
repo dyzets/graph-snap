@@ -1,4 +1,6 @@
 .btn {
+  /* As buttons have by themselves, for links that look like one. */
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -68,4 +70,10 @@
   border-color: var(--blue);
   background: var(--blue);
   color: var(--onBlue);
+}
+
+.flag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }

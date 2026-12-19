@@ -22,7 +22,7 @@ test("the header can be chosen, and goes back to automatic with new text", async
   await paste(page, "3 3\n1 2\n2 3");
   await expectDetected(
     page,
-    "n m header (auto) · 1-indexed · unweighted · undirected",
+    "n m header (auto) · numbers · 1-indexed · unweighted · undirected",
   );
   await header(page).selectOption(en.detected.headers.none);
   await expect(page.locator(".edge")).toHaveCount(3);
@@ -36,7 +36,7 @@ test("the header can be chosen, and goes back to automatic with new text", async
   await paste(page, "2 1\n1 2");
   await expectDetected(
     page,
-    "n m header (auto) · 1-indexed · unweighted · undirected",
+    "n m header (auto) · numbers · 1-indexed · unweighted · undirected",
   );
 });
 
@@ -55,7 +55,7 @@ test("items switch the graph, keep the drawing and write the text again", async 
   await expect(page.locator(".edge-arrow")).toHaveCount(1);
   await expectDetected(
     page,
-    "n m header (auto) · 0-indexed · weighted · directed",
+    "n m header (auto) · numbers · 0-indexed · weighted · directed",
   );
 
   for (let i = 0; i < 3; i++) await page.keyboard.press("ControlOrMeta+z");

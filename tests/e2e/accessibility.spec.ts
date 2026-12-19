@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import en from "../../src/i18n/en.json" with { type: "json" };
 import { axeViolations } from "./support/axe.ts";
 import { box, paste } from "./support/text-box.ts";
-import { openApp } from "./support/app.ts";
+import { openApp, openDrawTab } from "./support/app.ts";
 
 // Spec 8.1: WCAG 2.2 A/AA by axe-core, in every main state of the app and in both themes.
 // axe only sees what is shown, so each state is opened before the scan.
@@ -63,6 +63,18 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expectNoViolations(page);
     });
 
+    test("the appearance tab", async ({ page }) => {
+      await page.getByRole("tab", { name: en.appearance.heading }).click();
+      await expect(page.locator(".appearance-panel")).toBeVisible();
+      await expectNoViolations(page);
+    });
+
+    test("the draw tab, with a tool on", async ({ page }) => {
+      await openDrawTab(page);
+      await button(page, en.drawing.pen).click();
+      await expectNoViolations(page);
+    });
+
     test("the import menu, dialog and draft", async ({ page }) => {
       await button(page, en.header.importFrom).click();
       await expect(page.getByRole("menu")).toBeVisible();
@@ -87,6 +99,17 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("dialog", { name: en.export.heading }),
       ).toBeVisible();
+      await expectNoViolations(page);
+    });
+
+    test("the random graph dialog, with a number that does not fit", async ({
+      page,
+    }) => {
+      await button(page, en.input.random).click();
+      const dialog = page.getByRole("dialog", { name: en.random.heading });
+      await dialog
+        .getByRole("spinbutton", { name: en.random.edges })
+        .fill("99");
       await expectNoViolations(page);
     });
 

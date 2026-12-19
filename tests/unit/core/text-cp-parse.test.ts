@@ -264,6 +264,11 @@ it("every message exists in en.json and gets the arguments it uses", () => {
     }),
     parse(["9999999"]),
     parse(huge),
+    parse(["2 1", "a b", "a b c d", "a b 5", "a b x", "a b"], {
+      overrides: { header: "n-m", names: true, weighted: false },
+    }),
+    parse(["2 1", "a c", "b c"], { overrides: { header: "n-m" } }),
+    parse([`a ${"b".repeat(17)}`, "a c"]),
   ];
   const seen = new Set<string>();
   for (const { msg, severity, args } of results.flatMap((r) => r.diagnostics)) {

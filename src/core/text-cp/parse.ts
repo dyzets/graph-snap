@@ -11,8 +11,11 @@ import {
   type DataLine,
   type Diagnostic,
   readLines,
+  splitLines,
   textCpError,
+  tooManyNodes,
 } from "./lines.ts";
+import { detectNames, parseNamed } from "./named.ts";
 
 export interface ParseOptions {
   /** Cannot be detected from the text; undirected unless the user turns it on. */
@@ -33,7 +36,11 @@ export function parseCpText(
   text: string,
   options: ParseOptions = {},
 ): ParseResult {
-  const { data, firstLine, errors } = readLines(text);
+  const lines = splitLines(text);
+  if (options.overrides?.names ?? detectNames(lines)) {
+    return parseNamed(lines, options);
+  }
+  const { data, firstLine, errors } = readLines(lines);
   const first = data[0]?.line === firstLine ? data[0] : undefined;
   const { detection, header, body } = detect(
     data,
@@ -118,9 +125,6 @@ export function parseCpText(
     nextEdgeId: edges.size,
   });
 }
-
-const tooManyNodes = (line: number, count: number): Diagnostic =>
-  textCpError(line, "tooManyNodes", { count, max: MAX_NODES });
 
 /** The error that makes a readable line unusable, given the detected format. */
 function checkLine(

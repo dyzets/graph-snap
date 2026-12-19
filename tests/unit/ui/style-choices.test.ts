@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_APPEARANCE } from "../../../src/share/appearance.ts";
 import {
-  FULL_LABEL_SIZE,
+  fitLabel,
   labelChange,
-  labelFontSize,
-  SWATCHES,
+  labelColorOn,
 } from "../../../src/ui/canvas/style-choices.ts";
+import { HUES, isInPalette } from "../../../src/ui/drawing/palette.ts";
 
+const FULL_LABEL_SIZE = DEFAULT_APPEARANCE.labelSize;
 const oneBased = { indexBase: 1 } as const;
 
 describe("labelChange", () => {
@@ -32,31 +34,50 @@ describe("labelChange", () => {
     expect(labelChange(oneBased, { id: 2 }, "1")).toBe("1");
   });
 
-  it("keeps at most 8 characters, counting as a reader does", () => {
-    expect(labelChange(oneBased, { id: 0 }, "abcdefghij")).toBe("abcdefgh");
-    const flags = "🇻🇳🇫🇷🇯🇵🇩🇪🇮🇹🇪🇸🇬🇧🇺🇸🇨🇦";
-    expect(labelChange(oneBased, { id: 0 }, flags)).toBe("🇻🇳🇫🇷🇯🇵🇩🇪🇮🇹🇪🇸🇬🇧🇺🇸");
-  });
-});
-
-describe("labelFontSize", () => {
-  it("keeps short labels at full size", () => {
-    for (const label of ["1", "42", "999", "src"]) {
-      expect(labelFontSize(label)).toBe(FULL_LABEL_SIZE);
-    }
-  });
-
-  it("draws longer labels smaller, down to 10 px", () => {
-    const sizes = ["abcd", "abcde", "abcdef", "abcdefgh", "a".repeat(30)].map(
-      labelFontSize,
+  it("keeps at most 16 characters, counting as a reader does (D64)", () => {
+    expect(labelChange(oneBased, { id: 0 }, "Ho Chi Minh City Center")).toBe(
+      "Ho Chi Minh City",
     );
-    expect(sizes[0]).toBeLessThan(FULL_LABEL_SIZE);
-    for (let i = 1; i < sizes.length; i++) {
-      expect(sizes[i]).toBeLessThanOrEqual(sizes[i - 1] ?? 0);
-    }
-    expect(sizes.at(-1)).toBe(10);
+    expect(labelChange(oneBased, { id: 0 }, "🇻🇳".repeat(17))).toBe(
+      "🇻🇳".repeat(16),
+    );
   });
 });
+
+describe("fitLabel", () => {
+  it("keeps short labels at full size in a circle", () => {
+    for (const label of ["1", "42", "999", "src"]) {
+      expect(fitLabel(label)).toEqual({ fontSize: FULL_LABEL_SIZE, extra: 0 });
+    }
+  });
+
+  it("draws a longer label smaller, then in a wider node at 12 px (D64)", () => {
+    expect(fitLabel("abcd")).toEqual({ fontSize: 13.5, extra: 0 });
+    const long = ["abcde", "abcdef", "Ho Chi Minh City"].map((l) =>
+      fitLabel(l),
+    );
+    let before = 0;
+    for (const { fontSize, extra } of long) {
+      expect(fontSize).toBe(12);
+      expect(extra).toBeGreaterThan(before);
+      before = extra;
+    }
+    // Twice as wide per character.
+    expect(fitLabel("東京都港区").extra).toBeGreaterThan(
+      fitLabel("abcde").extra,
+    );
+  });
+
+  it("follows the chosen label and node sizes", () => {
+    const look = { ...DEFAULT_APPEARANCE, labelSize: 22 };
+    expect(fitLabel("1", look).fontSize).toBe(22);
+    expect(fitLabel("999", look).fontSize).toBeLessThan(22);
+    expect(fitLabel("999", { ...look, nodeSize: 64 }).fontSize).toBe(22);
+    expect(fitLabel("abcde", { ...look, nodeSize: 64 }).extra).toBe(0);
+  });
+});
+
+const PALETTE = HUES.flatMap(({ light, dark }) => [light, dark]);
 
 /** Contrast ratio of WCAG 2. */
 function contrast(a: string, b: string): number {
@@ -71,16 +92,25 @@ function contrast(a: string, b: string): number {
   return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
 }
 
-describe("SWATCHES", () => {
-  it("stand out at least 3:1 on the panel of both themes (D51)", () => {
-    for (const { color } of SWATCHES) {
-      expect(contrast(color, "#FFFFFF")).toBeGreaterThanOrEqual(3);
-      expect(contrast(color, "#161920")).toBeGreaterThanOrEqual(3);
+describe("the palette (D66)", () => {
+  it("has 38 different colors that links accept", () => {
+    for (const color of PALETTE) {
+      expect(color).toMatch(/^#[0-9A-F]{6}$/);
+      expect(isInPalette(color)).toBe(true);
     }
+    expect(new Set(PALETTE).size).toBe(38);
+    expect(isInPalette("#123456")).toBe(false);
   });
+});
 
-  it("are colors that links accept, and all different", () => {
-    for (const { color } of SWATCHES) expect(color).toMatch(/^#[0-9A-F]{6}$/);
-    expect(new Set(SWATCHES.map((s) => s.color)).size).toBe(8);
+describe("labelColorOn", () => {
+  it("can be read on every color of the palette and on any other color", () => {
+    const channel = ["00", "33", "66", "77", "99", "CC", "FF"];
+    const any = channel.flatMap((r) =>
+      channel.flatMap((g) => channel.map((b) => `#${r}${g}${b}`)),
+    );
+    for (const fill of [...PALETTE, ...any]) {
+      expect(contrast(fill, labelColorOn(fill))).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

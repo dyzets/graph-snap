@@ -1,14 +1,8 @@
 .algorithm-panel {
   display: flex;
-  flex: none;
   flex-direction: column;
   gap: 14px;
-  box-sizing: border-box;
-  width: 340px;
   padding: 16px;
-  overflow-y: auto;
-  border-left: 1px solid var(--line);
-  background: var(--panel);
 }
 
 .algorithm-panel p,
@@ -20,7 +14,7 @@
   list-style: none;
 }
 
-.algorithm-panel h3.panel-heading {
+.algorithm-panel .panel-heading {
   margin-bottom: 6px;
   font-size: 12px;
 }
@@ -45,8 +39,14 @@
   flex: 1 1 120px;
 }
 
-.run-controls .btn {
-  min-width: 72px;
+.run-actions {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.run-actions .btn:first-child {
+  flex: 1;
 }
 
 .run-problem {

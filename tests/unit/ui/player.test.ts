@@ -112,6 +112,28 @@ describe("running", () => {
     expect(state().running).toBe("no");
   });
 
+  it("clears a run, keeping the picked algorithm (D65)", async () => {
+    const { runAndFinish, player, state, playback, calls } = setup();
+    await runAndFinish();
+    const { algorithm } = state();
+    player.clear();
+    expect(state()).toMatchObject({
+      running: "no",
+      shown: { kind: "nothing" },
+      algorithm,
+    });
+    expect(playback().steps).toBe(0);
+    // Also one that is still running.
+    const run = player.run();
+    player.clear();
+    await run;
+    calls.at(-1)?.finish();
+    expect(state()).toMatchObject({
+      running: "no",
+      shown: { kind: "nothing" },
+    });
+  });
+
   it("shows only the result of a run that was too long", async () => {
     const { runAndFinish, state, playback } = setup();
     await runAndFinish({ truncated: true });

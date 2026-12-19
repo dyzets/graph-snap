@@ -7,15 +7,16 @@ import {
   type RemovedNode,
 } from "./node-ops.ts";
 
-/** Adds node n (D16), optionally placed at a position on the canvas. */
+/** Adds node n (D16), optionally placed at a position on the canvas and with a name. */
 export function addNode(
   state: EditorState,
   origin: CommandOrigin,
   position?: { readonly x: number; readonly y: number },
+  label?: string,
 ): Command {
   const x = state.graph.nodes.size;
   const added: RemovedNode = {
-    node: { id: x },
+    node: { id: x, ...(label === undefined ? {} : { label }) },
     pos:
       position === undefined
         ? undefined

@@ -6,10 +6,13 @@ import {
   replaceGraph,
 } from "../core/commands/index.ts";
 import type { EditorState, Graph, NodeId, NodePos } from "../core/graph.ts";
-import type { I18nMessage } from "../core/i18n-key.ts";
+import type { I18nKey, I18nMessage } from "../core/i18n-key.ts";
+import type { Drawing } from "../core/drawing.ts";
+import { commandPair } from "../core/commands/command.ts";
 import { limitProblem } from "../core/limits.ts";
+import { isNamed } from "../core/node-name.ts";
 import type { DetectionOverrides, HeaderStyle } from "../core/text-cp/index.ts";
-import { readText, type TextView, writeText } from "./text-view.ts";
+import { namedText, readText, type TextView, writeText } from "./text-view.ts";
 
 export const MAX_HISTORY = 200;
 /** Typing that pauses this long starts a new undo step (D18). */
@@ -20,6 +23,8 @@ interface HistoryEntry {
   /** The text box before and after the command; undo and redo show it verbatim (D37). */
   readonly viewBefore: TextView;
   readonly viewAfter: TextView;
+  /** Only for a step that changed the drawing (D66). */
+  readonly drawing?: { readonly before: Drawing; readonly after: Drawing };
 }
 
 export interface DispatchOptions {
@@ -32,6 +37,8 @@ export type DispatchResult =
 
 export interface EditorStoreState {
   readonly editor: EditorState;
+  /** Drawn by hand over the graph, which it does not change (D66). */
+  readonly drawing: Drawing;
   readonly textView: TextView;
   /** The last text that gave a graph; differs from textView only when over the limit. */
   readonly committedView: TextView;
@@ -45,6 +52,8 @@ export interface EditorStoreState {
 
   /** The only way to change the graph. Refuses a result over the size limit (D34). */
   dispatch(command: Command, options?: DispatchOptions): DispatchResult;
+  /** One undo step, in the same history as the graph. */
+  setDrawing(drawing: Drawing, label: I18nKey): void;
   undo(): void;
   redo(): void;
 
@@ -56,6 +65,9 @@ export interface EditorStoreState {
   setText(text: string, options?: { readonly replaced?: boolean }): void;
   /** Reads the same text with another header, or detects it again (D34). */
   setHeader(header: HeaderStyle | undefined): void;
+
+  /** Reads the nodes of the text as names or as numbers (D64). */
+  setNames(names: boolean): void;
 
   /** Force layout only: no command, no history (D17). Keeps each node's pinned state. */
   updateLayout(
@@ -85,12 +97,14 @@ const EMPTY: EditorState = {
 export interface EditorStoreOptions {
   /** What the editor opens with; not an undo step. Empty when left out. */
   readonly initial?: EditorState;
+  readonly drawing?: Drawing;
   /** Milliseconds; replaceable in tests. */
   readonly now?: () => number;
 }
 
 export function createEditorStore({
   initial = EMPTY,
+  drawing: initialDrawing = [],
   now = Date.now,
 }: EditorStoreOptions = {}): EditorStore {
   let lastKeystroke = -Infinity;
@@ -105,13 +119,21 @@ export function createEditorStore({
       after: EditorState,
       overrides: DetectionOverrides,
     ): TextView => {
-      const { textView } = get();
-      if (command.affects !== "structure") return textView;
+      const { editor, textView } = get();
+      const named = bringsNewGraph(command)
+        ? isNamed(after.graph)
+        : textView.detection.names === true;
+      // A name is part of a text with names, so a new one on the canvas is written there.
+      const renamed =
+        named &&
+        command.affects === "style" &&
+        hasOtherLabels(editor.graph, after.graph);
+      if (command.affects !== "structure" && !renamed) return textView;
       if (isTextEdit(command)) {
         return readText(command.text.after, overrides, after.graph.directed)
           .view;
       }
-      return writeText(after.graph, textView, overrides);
+      return writeText(after.graph, textView, overrides, named);
     };
 
     const commit = (
@@ -119,7 +141,8 @@ export function createEditorStore({
       overrides: DetectionOverrides,
       merge: boolean,
     ): DispatchResult => {
-      const { editor, textView, committedView, past, typingOpen } = get();
+      const { editor, drawing, textView, committedView, past, typingOpen } =
+        get();
       const after = command.apply(editor);
       const error = limitProblem(after.graph);
       if (error !== undefined) return { ok: false, error };
@@ -129,7 +152,10 @@ export function createEditorStore({
         after,
         nextOverrides(command, editor.graph, after.graph, overrides),
       );
+      // It was drawn over another graph.
+      const wiped = drawing.length > 0 && bringsNewGraph(command);
       const entry: HistoryEntry = {
+        ...(wiped ? { drawing: { before: drawing, after: [] } } : {}),
         command,
         viewBefore: committedView,
         viewAfter: view === textView ? committedView : view,
@@ -141,6 +167,7 @@ export function createEditorStore({
           : undefined;
       set({
         editor: after,
+        ...(wiped ? { drawing: [] } : {}),
         // Layout and style commands leave the text box as it is, readable or not.
         ...(view === textView ? {} : { textView: view, committedView: view }),
         past:
@@ -160,6 +187,7 @@ export function createEditorStore({
       merge: boolean,
     ): void => {
       const { editor, committedView } = get();
+      const wasNamed = committedView.detection.names === true;
       const { view, graph } = readText(text, overrides, editor.graph.directed);
       if (graph === undefined) {
         // Over the limit: show the text and its error, keep the graph (D32).
@@ -167,7 +195,7 @@ export function createEditorStore({
         return;
       }
       commit(
-        replaceGraph(editor, carryOver(editor, graph), "text", {
+        replaceGraph(editor, carryOver(editor, graph, wasNamed), "text", {
           before: committedView.text,
           after: text,
         }),
@@ -192,9 +220,12 @@ export function createEditorStore({
 
     const emptyView = readText("", {}, false).view;
     const initialView =
-      initial === EMPTY ? emptyView : writeText(initial.graph, emptyView, {});
+      initial === EMPTY
+        ? emptyView
+        : writeText(initial.graph, emptyView, {}, isNamed(initial.graph));
     return {
       editor: initial,
+      drawing: initialDrawing,
       textView: initialView,
       committedView: initialView,
       past: [],
@@ -210,6 +241,27 @@ export function createEditorStore({
           options?.merge === "text" && isTextEdit(command),
         ),
 
+      setDrawing: (drawing, label) => {
+        const { drawing: before, past, committedView } = get();
+        const same = (s: EditorState) => s;
+        const entry: HistoryEntry = {
+          command: commandPair(
+            { label, origin: "canvas", affects: "layout" },
+            same,
+            same,
+          ),
+          viewBefore: committedView,
+          viewAfter: committedView,
+          drawing: { before, after: drawing },
+        };
+        set({
+          drawing,
+          past: [...past, entry].slice(-MAX_HISTORY),
+          future: [],
+          typingOpen: false,
+        });
+      },
+
       undo: () => {
         const { past, future, textView, committedView } = get();
         if (textView !== committedView) {
@@ -220,6 +272,7 @@ export function createEditorStore({
         if (entry === undefined) return;
         set({
           ...replay(entry.command.invert(), entry.viewBefore),
+          ...(entry.drawing && { drawing: entry.drawing.before }),
           past: past.slice(0, -1),
           future: [...future, entry],
         });
@@ -231,6 +284,7 @@ export function createEditorStore({
         if (entry === undefined) return;
         set({
           ...replay(entry.command, entry.viewAfter),
+          ...(entry.drawing && { drawing: entry.drawing.after }),
           past: [...past, entry],
           future: future.slice(0, -1),
         });
@@ -255,16 +309,30 @@ export function createEditorStore({
 
       setHeader: (header) => {
         const { text, overrides } = get().textView;
-        const { indexBase, weighted } = overrides;
+        const { indexBase, weighted, names } = overrides;
         editText(
           text,
           {
             ...(indexBase === undefined ? {} : { indexBase }),
             ...(weighted === undefined ? {} : { weighted }),
+            ...(names === undefined ? {} : { names }),
             ...(header === undefined ? {} : { header }),
           },
           false,
         );
+      },
+
+      setNames: (names) => {
+        const { editor, textView } = get();
+        // Labels set on the canvas become the names, instead of being lost.
+        const labeled = [...editor.graph.nodes.values()].some(
+          ({ label }) => label !== undefined,
+        );
+        const text =
+          names && labeled && textView.detection.names !== true
+            ? namedText(editor.graph, textView)
+            : textView.text;
+        editText(text, { ...textView.overrides, names }, false);
       },
 
       updateLayout: (positions) => {
@@ -284,6 +352,17 @@ export function createEditorStore({
   });
 }
 
+const hasOtherLabels = (before: Graph, after: Graph): boolean =>
+  [...after.nodes].some(
+    ([id, { label }]) => label !== before.nodes.get(id)?.label,
+  );
+
+/** An imported, linked or random graph, as opposed to an edit of the open one. */
+const bringsNewGraph = (command: Command): boolean =>
+  command.label === "command.replaceGraph" ||
+  command.origin === "import" ||
+  command.origin === "link";
+
 /** The overrides once a new command has run. */
 function nextOverrides(
   command: Command,
@@ -291,19 +370,13 @@ function nextOverrides(
   after: Graph,
   overrides: DetectionOverrides,
 ): DetectionOverrides {
-  switch (command.origin) {
-    case "text":
-      return overrides;
-    // A new graph comes in, so the choices made for the old text no longer apply.
-    case "import":
-    case "link":
-      return {};
-    default:
-      // Pressing the Weighted toggle is a choice that holds (D34).
-      return before.weighted === after.weighted
-        ? overrides
-        : { ...overrides, weighted: after.weighted };
-  }
+  if (command.origin === "text") return overrides;
+  // The choices made for the old text no longer apply.
+  if (bringsNewGraph(command)) return {};
+  // Pressing the Weighted toggle is a choice that holds (D34).
+  return before.weighted === after.weighted
+    ? overrides
+    : { ...overrides, weighted: after.weighted };
 }
 
 /** One entry from the old state of the older to the new state of the newer (6.3). */

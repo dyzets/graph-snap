@@ -7,8 +7,9 @@ const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
     ["TEXTAREA", "SELECT"].includes(target.tagName) ||
-    // The step slider takes no text, and its keys do the same as the player's.
-    (target instanceof HTMLInputElement && target.type !== "range"));
+    // The step slider's keys do the same as the player's; other sliders keep theirs.
+    (target instanceof HTMLInputElement &&
+      !target.classList.contains("player-slider")));
 
 /** The player's keys (spec 4.4). Returns whether the key was one of them. */
 function pressPlayerKey(
@@ -49,12 +50,14 @@ export function useShortcuts(session: EditorSession): void {
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       // While a dialog is open, the page behind it must not change.
-      const { shortcutsOpen, exportOpen, linkedGraph } = view.getState();
+      const { shortcutsOpen, exportOpen, randomOpen, linkedGraph } =
+        view.getState();
       const { stage } = session.importFlow.state.getState();
       if (
         event.altKey ||
         shortcutsOpen ||
         exportOpen ||
+        randomOpen ||
         linkedGraph !== undefined ||
         stage.kind === "input" ||
         stage.kind === "loading"
@@ -84,7 +87,9 @@ export function useShortcuts(session: EditorSession): void {
       if (key === "?") view.setState({ shortcutsOpen: true });
       else if (key === "f") canvas.view.setState({ manual: undefined });
       else if (key === "escape") {
-        if (canvas.view.getState().selection !== undefined) {
+        if (canvas.view.getState().tool !== undefined) {
+          canvas.view.setState({ tool: undefined });
+        } else if (canvas.view.getState().selection !== undefined) {
           canvas.view.setState({ selection: undefined });
         } else {
           setPresenting(view, false);

@@ -26,10 +26,7 @@ export function AlgorithmPanel({
   const now = useRunState(session);
 
   return (
-    <aside className="algorithm-panel" aria-labelledby="algorithm-heading">
-      <h2 id="algorithm-heading" className="panel-heading">
-        {t("player.heading")}
-      </h2>
+    <div className="algorithm-panel">
       <RunControls session={session} />
       <div>
         <StepBox session={session} description={now.description} />
@@ -37,9 +34,9 @@ export function AlgorithmPanel({
       </div>
 
       <section aria-labelledby="pseudocode-heading">
-        <h3 id="pseudocode-heading" className="panel-heading">
+        <h2 id="pseudocode-heading" className="panel-heading">
           {t("player.pseudocode")}
-        </h3>
+        </h2>
         <ol className="pseudocode">
           {algorithm.pseudocode.map((line, n) => (
             <li key={line} aria-current={n === now.line ? "step" : undefined}>
@@ -53,7 +50,7 @@ export function AlgorithmPanel({
 
       {[...now.structures].map(([name, items]) => (
         <section key={name} aria-label={translate({ msg: name })}>
-          <h3 className="panel-heading">{translate({ msg: name })}</h3>
+          <h2 className="panel-heading">{translate({ msg: name })}</h2>
           {items.length === 0 ? (
             <p className="structure structure-empty">{t("player.empty")}</p>
           ) : (
@@ -71,13 +68,13 @@ export function AlgorithmPanel({
       {now.edgeKinds.size > 0 && (
         <EdgeKinds graph={graph} kinds={now.edgeKinds} />
       )}
-    </aside>
+    </div>
   );
 }
 
 function RunControls({ session }: { readonly session: EditorSession }) {
   const { store, player } = session;
-  const { algorithm, params, running } = useStore(player.state);
+  const { algorithm, params, running, shown } = useStore(player.state);
   const graph = useStore(store, (s) => s.editor.graph);
   const problem = runProblem(graph, algorithm);
   const values = paramsFor(algorithm, graph, params);
@@ -122,13 +119,23 @@ function RunControls({ session }: { readonly session: EditorSession }) {
             </select>
           </label>
         ))}
-        {running === "slow" ? (
-          <button type="button" className="btn" onClick={player.cancel}>
-            {t("player.cancel")}
+        <div className="run-actions">
+          {running === "slow" ? (
+            <button type="button" className="btn" onClick={player.cancel}>
+              {t("player.cancel")}
+            </button>
+          ) : (
+            <RunButton session={session} />
+          )}
+          <button
+            type="button"
+            className="btn"
+            disabled={shown.kind === "nothing"}
+            onClick={player.clear}
+          >
+            {t("player.clear")}
           </button>
-        ) : (
-          <RunButton session={session} />
-        )}
+        </div>
       </div>
       {problem !== undefined && (
         <p className="run-problem">{translate({ msg: problem })}</p>

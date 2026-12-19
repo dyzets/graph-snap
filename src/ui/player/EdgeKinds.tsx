@@ -22,9 +22,9 @@ export function EdgeKinds({
 
   return (
     <section aria-labelledby="edge-kinds-heading">
-      <h3 id="edge-kinds-heading" className="panel-heading">
+      <h2 id="edge-kinds-heading" className="panel-heading">
         {t("player.edgeKinds")}
-      </h3>
+      </h2>
       <dl className="edge-kinds">
         {rows.map(({ kind, edges }) => (
           <div key={kind}>

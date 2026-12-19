@@ -1,0 +1,82 @@
+.random-dialog {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.random-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.random-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.random-dialog form {
+  display: grid;
+  gap: 12px;
+}
+
+.random-fields {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 12px;
+}
+
+.random-field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.random-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunk);
+  color: var(--text);
+  font: 13px var(--mono);
+}
+
+.random-field input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.random-field input:disabled {
+  opacity: 0.6;
+}
+
+/* Dashed and bold, so not told by color alone. */
+.random-field input[aria-invalid="true"] {
+  border: 2px dashed var(--orange);
+}
+
+.random-field input[aria-invalid="true"] + .random-range {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Always as high as one line, so that the fields do not move. */
+.random-range {
+  min-height: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.random-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}

@@ -4,6 +4,25 @@
     "dismiss": "Dismiss",
     "updated": "GraphSnap has been updated since this page was opened. Reload the page to go on."
   },
+  "sidebar": {
+    "label": "Side panel",
+    "show": "Show the side panel",
+    "hide": "Hide the side panel"
+  },
+  "appearance": {
+    "heading": "Appearance",
+    "nodes": "Nodes",
+    "edges": "Edges",
+    "nodeSize": "Node size",
+    "nodeBorder": "Border thickness",
+    "labelSize": "Label size",
+    "edgeWidth": "Edge thickness",
+    "canvas": "Canvas",
+    "dotGrid": "Dot grid",
+    "px": "{{value}} px",
+    "reset": "Reset to defaults",
+    "note": "Used for every graph in this browser. Exported pictures have these sizes but never the dot grid; share links leave all of this out."
+  },
   "autosave": {
     "error": {
       "corrupt": "The saved graph could not be read, so a sample graph was opened instead."
@@ -23,7 +42,8 @@
     "shortcuts": "Keyboard shortcuts (?)",
     "export": "Export",
     "present": "Present",
-    "exitPresentation": "Exit presentation"
+    "exitPresentation": "Exit presentation",
+    "github": "GraphSnap on GitHub"
   },
   "share": {
     "button": "Share link",
@@ -83,7 +103,7 @@
     "doubleEdge": "Double-click an edge",
     "editWeight": "Edit its weight",
     "doubleNode": "Double-click a node",
-    "editLabel": "Edit its label and color",
+    "editLabel": "Edit its label",
     "clickDelete": "Click, then Delete",
     "delete": "Delete the node or edge",
     "wheel": "Mouse wheel",
@@ -91,7 +111,7 @@
     "dragBackground": "Drag the background",
     "pan": "Move the view",
     "fit": "Fit the graph to the view",
-    "escape": "Clear the selection, then leave presentation mode",
+    "escape": "Put the drawing tool away, clear the selection, then leave presentation mode",
     "undo": "Undo, also for text",
     "redo": "Redo",
     "step": "Previous or next step of a run",
@@ -103,6 +123,9 @@
   "input": {
     "heading": "Input",
     "label": "Graph as text",
+    "random": "Random…",
+    "clear": "Clear",
+    "clearGraph": "Clear the graph",
     "directed": "Directed",
     "weighted": "Weighted",
     "numbering": "Numbering",
@@ -112,6 +135,19 @@
     "off": "Off",
     "placeholder": "Paste or type a graph, such as 3 2 and then one edge per line: 1 2",
     "linesLost": "The text was written again from the drawing, so its lines with errors are gone. Undo brings them back."
+  },
+  "random": {
+    "heading": "Random graph",
+    "nodes": "Nodes",
+    "edges": "Edges",
+    "components": "Components",
+    "tree": "Tree (a forest with several components)",
+    "minWeight": "Lowest weight",
+    "maxWeight": "Highest weight",
+    "range": "{{min}} to {{max}}",
+    "outside": "Must be {{min}} to {{max}}",
+    "cancel": "Cancel",
+    "create": "Create"
   },
   "detected": {
     "heading": "Detected:",
@@ -126,6 +162,8 @@
     "base1": "1-indexed",
     "weighted": "weighted",
     "unweighted": "unweighted",
+    "numbers": "numbers",
+    "names": "names",
     "directed": "directed",
     "undirected": "undirected",
     "switch": "Switch to {{value}}"
@@ -136,29 +174,52 @@
     "hint": "Click: pin · Double-click: add node · Shift-drag: add edge · Delete: remove",
     "weight": "Weight",
     "weightInvalid": "Enter a number, such as 5 or -2.5.",
+    "full": "Full screen",
+    "exitFull": "Exit full screen",
     "relayout": "Re-layout",
     "pinAll": "Pin all",
     "unpinAll": "Unpin all",
     "fit": "Fit to view (F)"
   },
   "style": {
-    "node": "Style of node {{label}}",
-    "edge": "Style of edge {{u}}–{{v}}",
-    "label": "Label",
+    "node": "Label of node {{label}}",
+    "label": "Label"
+  },
+  "drawing": {
+    "heading": "Draw",
+    "names": { "fill": "Fill", "pen": "Pen", "eraser": "Eraser" },
+    "bar": "Colors and drawing",
     "color": "Color",
-    "default": "Default",
+    "default": "Default color",
     "other": "Other color",
     "otherChosen": "Other color, now {{color}}",
-    "colors": {
-      "red": "Red",
-      "pink": "Pink",
-      "purple": "Purple",
-      "cyan": "Cyan",
-      "teal": "Teal",
-      "green": "Green",
-      "gold": "Gold",
-      "brown": "Brown"
-    }
+    "light": "Light {{hue}}",
+    "dark": "Dark {{hue}}",
+    "hues": {
+      "amber": "amber",
+      "yellow": "yellow",
+      "lime": "lime",
+      "green": "green",
+      "mint": "mint",
+      "aqua": "aqua",
+      "sky": "sky",
+      "azure": "azure",
+      "cobalt": "cobalt",
+      "blue": "blue",
+      "indigo": "indigo",
+      "violet": "violet",
+      "purple": "purple",
+      "magenta": "magenta",
+      "rose": "rose",
+      "red": "red",
+      "orange": "orange",
+      "apricot": "apricot",
+      "gold": "gold"
+    },
+    "fill": "Fill: click a node or an edge to color it",
+    "pen": "Pen: draw on the canvas",
+    "eraser": "Eraser: drag over drawn lines",
+    "clear": "Clear all drawings"
   },
   "command": {
     "addNode": "Add node",
@@ -171,6 +232,9 @@
     "pinNodes": "Pin nodes",
     "unpinNodes": "Unpin nodes",
     "setStyle": "Change style",
+    "draw": "Draw",
+    "erase": "Erase drawing",
+    "clearDrawing": "Clear drawings",
     "editText": "Edit text",
     "import": "Import graph",
     "openLink": "Open link",
@@ -267,7 +331,11 @@
       "nodeBelowBase": "Node {{node}} does not exist: numbering starts at {{base}}.",
       "extraEdge": "The header allows only {{expected}} edges.",
       "tooManyNodes": "This needs {{count}} nodes; the limit is {{max}}.",
-      "tooManyEdges": "The graph has more than {{max}} edges, which is the limit."
+      "tooManyEdges": "The graph has more than {{max}} edges, which is the limit.",
+      "tooManyParts": "A line has at most two nodes and a weight; this one has {{actual}} parts.",
+      "wrongParts": "This edge has {{actual}} parts; the other edges have {{expected}}.",
+      "nameTooLong": "The name \"{{name}}\" is too long: names have at most 16 characters.",
+      "tooManyNames": "The header gives {{n}} nodes, and they all have other names already."
     },
     "warning": {
       "missingEdges": "The header expects {{expected}} edges; there are {{actual}}."
@@ -482,6 +550,7 @@
     "heading": "Algorithm",
     "algorithm": "Algorithm",
     "none": "None",
+    "clear": "Clear",
     "run": "Run",
     "cancel": "Cancel",
     "intro": "Press Run to go through the algorithm step by step.",

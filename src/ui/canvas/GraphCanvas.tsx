@@ -1,14 +1,17 @@
-import { memo, useMemo, useRef } from "react";
+import { type CSSProperties, memo, useMemo, useRef } from "react";
 import { useStore } from "zustand";
 import { componentName } from "../../core/component-name.ts";
 import { nodeLabel } from "../../core/node-label.ts";
 import { t } from "../../i18n/index.ts";
 import { INITIAL_STATE } from "../../player/state.ts";
+import { type Appearance } from "../../share/appearance.ts";
+import { DrawingLayer } from "../drawing/DrawingLayer.tsx";
 import type { CanvasSession } from "../editor-session.ts";
 import { type Doubt, NO_DOUBT } from "../import/import-draft.ts";
 import { useRunState } from "../player/use-run-state.ts";
+import type { AppearanceStore } from "../sidebar/sidebar-stores.ts";
 import { componentStyle } from "./component-colors.ts";
-import { type EdgeShape, edgeShapes, NODE_RADIUS } from "./edge-geometry.ts";
+import { type EdgeShape, edgeShapes } from "./edge-geometry.ts";
 import "./graph-canvas.css";
 import {
   componentOf,
@@ -16,15 +19,12 @@ import {
   edgeMark,
   nodeMarks,
 } from "./run-marks.ts";
-import { FULL_LABEL_SIZE, labelFontSize } from "./style-choices.ts";
+import { fitLabel, labelColorOn } from "./style-choices.ts";
 import { useCanvasGestures } from "./use-canvas-gestures.ts";
 import { useElementSize } from "./use-element-size.ts";
 import { WeightEditor } from "./WeightEditor.tsx";
 import { viewportOf } from "./view-store.ts";
 import { gridBackground, viewportTransform } from "./viewport.ts";
-
-/** Lower right on the circle, where no marker of a run is drawn (D35). */
-const PIN_OFFSET = NODE_RADIUS * Math.SQRT1_2;
 
 /** The size that has to stay smooth (spec 8.1). A jump can change every mark at once. */
 const MAX_ANIMATED = 1_200;
@@ -32,25 +32,32 @@ const MAX_ANIMATED = 1_200;
 /** Draws the graph in the store with the marks of a run, and lets the user edit it (3.2). */
 export function GraphCanvas({
   session,
+  appearance,
   doubt = NO_DOUBT,
 }: {
   readonly session: CanvasSession;
+  readonly appearance: AppearanceStore;
   /** In an import's draft: what the importer was not sure of (spec 7.4). */
   readonly doubt?: Doubt;
 }) {
   const { graph, layout } = useStore(session.store, (s) => s.editor);
+  const drawing = useStore(session.store, (s) => s.drawing);
   const view = useStore(session.view);
   const run = useRunState(session);
+  const running = run !== INITIAL_STATE;
+  const sizes = useStore(appearance);
   // Only during a run, so that edits show at once.
   const animated =
-    run !== INITIAL_STATE &&
-    graph.nodes.size + graph.edges.size <= MAX_ANIMATED;
+    running && graph.nodes.size + graph.edges.size <= MAX_ANIMATED;
   const svg = useRef<SVGSVGElement>(null);
   const size = useElementSize(svg);
   const viewport =
     size === undefined ? undefined : viewportOf(view, layout, size);
   const gestures = useCanvasGestures(svg, session);
-  const shapes = useMemo(() => edgeShapes(graph, layout), [graph, layout]);
+  const shapes = useMemo(
+    () => edgeShapes(graph, layout, sizes),
+    [graph, layout, sizes],
+  );
 
   const { selection, editedEdge, newEdge } = view;
   const selectedNode = selection?.kind === "node" ? selection.id : undefined;
@@ -63,7 +70,12 @@ export function GraphCanvas({
     <>
       <svg
         ref={svg}
-        className={classes("graph-canvas", animated && "animated")}
+        className={classes(
+          "graph-canvas",
+          sizes.dotGrid && "dotted",
+          view.tool !== undefined && `tool-${view.tool}`,
+          animated && "animated",
+        )}
         role="img"
         style={size && viewport ? gridBackground(viewport, size) : undefined}
         {...gestures}
@@ -74,7 +86,9 @@ export function GraphCanvas({
       >
         {size && viewport && (
           <g
-            className="graph-drawing"
+            className={classes("graph-drawing", running && "running")}
+            // On the drawing itself, so that the copy for a picture has them too (D49).
+            style={sizeStyle(sizes)}
             transform={viewportTransform(viewport, size)}
           >
             {shapes.map((shape) => (
@@ -102,6 +116,8 @@ export function GraphCanvas({
             )}
             {[...graph.nodes.values()].map((node) => {
               const pos = layout.get(node.id);
+              const label = nodeLabel(graph, node);
+              const { fontSize, extra } = fitLabel(label, sizes);
               return (
                 pos !== undefined && (
                   <NodeCircle
@@ -109,7 +125,10 @@ export function GraphCanvas({
                     id={node.id}
                     x={pos.x}
                     y={pos.y}
-                    label={nodeLabel(graph, node)}
+                    radius={sizes.nodeSize / 2}
+                    extra={extra}
+                    label={label}
+                    labelSize={fontSize}
                     color={node.color}
                     marks={nodeMarks(run, node.id)}
                     value={run.labels.get(node.id)}
@@ -121,6 +140,11 @@ export function GraphCanvas({
                 )
               );
             })}
+            <DrawingLayer
+              drawing={drawing}
+              erased={view.erased}
+              current={view.stroke}
+            />
           </g>
         )}
       </svg>
@@ -138,12 +162,13 @@ export function GraphCanvas({
   );
 }
 
-/** Only long labels get a size of their own; the others keep the one of the canvas. */
-function labelStyle(label: string): { fontSize: string } | undefined {
-  const size = labelFontSize(label);
-  return size === FULL_LABEL_SIZE
-    ? undefined
-    : { fontSize: `${String(size)}px` };
+/** Widths that the marks of a run are measured from, for graph-canvas.css. */
+function sizeStyle({ nodeBorder, edgeWidth }: Appearance): CSSProperties {
+  const style: CSSProperties & Record<`--${string}`, string> = {
+    "--node-border": `${String(nodeBorder)}px`,
+    "--edge-width": `${String(edgeWidth)}px`,
+  };
+  return style;
 }
 
 const classes = (...names: (string | false)[]): string =>
@@ -195,12 +220,13 @@ const EdgeWeight = memo(function EdgeWeight({
       data-edge={id}
       transform={`translate(${String(center.x)} ${String(center.y)})`}
     >
+      {/* Easier to click than the digits alone. */}
       <rect
+        className="edge-weight-hit"
         x={-width / 2}
         y={-height / 2}
         width={width}
         height={height}
-        rx={6}
       />
       <text dy="0.35em">{text}</text>
     </g>
@@ -211,7 +237,10 @@ const NodeCircle = memo(function NodeCircle({
   id,
   x,
   y,
+  radius,
+  extra,
   label,
+  labelSize,
   color,
   marks,
   value,
@@ -223,7 +252,12 @@ const NodeCircle = memo(function NodeCircle({
   readonly id: number;
   readonly x: number;
   readonly y: number;
+  readonly radius: number;
+  /** How much wider than a circle on each side, for a long label (D64). */
+  readonly extra: number;
   readonly label: string;
+  /** In px. */
+  readonly labelSize: number;
   readonly color: string | undefined;
   readonly marks: string;
   /** Such as the distance found so far. */
@@ -233,48 +267,86 @@ const NodeCircle = memo(function NodeCircle({
   readonly selected: boolean;
   readonly doubtful: boolean;
 }) {
+  // The fill of a finished node means the same everywhere, so it replaces the user's (D60).
+  const fill = marks.includes("run-finished") ? undefined : color;
+  // Lower right on the circle, where no marker of a run is drawn (D35).
+  const pin = radius * Math.SQRT1_2;
+  const shape = { radius, extra };
   return (
     <g
       className={classes(
         "node",
         selected && "selected",
         doubtful && "doubtful",
-        marks === "" && color !== undefined && "colored",
         marks,
       )}
       data-node={id}
       transform={`translate(${String(x)} ${String(y)})`}
       style={component === undefined ? undefined : componentStyle(component)}
     >
-      {selected && <circle className="node-selection" r={NODE_RADIUS + 5} />}
-      <circle
-        className="node-circle"
-        r={NODE_RADIUS}
-        style={marks === "" && !doubtful ? { stroke: color } : undefined}
-      />
+      {selected && <Outline className="node-selection" {...shape} gap={5} />}
+      <Outline className="node-circle" {...shape} fill={fill} />
       {marks.includes("run-finished") && (
-        <circle className="node-ring" r={NODE_RADIUS + 5} />
+        <Outline className="node-ring" {...shape} gap={5} />
       )}
       {marks.includes("run-current") && (
-        <circle className="node-halo" r={NODE_RADIUS + 10} />
+        <Outline className="node-halo" {...shape} gap={10} />
       )}
-      <text className="node-label" dy="0.35em" style={labelStyle(label)}>
+      <text
+        className="node-label"
+        dy="0.35em"
+        style={{
+          fontSize: `${String(labelSize)}px`,
+          fill: fill && labelColorOn(fill),
+        }}
+      >
         {label}
       </text>
       {value !== undefined && (
         // A new element for a new value, so that it appears again.
-        <text key={value} className="node-value" y={-NODE_RADIUS - 16}>
+        <text key={value} className="node-value" y={-radius - 16}>
           {value}
         </text>
       )}
       {component !== undefined && (
-        <text className="node-value node-component" y={NODE_RADIUS + 24}>
+        <text className="node-value node-component" y={radius + 24}>
           {componentName(component)}
         </text>
       )}
       {pinned && (
-        <circle className="node-pin" cx={PIN_OFFSET} cy={PIN_OFFSET} r={4.5} />
+        <circle className="node-pin" cx={pin + extra} cy={pin} r={4.5} />
       )}
     </g>
   );
 });
+
+/** The shape of a node, or a ring around it: a circle, or a box with round ends. */
+function Outline({
+  className,
+  radius,
+  extra,
+  gap = 0,
+  fill,
+}: {
+  readonly className: string;
+  readonly radius: number;
+  readonly extra: number;
+  readonly gap?: number;
+  readonly fill?: string | undefined;
+}) {
+  const r = radius + gap;
+  if (extra === 0) {
+    return <circle className={className} r={r} style={{ fill }} />;
+  }
+  return (
+    <rect
+      className={className}
+      x={-r - extra}
+      y={-r}
+      width={2 * (r + extra)}
+      height={2 * r}
+      rx={r}
+      style={{ fill }}
+    />
+  );
+}

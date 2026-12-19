@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Layout } from "../../../src/core/graph.ts";
+import { DEFAULT_APPEARANCE } from "../../../src/share/appearance.ts";
 import {
   type EdgeShape,
   edgeShapes,
   NODE_RADIUS,
 } from "../../../src/ui/canvas/edge-geometry.ts";
+import { fitLabel } from "../../../src/ui/canvas/style-choices.ts";
 import { buildGraph, type GraphSpec } from "../../support/build-graph.ts";
 
 const layoutOf = (...points: readonly (readonly [number, number])[]): Layout =>
@@ -40,6 +42,20 @@ describe("edge shapes", () => {
     expect(tipX).toBeLessThan(NODE_RADIUS + 4);
     expect(tipY).toBe(0);
     expect(numbers(shape?.line)[2]).toBeGreaterThan(tipX);
+  });
+
+  it("starts at larger circles and keeps the arrow clear of a thick border", () => {
+    const [shape] = edgeShapes(
+      buildGraph({ n: 2, edges: [[1, 0]], directed: true }),
+      PAIR,
+      { ...DEFAULT_APPEARANCE, nodeSize: 60, nodeBorder: 5, edgeWidth: 5 },
+    );
+    expect(numbers(shape?.line)[0]).toBe(170);
+    const [tipX = 0, , baseX = 0, side = 0] = numbers(shape?.arrow);
+    expect(tipX).toBeGreaterThan(30 + 5 / 2);
+    expect(baseX).toBeGreaterThan(tipX);
+    // Wider than half of a selected edge (7.5), so the head still shows.
+    expect(Math.abs(side)).toBeGreaterThan(7.5 / 2 + 2);
   });
 
   it("separates u→v and v→u into two arcs, one on each side", () => {
@@ -118,4 +134,22 @@ describe("edge shapes", () => {
     ] as const;
     expect(shapes({ n: 3, edges }).map(({ id }) => id)).toEqual([0]);
   });
+});
+
+it("ends at the border of a node widened for a long name (D64)", () => {
+  const graph = buildGraph({ n: 2, edges: [[0, 1]] });
+  const nodes = new Map(graph.nodes).set(0, { id: 0, label: "Hanoi Station" });
+  const startOf = (layout: Layout) => {
+    const [shape] = edgeShapes({ ...graph, nodes }, layout);
+    const [x = 0, y = 0] = numbers(shape?.line);
+    return { x, y };
+  };
+  const { extra } = fitLabel("Hanoi Station");
+  const side = startOf(layoutOf([0, 0], [200, 0]));
+  expect(side.x).toBeCloseTo(NODE_RADIUS + extra, 1);
+  expect(side.y).toBe(0);
+  expect(startOf(layoutOf([0, 0], [0, 200]))).toEqual({ x: 0, y: NODE_RADIUS });
+  // On the round end: as far from its middle as the radius.
+  const end = startOf(layoutOf([0, 0], [200, 30]));
+  expect(Math.hypot(end.x - extra, end.y)).toBeCloseTo(NODE_RADIUS, 1);
 });

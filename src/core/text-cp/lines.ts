@@ -1,4 +1,5 @@
 import type { I18nMessage } from "../i18n-key.ts";
+import { MAX_NODES } from "../limits.ts";
 
 /** A problem on one line of the text box. Lines count from 1. */
 export interface Diagnostic extends I18nMessage {
@@ -13,6 +14,12 @@ export interface DataLine {
     | readonly [u: number]
     | readonly [u: number, v: number]
     | readonly [u: number, v: number, w: number];
+}
+
+/** A data line before it is known whether its nodes are numbers or names. */
+export interface RawLine {
+  readonly line: number;
+  readonly tokens: readonly string[];
 }
 
 export interface TextLines {
@@ -46,24 +53,38 @@ export const textCpError = (
   ...(args === undefined ? {} : { args }),
 });
 
-/** Splits the text into data lines; blank lines and comments are dropped. */
-export function readLines(text: string): TextLines {
-  const data: DataLine[] = [];
-  const errors: Diagnostic[] = [];
-  let firstLine: number | undefined;
+export const tooManyNodes = (line: number, count: number): Diagnostic =>
+  textCpError(line, "tooManyNodes", { count, max: MAX_NODES });
 
+export const shortToken = (token: string): string =>
+  token.length > MAX_TOKEN_SHOWN
+    ? `${token.slice(0, MAX_TOKEN_SHOWN)}…`
+    : token;
+
+/** Splits the text into data lines; blank lines and comments are dropped. */
+export function splitLines(text: string): RawLine[] {
+  const lines: RawLine[] = [];
   for (const [index, raw] of text.split(/\r\n|\r|\n/).entries()) {
     const line = index + 1;
     const content = raw.trim();
     if (content === "" || content.startsWith("#") || content.startsWith("//")) {
       continue;
     }
-    firstLine ??= line;
-    const read = readLine(line, content.split(/\s+/));
+    lines.push({ line, tokens: content.split(/\s+/) });
+  }
+  return lines;
+}
+
+/** Reads lines whose nodes are numbers. */
+export function readLines(lines: readonly RawLine[]): TextLines {
+  const data: DataLine[] = [];
+  const errors: Diagnostic[] = [];
+  for (const { line, tokens } of lines) {
+    const read = readLine(line, tokens);
     if ("values" in read) data.push(read);
     else errors.push(read);
   }
-  return { data, firstLine, errors };
+  return { data, firstLine: lines[0]?.line, errors };
 }
 
 function readLine(
@@ -74,11 +95,7 @@ function readLine(
   for (const token of tokens) {
     const value = parseNumber(token);
     if (value === undefined) {
-      const shown =
-        token.length > MAX_TOKEN_SHOWN
-          ? `${token.slice(0, MAX_TOKEN_SHOWN)}…`
-          : token;
-      return textCpError(line, "notANumber", { token: shown });
+      return textCpError(line, "notANumber", { token: shortToken(token) });
     }
     numbers.push(value);
   }
