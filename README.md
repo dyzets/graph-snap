@@ -93,3 +93,7 @@ Before the first `npm run e2e`, install the browsers with `npx playwright instal
 - **Speed.** CI fails if the main JS is over 300 KB gzip or if the first page load (Largest Contentful Paint, simulated 4G) takes more than 2 seconds.
 
 CI runs all of this on every pull request, and deploys to GitHub Pages only when everything on `main` is green.
+
+## License
+
+[MIT](LICENSE). The bundled fonts, Inter and JetBrains Mono, keep their own license, the [SIL Open Font License](src/ui/fonts/). The license texts of everything the site contains are deployed with it, under `licenses/`.
