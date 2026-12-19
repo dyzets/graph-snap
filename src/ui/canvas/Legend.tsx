@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 import { useStore } from "zustand";
 import { t } from "../../i18n/index.ts";
 import type { CanvasSession } from "../editor-session.ts";
+import { componentStyle } from "./component-colors.ts";
 
 /** Explains the markers of a run while one is shown (spec 3.3). Can be folded away. */
 export function Legend({
@@ -68,8 +69,15 @@ export function Legend({
         </Entry>
         {components && (
           <Entry text={t("legend.component")}>
-            <circle cx="-7" r="6" fill="var(--blue)" />
-            <circle cx="7" r="6" fill="var(--component-1)" />
+            {[0, 1].map((index) => (
+              <g
+                key={index}
+                className="component"
+                style={componentStyle(index)}
+              >
+                <circle cx={index * 14 - 7} r="6" fill="var(--finished)" />
+              </g>
+            ))}
           </Entry>
         )}
       </ul>
