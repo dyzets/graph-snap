@@ -1,5 +1,6 @@
 import { useStore } from "zustand";
-import { algorithms } from "../../algorithms/registry.ts";
+import { categoryName } from "../../algorithms/categories.ts";
+import { algorithmGroups } from "../../algorithms/registry.ts";
 import { runProblem } from "../../algorithms/requirements.ts";
 import type { I18nMessage } from "../../core/i18n-key.ts";
 import { nodeLabel } from "../../core/node-label.ts";
@@ -91,10 +92,17 @@ function RunControls({ session }: { readonly session: EditorSession }) {
               player.pickAlgorithm(event.currentTarget.value);
             }}
           >
-            {algorithms.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {translate({ msg: name })}
-              </option>
+            {algorithmGroups().map(({ category, algorithms }) => (
+              <optgroup
+                key={category}
+                label={translate({ msg: categoryName(category) })}
+              >
+                {algorithms.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {translate({ msg: name })}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>

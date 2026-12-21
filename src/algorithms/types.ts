@@ -1,5 +1,6 @@
 import type { EdgeId, Graph, NodeId } from "../core/graph.ts";
 import type { I18nKey, I18nMessage } from "../core/i18n-key.ts";
+import type { AlgoCategory } from "./categories.ts";
 
 // The contract between algorithms, the worker and the player (spec 4.3). All of it is plain
 // data, apart from run(), which stays in the worker (D3).
@@ -90,6 +91,8 @@ export interface ParamSpec<P> {
 export interface Algorithm<P> {
   readonly id: string;
   readonly name: I18nKey;
+  /** Its group in the picker (D81). */
+  readonly category: AlgoCategory;
   /** One element per line. */
   readonly pseudocode: readonly I18nKey[];
   readonly requires: {

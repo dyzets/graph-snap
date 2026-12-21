@@ -24,6 +24,7 @@ const LINE = {
 export const bridges: Algorithm<ParamValues> = {
   id: "bridges",
   name: "algo.bridges.name",
+  category: "connectivity",
   pseudocode: [
     "algo.bridges.code.enter",
     "algo.bridges.code.edges",

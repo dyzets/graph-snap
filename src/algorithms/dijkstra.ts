@@ -31,6 +31,7 @@ const LINE = {
 export const dijkstra: Algorithm<DijkstraParams> = {
   id: "dijkstra",
   name: "algo.dijkstra.name",
+  category: "shortestPath",
   pseudocode: [
     "algo.dijkstra.code.init",
     "algo.dijkstra.code.loop",

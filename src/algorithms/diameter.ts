@@ -17,6 +17,7 @@ const LINE = { start: 0, take: 1, a: 2, b: 3, path: 4 };
 export const diameter: Algorithm<ParamValues> = {
   id: "diameter",
   name: "algo.diameter.name",
+  category: "tree",
   pseudocode: [
     "algo.diameter.code.start",
     "algo.diameter.code.take",

@@ -31,6 +31,7 @@ const LINE = {
 export const hld: Algorithm<HldParams> = {
   id: "hld",
   name: "algo.hld.name",
+  category: "tree",
   pseudocode: [
     "algo.hld.code.size",
     "algo.hld.code.enter",

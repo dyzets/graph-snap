@@ -17,6 +17,7 @@ const LINE = { enter: 0, edges: 1, used: 2, tree: 3, other: 4, leave: 5 };
 export const dfs: Algorithm<DfsParams> = {
   id: "dfs",
   name: "algo.dfs.name",
+  category: "traversal",
   pseudocode: [
     "algo.dfs.code.enter",
     "algo.dfs.code.edges",

@@ -88,3 +88,27 @@ test("a graph that is not a tree disables Run with the reason", async ({
   await paste(page, "3 2\n1 2\n2 3");
   await expect(run(page)).toBeEnabled();
 });
+
+test("the picker groups algorithms by category (D81)", async ({ page }) => {
+  const groups = algorithm(page).locator("optgroup");
+  await expect(groups).toHaveCount(6);
+  expect(
+    await groups.evaluateAll((all) => all.map((g) => g.getAttribute("label"))),
+  ).toEqual([
+    en.algo.category.traversal,
+    en.algo.category.shortestPath,
+    en.algo.category.order,
+    en.algo.category.connectivity,
+    en.algo.category.spanningTree,
+    en.algo.category.tree,
+  ]);
+  await expect(groups.last().locator("option")).toHaveText([
+    en.algo.eulerTour.name,
+    en.algo.eulerTourN.name,
+    en.algo.lca.name,
+    en.algo.diameter.name,
+    en.algo.centroid.name,
+    en.algo.centroidDecomposition.name,
+    en.algo.hld.name,
+  ]);
+});
