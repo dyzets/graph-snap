@@ -31,6 +31,81 @@ it.each<[string, typeof bfs.requires, GraphSpec, string | undefined]>([
     { ...negative, edges: [[0, 1, 0]] },
     undefined,
   ],
+  ["tree, one node", { tree: true }, { n: 1 }, undefined],
+  [
+    "tree, path",
+    { tree: true },
+    {
+      n: 3,
+      edges: [
+        [0, 1],
+        [2, 1],
+      ],
+    },
+    undefined,
+  ],
+  [
+    "tree on a directed graph (D70)",
+    { tree: true },
+    { n: 2, directed: true, edges: [[0, 1]] },
+    "algo.problem.needsUndirected",
+  ],
+  [
+    "tree, disconnected",
+    { tree: true },
+    { n: 3, edges: [[0, 1]] },
+    "algo.problem.treeDisconnected",
+  ],
+  [
+    "tree, n − 1 edges but a cycle and an isolated node",
+    { tree: true },
+    {
+      n: 4,
+      edges: [
+        [0, 1],
+        [1, 2],
+        [2, 0],
+      ],
+    },
+    "algo.problem.treeDisconnected",
+  ],
+  [
+    "tree, cycle",
+    { tree: true },
+    {
+      n: 3,
+      edges: [
+        [0, 1],
+        [1, 2],
+        [2, 0],
+      ],
+    },
+    "algo.problem.treeCycle",
+  ],
+  [
+    "tree, self-loop",
+    { tree: true },
+    { n: 1, edges: [[0, 0]] },
+    "algo.problem.treeCycle",
+  ],
+  [
+    "tree, multi-edge",
+    { tree: true },
+    {
+      n: 2,
+      edges: [
+        [0, 1],
+        [1, 0],
+      ],
+    },
+    "algo.problem.treeCycle",
+  ],
+  [
+    "tree with a negative edge",
+    { tree: true, nonNegative: true },
+    { n: 2, weighted: true, edges: [[0, 1, -1]] },
+    "algo.problem.negative",
+  ],
 ])("%s", (_, requires, graph, expected) => {
   const problem = runProblem(buildGraph(graph), { ...bfs, requires });
   expect(problem).toBe(expected);

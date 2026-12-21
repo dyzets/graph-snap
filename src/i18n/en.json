@@ -403,6 +403,8 @@
       "noNodes": "The graph has no nodes yet.",
       "needsDirected": "This algorithm needs a directed graph. Turn on Directed.",
       "needsUndirected": "This algorithm needs an undirected graph. Turn off Directed.",
+      "treeDisconnected": "This algorithm needs a tree, but the graph is not connected.",
+      "treeCycle": "This algorithm needs a tree, but the graph has a cycle.",
       "negative": "There is a negative edge. Bellman–Ford will be available in a later version."
     },
     "dfs": {
@@ -595,6 +597,6 @@
     "selected": "Chosen edge · thick",
     "reached": "Reached node · dark outline",
     "rejected": "Rejected edge · dotted",
-    "component": "Component · own color and name"
+    "component": "Group (component, chain, level) · own color and name"
   }
 }
