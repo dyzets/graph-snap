@@ -110,6 +110,21 @@ describe("stateOfResult", () => {
     expect(stateOfResult({ summary })).toStrictEqual(INITIAL_STATE);
   });
 
+  it("shows bridges as chosen and cut vertices as finished (D80)", () => {
+    const state = stateOfResult({
+      summary: { msg: "done" },
+      bridges: [3, 1],
+      cutVertices: [2],
+    });
+    expect(state.edges).toEqual(
+      new Map([
+        [3, "selected"],
+        [1, "selected"],
+      ]),
+    );
+    expect(state.finished).toEqual(new Set([2]));
+  });
+
   it("shows a path rather than a tree", () => {
     const summary = { msg: "done" };
     const { edges } = stateOfResult({ summary, path: [7], treeEdges: [7, 8] });

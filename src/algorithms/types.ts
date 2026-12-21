@@ -72,6 +72,10 @@ export interface AlgoResult {
    * centroids. Unlike `order` it puts no labels on the canvas (D72).
    */
   readonly sequence?: readonly NodeId[];
+  /** Bridges, in edge order (D80). */
+  readonly bridges?: readonly EdgeId[];
+  /** Cut vertices, by index (D80). */
+  readonly cutVertices?: readonly NodeId[];
 }
 
 /** One input the user picks before a run. Every v1 parameter is a node. */

@@ -51,18 +51,23 @@ export function stateOfResult({
   dist = [],
   order = [],
   groups = [],
+  bridges = [],
+  cutVertices = [],
 }: AlgoResult): PlayerState {
   return {
     ...INITIAL_STATE,
-    edges: new Map((path ?? cycle ?? treeEdges).map((e) => [e, "selected"])),
+    edges: new Map(
+      [...(path ?? cycle ?? treeEdges), ...bridges].map((e) => [e, "selected"]),
+    ),
     labels: new Map([
       ...dist.flatMap((d, v): [NodeId, string][] =>
         d === null ? [] : [[v, showNumber(d)]],
       ),
       ...order.map((v, i): [NodeId, string] => [v, String(i + 1)]),
     ]),
-    // Nodes show their component once they are finished.
-    finished: new Set(groups.keys()),
+    // Nodes show their component once they are finished; cut vertices are the finished
+    // ones of their algorithm (D80).
+    finished: new Set([...groups.keys(), ...cutVertices]),
     groups: new Map(groups.entries()),
   };
 }
