@@ -24,6 +24,7 @@ interface NodeSet {
 export const kruskal: Algorithm<ParamValues> = {
   id: "kruskal",
   name: "algo.kruskal.name",
+  category: "spanningTree",
   pseudocode: [
     "algo.kruskal.code.init",
     "algo.kruskal.code.sort",

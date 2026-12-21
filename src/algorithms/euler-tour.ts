@@ -16,6 +16,7 @@ const LINE = { enter: 0, down: 2, up: 3 };
 export const eulerTour: Algorithm<EulerTourParams> = {
   id: "euler-tour",
   name: "algo.eulerTour.name",
+  category: "tree",
   pseudocode: [
     "algo.eulerTour.code.enter",
     "algo.eulerTour.code.children",

@@ -22,6 +22,7 @@ interface Part {
 export const centroidDecomposition: Algorithm<ParamValues> = {
   id: "centroid-decomposition",
   name: "algo.centroidDecomposition.name",
+  category: "tree",
   pseudocode: [
     "algo.centroidDecomposition.code.init",
     "algo.centroidDecomposition.code.part",

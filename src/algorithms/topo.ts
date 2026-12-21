@@ -21,6 +21,7 @@ const LINE = {
 export const topo: Algorithm<ParamValues> = {
   id: "topo",
   name: "algo.topo.name",
+  category: "order",
   pseudocode: [
     "algo.topo.code.count",
     "algo.topo.code.start",

@@ -738,6 +738,14 @@
         "upRoot": "Back in the root {{u}} from {{v}}. low[{{v}}] = {{low}} ≥ num[{{u}}] = {{num}}, but a root is a cut vertex only with two or more children."
       },
       "summary": "All nodes are done. Bridges: {{bridges}}. Cut vertices: {{cuts}}."
+    },
+    "category": {
+      "traversal": "Traversals",
+      "shortestPath": "Shortest paths",
+      "order": "DAG & order",
+      "connectivity": "Connectivity",
+      "spanningTree": "Spanning trees",
+      "tree": "Trees"
     }
   },
   "player": {

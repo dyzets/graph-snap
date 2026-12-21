@@ -30,6 +30,7 @@ interface HeapEdge {
 export const prim: Algorithm<PrimParams> = {
   id: "prim",
   name: "algo.prim.name",
+  category: "spanningTree",
   pseudocode: [
     "algo.prim.code.init",
     "algo.prim.code.loop",

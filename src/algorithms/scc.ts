@@ -27,6 +27,7 @@ interface Call {
 export const scc: Algorithm<ParamValues> = {
   id: "scc",
   name: "algo.scc.name",
+  category: "connectivity",
   pseudocode: [
     "algo.scc.code.all",
     "algo.scc.code.enter",

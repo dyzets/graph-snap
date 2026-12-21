@@ -35,6 +35,7 @@ const UP_TABLES: readonly I18nKey[] = Array.from(
 export const lca: Algorithm<LcaParams> = {
   id: "lca",
   name: "algo.lca.name",
+  category: "tree",
   pseudocode: [
     "algo.lca.code.init",
     "algo.lca.code.take",

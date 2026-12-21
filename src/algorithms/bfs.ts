@@ -20,6 +20,7 @@ const LINE = {
 export const bfs: Algorithm<BfsParams> = {
   id: "bfs",
   name: "algo.bfs.name",
+  category: "traversal",
   pseudocode: [
     "algo.bfs.code.init",
     "algo.bfs.code.loop",

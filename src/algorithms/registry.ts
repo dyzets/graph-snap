@@ -1,3 +1,4 @@
+import { type AlgoCategory, CATEGORIES } from "./categories.ts";
 import { bfs } from "./bfs.ts";
 import { bridges } from "./bridges.ts";
 import { centroid } from "./centroid.ts";
@@ -33,3 +34,16 @@ export const algorithms: readonly AnyAlgorithm[] = [
   hld,
   bridges,
 ];
+
+/** The picker's groups: categories in their order, without empty ones (D81). */
+export function algorithmGroups(): readonly {
+  readonly category: AlgoCategory;
+  readonly algorithms: readonly AnyAlgorithm[];
+}[] {
+  return CATEGORIES.map((category) => ({
+    category,
+    algorithms: algorithms.filter(
+      (algorithm) => algorithm.category === category,
+    ),
+  })).filter((group) => group.algorithms.length > 0);
+}

@@ -14,6 +14,7 @@ const LINE = { size: 0, part: 1, pick: 2 };
 export const centroid: Algorithm<ParamValues> = {
   id: "centroid",
   name: "algo.centroid.name",
+  category: "tree",
   pseudocode: [
     "algo.centroid.code.size",
     "algo.centroid.code.part",
