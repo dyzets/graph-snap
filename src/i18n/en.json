@@ -391,7 +391,9 @@
         "10": "up¹⁰[]"
       },
       "distFirst": "dist from 0",
-      "distSecond": "dist from a"
+      "distSecond": "dist from a",
+      "size": "size[]",
+      "maxPart": "maxPart[]"
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
@@ -644,6 +646,21 @@
         "b": "The second sweep is done. The farthest node from {{a}} is b = {{b}}, at {{d}}."
       },
       "summary": "A longest path runs from {{a}} to {{b}}: length {{d}}, over {{edges}} edges."
+    },
+    "centroid": {
+      "name": "Centroid",
+      "code": {
+        "size": "size[v] ← 1 + sizes of its children, in post-order",
+        "part": "maxPart[v] ← max(n − size[v], largest child size)",
+        "pick": "centroids: every v with maxPart[v] ≤ n / 2"
+      },
+      "step": {
+        "leaf": "{{v}} is a leaf: its subtree is itself, size 1.",
+        "size": "{{v}} has {{children}} children: its subtree has {{size}} nodes.",
+        "part": "Removing {{v}} leaves {{above}} nodes above it and at most {{below}} in one child's subtree: the largest part is {{part}}."
+      },
+      "summary": "{{a}} is the centroid: no part left after removing it has more than {{half}} nodes.",
+      "summaryTwo": "{{a}} and {{b}} are both centroids, joined by an edge: no part left after removing either has more than {{half}} nodes."
     }
   },
   "player": {

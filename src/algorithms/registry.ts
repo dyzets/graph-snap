@@ -1,4 +1,5 @@
 import { bfs } from "./bfs.ts";
+import { centroid } from "./centroid.ts";
 import { dfs } from "./dfs.ts";
 import { diameter } from "./diameter.ts";
 import { eulerTour } from "./euler-tour.ts";
@@ -24,4 +25,5 @@ export const algorithms: readonly AnyAlgorithm[] = [
   eulerTourN,
   lca,
   diameter,
+  centroid,
 ];
