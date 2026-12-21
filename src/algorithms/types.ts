@@ -67,6 +67,11 @@ export interface AlgoResult {
   /** Total weight of the MST. */
   readonly total?: number;
   readonly warnings?: readonly I18nKey[];
+  /**
+   * Nodes in a list that is not a numbering, repeats allowed: an Euler tour, a base array,
+   * centroids. Unlike `order` it puts no labels on the canvas (D72).
+   */
+  readonly sequence?: readonly NodeId[];
 }
 
 /** One input the user picks before a run. Every v1 parameter is a node. */
@@ -88,6 +93,8 @@ export interface Algorithm<P> {
     readonly directed?: boolean;
     readonly weighted?: boolean;
     readonly nonNegative?: boolean;
+    /** Undirected, connected, with n − 1 edges (D70). */
+    readonly tree?: true;
   };
   readonly params: readonly ParamSpec<P>[];
   /** Pure: the same input gives the same events. Must not change or keep the graph. */
