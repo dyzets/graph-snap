@@ -362,7 +362,8 @@
       "condensation": "Edges between components",
       "sets": "Sets, newest first",
       "tour": "Tour so far, last 50",
-      "preorder": "Order so far, last 50"
+      "preorder": "Order so far, last 50",
+      "parts": "Parts to split, by smallest node"
     },
     "table": {
       "d": "d[]",
@@ -393,7 +394,9 @@
       "distFirst": "dist from 0",
       "distSecond": "dist from a",
       "size": "size[]",
-      "maxPart": "maxPart[]"
+      "maxPart": "maxPart[]",
+      "level": "level[]",
+      "cpar": "centroid above"
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
@@ -405,7 +408,8 @@
       "cycle": "Its ends are already connected, so it would close a cycle.",
       "selfLoop": "A self-loop cannot be in a tree.",
       "removed": "Removed: the node it starts from is already in the order.",
-      "component": "It leads to another component."
+      "component": "It leads to another component.",
+      "centroidRemoved": "Cut: one of its ends was chosen as a centroid and removed."
     },
     "bfs": {
       "name": "BFS",
@@ -661,6 +665,22 @@
       },
       "summary": "{{a}} is the centroid: no part left after removing it has more than {{half}} nodes.",
       "summaryTwo": "{{a}} and {{b}} are both centroids, joined by an edge: no part left after removing either has more than {{half}} nodes."
+    },
+    "centroidDecomposition": {
+      "name": "Centroid decomposition",
+      "code": {
+        "init": "queue ← [the whole tree, level 0]",
+        "part": "take a part; size[] of its nodes, rooted at its smallest node",
+        "walk": "c ← root; while a child of c holds more than half: c ← that child",
+        "choose": "c is the centroid: level[c] ← level; remove c; queue each part left"
+      },
+      "step": {
+        "start": "The whole tree of {{n}} nodes is the first part, at level 0.",
+        "part": "Take the part of {{root}}: {{size}} nodes at level {{level}}. Count subtree sizes from {{root}}.",
+        "walk": "The subtree of {{to}} has {{size}} of the {{total}} nodes, more than half. Move from {{from}} to {{to}}.",
+        "choose": "No child of {{c}} holds more than half: {{c}} is the centroid, at level {{level}}. Remove it; {{parts}} parts are left."
+      },
+      "summary": "Every node is a centroid of its part. The centroid tree has depth {{depth}} for {{n}} nodes."
     }
   },
   "player": {
