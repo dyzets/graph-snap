@@ -42,9 +42,10 @@ function* run(
 
   /** Writes v into the tour, and the events every step ends with. */
   function* append(v: NodeId): Generator<StepEvent, void> {
+    tour.push(v);
+    // Places count from 1 (D71).
     first[v] ??= tour.length;
     last[v] = tour.length;
-    tour.push(v);
     yield { t: "visit", v };
     yield { t: "table", name: "algo.table.first", values: [...first] };
     yield { t: "table", name: "algo.table.last", values: [...last] };
@@ -58,7 +59,7 @@ function* run(
     args: { root: label(root) },
   };
   yield { t: "line", n: LINE.enter };
-  yield { t: "setLabel", v: root, text: "0/" };
+  yield { t: "setLabel", v: root, text: "1/" };
   yield* append(root);
 
   /** `next` is the place in the node's children to go on from. */
@@ -76,11 +77,11 @@ function* run(
       yield {
         t: "step",
         msg: "algo.eulerTour.step.down",
-        args: { u: label(u), v: label(to), at: tour.length },
+        args: { u: label(u), v: label(to), at: tour.length + 1 },
       };
       yield { t: "line", n: LINE.down };
       yield { t: "select", e };
-      yield { t: "setLabel", v: to, text: `${String(tour.length)}/` };
+      yield { t: "setLabel", v: to, text: `${String(tour.length + 1)}/` };
       yield* append(to);
       continue;
     }
@@ -92,7 +93,7 @@ function* run(
     yield {
       t: "step",
       msg: "algo.eulerTour.step.up",
-      args: { u: label(parent), v: label(u), at: tour.length },
+      args: { u: label(parent), v: label(u), at: tour.length + 1 },
     };
     yield { t: "line", n: LINE.up };
     yield { t: "examine", e, from: u, to: parent };

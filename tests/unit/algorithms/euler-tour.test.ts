@@ -23,10 +23,10 @@ describe("euler tour (2n − 1)", () => {
       new Map(eventsOf(run, "setLabel").map(({ v, text }) => [v, text])),
     ).toEqual(
       new Map([
-        [0, "0/6"],
-        [1, "1/3"],
-        [2, "5/5"],
-        [3, "2/2"],
+        [0, "1/7"],
+        [1, "2/4"],
+        [2, "6/6"],
+        [3, "3/3"],
       ]),
     );
     // One step to start, one per edge down and up, and the summary.
@@ -40,13 +40,13 @@ describe("euler tour (2n − 1)", () => {
   it("starts from any root, by labels in the messages", () => {
     const run = collect(eulerTour.run(graph, { root: 3 }));
     expect(run.result.sequence).toEqual([3, 1, 0, 2, 0, 1, 3]);
-    expect(eventsOf(run, "step")[1]?.args).toEqual({ u: "3", v: "1", at: 1 });
+    expect(eventsOf(run, "step")[1]?.args).toEqual({ u: "3", v: "1", at: 2 });
   });
 
   it("is one entry on a single node", () => {
     const run = collect(eulerTour.run(buildGraph({ n: 1 }), { root: 0 }));
     expect(run.result.sequence).toEqual([0]);
-    expect(eventsOf(run, "setLabel").at(-1)?.text).toBe("0/0");
+    expect(eventsOf(run, "setLabel").at(-1)?.text).toBe("1/1");
   });
 
   it("shows only the end of a long tour (D72)", () => {

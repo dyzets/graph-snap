@@ -18,16 +18,16 @@ describe("euler tour (n)", () => {
   it("gives the preorder with tin and tout", () => {
     const run = collect(eulerTourN.run(graph, { root: 0 }));
     expect(run.result.sequence).toEqual([0, 1, 3, 2]);
-    expect(lastTable(run, "algo.table.tin")).toEqual([0, 1, 3, 2]);
-    expect(lastTable(run, "algo.table.tout")).toEqual([3, 2, 3, 2]);
+    expect(lastTable(run, "algo.table.tin")).toEqual([1, 2, 4, 3]);
+    expect(lastTable(run, "algo.table.tout")).toEqual([4, 3, 4, 3]);
     expect(
       new Map(eventsOf(run, "setLabel").map(({ v, text }) => [v, text])),
     ).toEqual(
       new Map([
-        [0, "0/3"],
-        [1, "1/2"],
-        [2, "3/3"],
-        [3, "2/2"],
+        [0, "1/4"],
+        [1, "2/3"],
+        [2, "4/4"],
+        [3, "3/3"],
       ]),
     );
     // One step per node entered and left, and the summary.
@@ -38,6 +38,6 @@ describe("euler tour (n)", () => {
   it("is one place on a single node", () => {
     const run = collect(eulerTourN.run(buildGraph({ n: 1 }), { root: 0 }));
     expect(run.result.sequence).toEqual([0]);
-    expect(eventsOf(run, "setLabel").at(-1)?.text).toBe("0/0");
+    expect(eventsOf(run, "setLabel").at(-1)?.text).toBe("1/1");
   });
 });

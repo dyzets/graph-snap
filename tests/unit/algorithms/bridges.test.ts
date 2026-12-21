@@ -29,8 +29,8 @@ describe("bridges and cut vertices", () => {
     const labels = new Map(
       events.flatMap((e) => (e.t === "setLabel" ? [[e.v, e.text]] : [])),
     );
-    expect(labels.get(3)).toBe("3/3");
-    expect(labels.get(5)).toBe("5/3");
+    expect(labels.get(3)).toBe("4/4");
+    expect(labels.get(5)).toBe("6/4");
   });
 
   it("never takes a parallel edge for a bridge", () => {

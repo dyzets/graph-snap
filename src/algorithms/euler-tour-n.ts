@@ -47,9 +47,10 @@ function* run(
 
   /** The step of entering v, by the edge e from its parent unless v is the root. */
   function* enter(v: NodeId, e?: EdgeId): Generator<StepEvent, void> {
+    order.push(v);
+    // Places count from 1 (D71).
     const at = order.length;
     tin[v] = at;
-    order.push(v);
     const p = parent[v];
     if (e === undefined || p === undefined) {
       yield {
@@ -84,7 +85,7 @@ function* run(
     }
 
     stack.pop();
-    const last = order.length - 1;
+    const last = order.length;
     tout[v] = last;
     yield {
       t: "step",

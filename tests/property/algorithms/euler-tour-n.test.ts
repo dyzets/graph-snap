@@ -22,12 +22,13 @@ function check(graph: Graph, root: NodeId): void {
   const tin = lastTable(run, "algo.table.tin");
   const tout = lastTable(run, "algo.table.tout");
   for (let v = 0; v < n; v++) {
-    expect(order[Number(tin[v])]).toBe(v);
+    // Places count from 1 (D71).
+    expect(order[Number(tin[v]) - 1]).toBe(v);
     const subtree = [...graph.nodes.keys()].filter((w) =>
       isAncestor(parent, v, w),
     );
     const places = order
-      .slice(Number(tin[v]), Number(tout[v]) + 1)
+      .slice(Number(tin[v]) - 1, Number(tout[v]))
       .sort((a, b) => a - b);
     expect(places).toEqual(subtree);
   }

@@ -114,8 +114,9 @@ function* run(
     // Chains are numbered in the order their heads are entered.
     const chain = item.chain ?? chains++;
     head[x] = top;
-    pos[x] = base.length;
     base.push(x);
+    // Positions count from 1 (D71).
+    pos[x] = base.length;
     chainOf[x] = chain;
 
     const e = parentEdge[x];
@@ -132,7 +133,7 @@ function* run(
           p: label(p),
           x: label(x),
           top: label(top),
-          pos: base.length - 1,
+          pos: base.length,
         },
       };
       yield { t: "line", n: LINE.heavy };
@@ -141,7 +142,7 @@ function* run(
       yield {
         t: "step",
         msg: "algo.hld.step.light",
-        args: { p: label(p), x: label(x), pos: base.length - 1 },
+        args: { p: label(p), x: label(x), pos: base.length },
       };
       yield { t: "line", n: LINE.light };
       yield { t: "reject", e, why: "algo.reject.light" };
@@ -149,7 +150,7 @@ function* run(
     yield { t: "visit", v: x };
     yield { t: "finish", v: x };
     yield { t: "group", v: x, group: chain };
-    yield { t: "setLabel", v: x, text: String(base.length - 1) };
+    yield { t: "setLabel", v: x, text: String(base.length) };
     yield* tablesNow();
     yield { t: "ds", name: "algo.ds.base", items: lastItems(base.map(label)) };
 
