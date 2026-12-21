@@ -389,7 +389,9 @@
         "8": "up⁸[]",
         "9": "up⁹[]",
         "10": "up¹⁰[]"
-      }
+      },
+      "distFirst": "dist from 0",
+      "distSecond": "dist from a"
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
@@ -625,6 +627,23 @@
         "found": "{{a}} and {{b}} are just below the meeting point, so their parent {{x}} is the LCA."
       },
       "summary": "The LCA of {{u}} and {{v}} is {{x}}. The path between them has {{edges}} edges."
+    },
+    "diameter": {
+      "name": "Tree diameter",
+      "code": {
+        "start": "sweep(s): dist[s] ← 0; queue ← [s]",
+        "take": "  take x; each new neighbor y: dist[y] ← dist[x] + w; add y",
+        "a": "a ← the farthest node from node 0",
+        "b": "b ← the farthest node from a",
+        "path": "the path from a to b is a longest path"
+      },
+      "step": {
+        "start": "Start a sweep at {{s}}: its distance is 0.",
+        "take": "Take {{x}}, at distance {{d}}. Its new neighbors are reached through it.",
+        "a": "The first sweep is done. The farthest node is a = {{a}}, at {{d}}: it ends a longest path.",
+        "b": "The second sweep is done. The farthest node from {{a}} is b = {{b}}, at {{d}}."
+      },
+      "summary": "A longest path runs from {{a}} to {{b}}: length {{d}}, over {{edges}} edges."
     }
   },
   "player": {
