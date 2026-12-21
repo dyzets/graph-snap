@@ -4,6 +4,7 @@ import { eulerTour } from "./euler-tour.ts";
 import { eulerTourN } from "./euler-tour-n.ts";
 import { dijkstra } from "./dijkstra.ts";
 import { kruskal } from "./kruskal.ts";
+import { lca } from "./lca.ts";
 import { prim } from "./prim.ts";
 import { scc } from "./scc.ts";
 import { topo } from "./topo.ts";
@@ -20,4 +21,5 @@ export const algorithms: readonly AnyAlgorithm[] = [
   scc,
   eulerTour,
   eulerTourN,
+  lca,
 ];
