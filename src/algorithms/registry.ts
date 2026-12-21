@@ -1,5 +1,6 @@
 import { bfs } from "./bfs.ts";
 import { dfs } from "./dfs.ts";
+import { diameter } from "./diameter.ts";
 import { eulerTour } from "./euler-tour.ts";
 import { eulerTourN } from "./euler-tour-n.ts";
 import { dijkstra } from "./dijkstra.ts";
@@ -22,4 +23,5 @@ export const algorithms: readonly AnyAlgorithm[] = [
   eulerTour,
   eulerTourN,
   lca,
+  diameter,
 ];
