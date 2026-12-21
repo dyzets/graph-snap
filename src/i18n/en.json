@@ -345,7 +345,8 @@
     "param": {
       "source": "Source",
       "start": "Start",
-      "target": "Target"
+      "target": "Target",
+      "root": "Root"
     },
     "ds": {
       "queue": "Queue",
@@ -357,7 +358,8 @@
       "order": "Order so far",
       "components": "Components",
       "condensation": "Edges between components",
-      "sets": "Sets, newest first"
+      "sets": "Sets, newest first",
+      "tour": "Tour so far, last 50"
     },
     "table": {
       "d": "d[]",
@@ -366,7 +368,9 @@
       "dist": "dist[]",
       "inDegree": "indeg[]",
       "num": "num[]",
-      "low": "low[]"
+      "low": "low[]",
+      "first": "first[]",
+      "last": "last[]"
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
@@ -546,6 +550,21 @@
         "pop": "low[{{u}}] = num[{{u}}] = {{num}}, so no way leads further back. Pop down to {{u}}: component {{c}}."
       },
       "summary": "All nodes are done. Strongly connected components: {{count}}."
+    },
+    "eulerTour": {
+      "name": "Euler tour (2n − 1)",
+      "code": {
+        "enter": "tour(u): append u",
+        "children": "  for each child v of u:",
+        "down": "    tour(v)",
+        "up": "    append u again"
+      },
+      "step": {
+        "start": "Start at the root {{root}}: it is the first entry of the tour.",
+        "down": "Go down from {{u}} to its child {{v}}. Append {{v}} at place {{at}}.",
+        "up": "{{v}} has no children left. Go back up to {{u}} and append {{u}} again, at place {{at}}."
+      },
+      "summary": "The tour from {{root}} has {{length}} entries, 2n − 1, and ends at the root."
     }
   },
   "player": {

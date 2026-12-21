@@ -1,5 +1,6 @@
 import { bfs } from "./bfs.ts";
 import { dfs } from "./dfs.ts";
+import { eulerTour } from "./euler-tour.ts";
 import { dijkstra } from "./dijkstra.ts";
 import { kruskal } from "./kruskal.ts";
 import { prim } from "./prim.ts";
@@ -16,4 +17,5 @@ export const algorithms: readonly AnyAlgorithm[] = [
   prim,
   topo,
   scc,
+  eulerTour,
 ];

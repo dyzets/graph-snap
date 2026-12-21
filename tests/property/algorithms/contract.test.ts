@@ -16,6 +16,7 @@ import {
   type Run,
 } from "../../support/algorithm-run.ts";
 import { graphArb } from "../../support/arbitraries.ts";
+import { treeArb } from "../../support/trees.ts";
 
 const withoutNegative = (graph: Graph): Graph => ({
   ...graph,
@@ -29,10 +30,15 @@ const withoutNegative = (graph: Graph): Graph => ({
 
 /** A graph the algorithm accepts, with a node for every parameter. */
 function inputArb({
-  requires: { directed, nonNegative = false },
+  requires: { directed, nonNegative = false, tree },
   params,
 }: AnyAlgorithm): fc.Arbitrary<[Graph, ParamValues]> {
-  return graphArb(directed === undefined ? {} : { directed })
+  // Any other graph would be refused before the run (D70).
+  const graphs =
+    tree === true
+      ? treeArb()
+      : graphArb(directed === undefined ? {} : { directed });
+  return graphs
     .filter((graph) => graph.nodes.size > 0)
     .map((graph) =>
       nonNegative && graph.weighted ? withoutNegative(graph) : graph,
