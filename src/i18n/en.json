@@ -346,7 +346,9 @@
       "source": "Source",
       "start": "Start",
       "target": "Target",
-      "root": "Root"
+      "root": "Root",
+      "u": "Node u",
+      "v": "Node v"
     },
     "ds": {
       "queue": "Queue",
@@ -373,7 +375,21 @@
       "first": "first[]",
       "last": "last[]",
       "tin": "tin[]",
-      "tout": "tout[]"
+      "tout": "tout[]",
+      "depth": "depth[]",
+      "up": {
+        "0": "up⁰[]",
+        "1": "up¹[]",
+        "2": "up²[]",
+        "3": "up³[]",
+        "4": "up⁴[]",
+        "5": "up⁵[]",
+        "6": "up⁶[]",
+        "7": "up⁷[]",
+        "8": "up⁸[]",
+        "9": "up⁹[]",
+        "10": "up¹⁰[]"
+      }
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
@@ -582,6 +598,33 @@
         "leave": "The subtree of {{v}} is done: it fills places {{tin}} to {{tout}}, so tout = {{tout}}."
       },
       "summary": "Every node has its place. The subtree of a node v is exactly places tin[v] to tout[v], {{n}} places from the root {{root}}."
+    },
+    "lca": {
+      "name": "LCA (binary lifting)",
+      "code": {
+        "init": "depth[root] ← 0; up⁰[root] ← root; queue ← [root]",
+        "take": "take x; each child c: depth[c] ← depth[x] + 1; up⁰[c] ← x",
+        "level": "for k ← 1 .. LOG − 1: upᵏ[x] ← upᵏ⁻¹[upᵏ⁻¹[x]]",
+        "swap": "if depth[u] < depth[v]: swap u, v",
+        "lift": "lift u by depth[u] − depth[v], one set bit at a time",
+        "same": "if u = v: return u",
+        "both": "for k ← LOG − 1 down to 0: if upᵏ[u] ≠ upᵏ[v]: u ← upᵏ[u]; v ← upᵏ[v]",
+        "found": "return up⁰[u]"
+      },
+      "step": {
+        "start": "Start the BFS at the root {{root}}: its depth is 0, and it is its own parent.",
+        "take": "Take {{x}} from the queue. Its children get depth {{d}}, and {{x}} as their parent up⁰.",
+        "leaf": "Take {{x}} from the queue. It has no children.",
+        "level": "Fill up^{{k}}: a jump of {{jump}} is two jumps of {{half}}.",
+        "query": "Query: {{u}} has depth {{du}}, {{v}} has depth {{dv}}. {{u}} is not higher, so it climbs first.",
+        "swap": "Query: {{u}} has depth {{du}}, {{v}} has depth {{dv}}. Swap them, so that the deeper one climbs first.",
+        "lift": "The depths differ by {{diff}}. Jump {{jump}} up, from {{from}} to {{to}}.",
+        "same": "Both are now at {{x}}, so {{x}} is the LCA.",
+        "both": "Jumps of {{jump}} lead to {{ja}} and {{jb}}, which differ. Both jump.",
+        "keep": "Jumps of {{jump}} from {{a}} and {{b}} meet at {{ja}}, maybe above the LCA. Stay.",
+        "found": "{{a}} and {{b}} are just below the meeting point, so their parent {{x}} is the LCA."
+      },
+      "summary": "The LCA of {{u}} and {{v}} is {{x}}. The path between them has {{edges}} edges."
     }
   },
   "player": {
