@@ -363,7 +363,8 @@
       "sets": "Sets, newest first",
       "tour": "Tour so far, last 50",
       "preorder": "Order so far, last 50",
-      "parts": "Parts to split, by smallest node"
+      "parts": "Parts to split, by smallest node",
+      "base": "Base array so far, last 50"
     },
     "table": {
       "d": "d[]",
@@ -396,7 +397,10 @@
       "size": "size[]",
       "maxPart": "maxPart[]",
       "level": "level[]",
-      "cpar": "centroid above"
+      "cpar": "centroid above",
+      "heavy": "heavy[]",
+      "head": "head[]",
+      "pos": "pos[]"
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
@@ -409,7 +413,8 @@
       "selfLoop": "A self-loop cannot be in a tree.",
       "removed": "Removed: the node it starts from is already in the order.",
       "component": "It leads to another component.",
-      "centroidRemoved": "Cut: one of its ends was chosen as a centroid and removed."
+      "centroidRemoved": "Cut: one of its ends was chosen as a centroid and removed.",
+      "light": "Light edge: the child's subtree is not the largest, so a new chain starts there."
     },
     "bfs": {
       "name": "BFS",
@@ -461,7 +466,8 @@
     },
     "warning": {
       "unweighted": "Unweighted graph: every edge has weight 1.",
-      "disconnected": "The graph is disconnected, so the result is a forest with one tree per part."
+      "disconnected": "The graph is disconnected, so the result is a forest with one tree per part.",
+      "hldQueryNeedsBoth": "A path query needs both u and v, so only the decomposition was run."
     },
     "dijkstra": {
       "name": "Dijkstra",
@@ -681,6 +687,30 @@
         "choose": "No child of {{c}} holds more than half: {{c}} is the centroid, at level {{level}}. Remove it; {{parts}} parts are left."
       },
       "summary": "Every node is a centroid of its part. The centroid tree has depth {{depth}} for {{n}} nodes."
+    },
+    "hld": {
+      "name": "Heavy-light decomposition",
+      "code": {
+        "size": "size[v] ← 1 + sizes of children; heavy[v] ← child with the largest size",
+        "enter": "decompose(v, h): head[v] ← h; pos[v] ← next position",
+        "heavy": "  decompose(heavy[v], h)",
+        "light": "  for each light child c: decompose(c, c)",
+        "query": "query(u, v): while head[u] ≠ head[v]:",
+        "segment": "  x ← the one with the deeper head; take pos[head[x]] .. pos[x]; x ← parent[head[x]]",
+        "last": "  on one chain: take the range between pos[u] and pos[v]"
+      },
+      "step": {
+        "leaf": "{{x}} is a leaf: size 1, no heavy child.",
+        "size": "{{x}} has size {{size}}. Its largest child is {{heavy}}, with {{sub}} nodes: the heavy child.",
+        "root": "Start the first chain at the root {{x}}, at position 0.",
+        "heavy": "{{x}} is the heavy child of {{p}}: it continues the chain of {{top}}, at position {{pos}}.",
+        "light": "{{x}} is a light child of {{p}}: it starts a new chain, at position {{pos}}.",
+        "query": "Query the path from {{u}} to {{v}}, one chain segment at a time.",
+        "segment": "The head {{head}} of {{x}}'s chain is deeper. Take positions {{from}} to {{to}}, then jump to {{up}}, above {{head}}.",
+        "last": "{{a}} and {{b}} are on one chain. Take positions {{from}} to {{to}}; the higher one, {{lca}}, is the LCA."
+      },
+      "summary": "The tree splits into {{chains}} chains. Each chain is a range of the base array.",
+      "summaryQuery": "The tree splits into {{chains}} chains. The path from {{u}} to {{v}} takes {{segments}} segments and passes the LCA {{lca}}."
     }
   },
   "player": {

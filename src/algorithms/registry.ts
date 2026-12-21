@@ -6,6 +6,7 @@ import { diameter } from "./diameter.ts";
 import { eulerTour } from "./euler-tour.ts";
 import { eulerTourN } from "./euler-tour-n.ts";
 import { dijkstra } from "./dijkstra.ts";
+import { hld } from "./hld.ts";
 import { kruskal } from "./kruskal.ts";
 import { lca } from "./lca.ts";
 import { prim } from "./prim.ts";
@@ -28,4 +29,5 @@ export const algorithms: readonly AnyAlgorithm[] = [
   diameter,
   centroid,
   centroidDecomposition,
+  hld,
 ];
