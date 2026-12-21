@@ -54,3 +54,20 @@ export function rootedTree(graph: Graph, root: NodeId): RootedTree {
 
   return { root, parent, parentEdge, children, depth, preorder };
 }
+
+/** Post-order of the same DFS: children in order, each before its parent. */
+export function postorder({ root, children }: RootedTree): NodeId[] {
+  const order: NodeId[] = [];
+  const stack: { readonly v: NodeId; next: number }[] = [{ v: root, next: 0 }];
+  for (let top = stack.at(-1); top !== undefined; top = stack.at(-1)) {
+    const child = children[top.v]?.[top.next];
+    if (child === undefined) {
+      order.push(top.v);
+      stack.pop();
+    } else {
+      top.next++;
+      stack.push({ v: child.to, next: 0 });
+    }
+  }
+  return order;
+}

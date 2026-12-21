@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { rootedTree } from "../../../src/algorithms/rooted-tree.ts";
+import { postorder, rootedTree } from "../../../src/algorithms/rooted-tree.ts";
 import { treeParents } from "../../oracles/tree-parents.ts";
 import { TREE_SHAPES, treeArb } from "../../support/trees.ts";
 import type { Graph, NodeId } from "../../../src/core/graph.ts";
@@ -54,6 +54,26 @@ function check(graph: Graph, root: NodeId): void {
       ({ to }) => place.get(to) ?? -1,
     );
     expect(childPlaces).toEqual([...childPlaces].sort((a, b) => a - b));
+  }
+
+  // Post-order: each subtree is a contiguous range that ends at its root, children in order.
+  const post = postorder(tree);
+  const after = new Map(post.map((v, i) => [v, i]));
+  expect(after.size).toBe(n);
+  for (let v = 0; v < n; v++) {
+    const inside: number[] = [];
+    for (let w = 0; w < n; w++) {
+      let up: NodeId | undefined = w;
+      while (up !== undefined && up !== v) up = oracle.parent[up];
+      if (up === v) inside.push(after.get(w) ?? -1);
+    }
+    const end = after.get(v) ?? -1;
+    expect(Math.max(...inside)).toBe(end);
+    expect(Math.min(...inside)).toBe(end - inside.length + 1);
+    const childEnds = (tree.children[v] ?? []).map(
+      ({ to }) => after.get(to) ?? -1,
+    );
+    expect(childEnds).toEqual([...childEnds].sort((a, b) => a - b));
   }
 }
 
