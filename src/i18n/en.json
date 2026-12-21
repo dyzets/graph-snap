@@ -711,6 +711,33 @@
       },
       "summary": "The tree splits into {{chains}} chains. Each chain is a range of the base array.",
       "summaryQuery": "The tree splits into {{chains}} chains. The path from {{u}} to {{v}} takes {{segments}} segments and passes the LCA {{lca}}."
+    },
+    "bridges": {
+      "name": "Bridges and cut vertices",
+      "code": {
+        "enter": "dfs(u): num[u] ← low[u] ← next time",
+        "edges": "  for each edge u–v not used yet:",
+        "tree": "    if v is new: tree edge; dfs(v)",
+        "back": "    else: back edge; low[u] ← min(low[u], num[v])",
+        "up": "  back in u from child v: low[u] ← min(low[u], low[v])",
+        "bridge": "    if low[v] > num[u]: u–v is a bridge",
+        "cut": "    if low[v] ≥ num[u] and u is not a root: u is a cut vertex",
+        "root": "  a root is a cut vertex when it has two or more children"
+      },
+      "step": {
+        "root": "Start a new DFS at {{u}}, the smallest node not reached yet.",
+        "used": "Edge {{u}} – {{v}} was already used from {{v}}. Skip it.",
+        "tree": "Edge {{u}} – {{v}} leads to a new node: a tree edge. Go to {{v}}.",
+        "back": "Edge {{u}} – {{v}} leads back to {{v}}, entered at {{num}}: a back edge. low[{{u}}] is now {{low}}.",
+        "up": "Back in {{u}} from {{v}}. low[{{v}}] = {{low}} is less than num[{{u}}] = {{num}}: {{v}} reaches above {{u}}.",
+        "bridge": "Back in {{u}} from {{v}}. low[{{v}}] = {{low}} > num[{{u}}] = {{num}}: nothing below {{v}} reaches back, so {{u}} – {{v}} is a bridge.",
+        "cut": "Back in {{u}} from {{v}}. low[{{v}}] = {{low}} ≥ num[{{u}}] = {{num}}: removing {{u}} cuts {{v}} off, so {{u}} is a cut vertex.",
+        "bridgeCut": "Back in {{u}} from {{v}}. low[{{v}}] = {{low}} > num[{{u}}] = {{num}}: {{u}} – {{v}} is a bridge, and {{u}} is a cut vertex.",
+        "rootDone": "The DFS from {{u}} is done. The root has {{children}} children, fewer than two, so it is not a cut vertex.",
+        "rootCut": "The DFS from {{u}} is done. The root has {{children}} children, so removing it splits them: it is a cut vertex.",
+        "upRoot": "Back in the root {{u}} from {{v}}. low[{{v}}] = {{low}} ≥ num[{{u}}] = {{num}}, but a root is a cut vertex only with two or more children."
+      },
+      "summary": "All nodes are done. Bridges: {{bridges}}. Cut vertices: {{cuts}}."
     }
   },
   "player": {

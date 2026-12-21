@@ -1,4 +1,5 @@
 import { bfs } from "./bfs.ts";
+import { bridges } from "./bridges.ts";
 import { centroid } from "./centroid.ts";
 import { centroidDecomposition } from "./centroid-decomposition.ts";
 import { dfs } from "./dfs.ts";
@@ -30,4 +31,5 @@ export const algorithms: readonly AnyAlgorithm[] = [
   centroid,
   centroidDecomposition,
   hld,
+  bridges,
 ];
