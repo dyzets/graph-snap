@@ -359,7 +359,8 @@
       "components": "Components",
       "condensation": "Edges between components",
       "sets": "Sets, newest first",
-      "tour": "Tour so far, last 50"
+      "tour": "Tour so far, last 50",
+      "preorder": "Order so far, last 50"
     },
     "table": {
       "d": "d[]",
@@ -370,7 +371,9 @@
       "num": "num[]",
       "low": "low[]",
       "first": "first[]",
-      "last": "last[]"
+      "last": "last[]",
+      "tin": "tin[]",
+      "tout": "tout[]"
     },
     "reject": {
       "reached": "The node at the other end was already reached.",
@@ -565,6 +568,20 @@
         "up": "{{v}} has no children left. Go back up to {{u}} and append {{u}} again, at place {{at}}."
       },
       "summary": "The tour from {{root}} has {{length}} entries, 2n − 1, and ends at the root."
+    },
+    "eulerTourN": {
+      "name": "Euler tour (n)",
+      "code": {
+        "enter": "dfs(u): tin[u] ← timer; timer += 1; append u",
+        "children": "  for each child v of u: dfs(v)",
+        "leave": "  tout[u] ← timer − 1"
+      },
+      "step": {
+        "start": "Start at the root {{root}}: tin is 0, the first place.",
+        "enter": "Go down from {{u}} to {{v}}. Its place is tin = {{at}}.",
+        "leave": "The subtree of {{v}} is done: it fills places {{tin}} to {{tout}}, so tout = {{tout}}."
+      },
+      "summary": "Every node has its place. The subtree of a node v is exactly places tin[v] to tout[v], {{n}} places from the root {{root}}."
     }
   },
   "player": {
