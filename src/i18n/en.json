@@ -607,7 +607,7 @@
         "leave": "  tout[u] ← timer − 1"
       },
       "step": {
-        "start": "Start at the root {{root}}: tin is 0, the first place.",
+        "start": "Start at the root {{root}}: tin is 1, the first place.",
         "enter": "Go down from {{u}} to {{v}}. Its place is tin = {{at}}.",
         "leave": "The subtree of {{v}} is done: it fills places {{tin}} to {{tout}}, so tout = {{tout}}."
       },
@@ -702,7 +702,7 @@
       "step": {
         "leaf": "{{x}} is a leaf: size 1, no heavy child.",
         "size": "{{x}} has size {{size}}. Its largest child is {{heavy}}, with {{sub}} nodes: the heavy child.",
-        "root": "Start the first chain at the root {{x}}, at position 0.",
+        "root": "Start the first chain at the root {{x}}, at position 1.",
         "heavy": "{{x}} is the heavy child of {{p}}: it continues the chain of {{top}}, at position {{pos}}.",
         "light": "{{x}} is a light child of {{p}}: it starts a new chain, at position {{pos}}.",
         "query": "Query the path from {{u}} to {{v}}, one chain segment at a time.",

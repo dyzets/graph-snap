@@ -82,3 +82,10 @@ describe("heavy-light decomposition", () => {
     expect(run.result.summary.args?.["segments"]).toBe(1);
   });
 });
+
+describe("heavy-light positions", () => {
+  it("count from 1 (D71)", () => {
+    const run = collect(hld.run(graph, { root: 0 }));
+    expect(lastTable(run, "algo.table.pos")).toEqual([1, 6, 2, 3, 5, 4]);
+  });
+});

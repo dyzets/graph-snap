@@ -47,7 +47,8 @@ function* run(graph: Graph): Generator<StepEvent, AlgoResult> {
 
   const num = Array.from({ length: n }, (): number | null => null);
   const low = Array.from({ length: n }, (): number | null => null);
-  let time = 0;
+  /** Times count from 1, as DFS times do (D71, D80). */
+  let time = 1;
   /** An edge counts at its first end only; the other end sees it as used (spec 4.2). */
   const used = new Set<EdgeId>();
   const isBridge = new Set<EdgeId>();

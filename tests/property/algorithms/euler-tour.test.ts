@@ -39,12 +39,13 @@ function check(graph: Graph, root: NodeId): void {
   );
   expect([...crossings.values()].every((count) => count === 2)).toBe(true);
 
-  // first and last are the first and last places, and their ranges give the ancestors.
+  // first and last are the first and last places, from 1 (D71), and their ranges give
+  // the ancestors.
   const first = lastTable(run, "algo.table.first");
   const last = lastTable(run, "algo.table.last");
   for (let v = 0; v < n; v++) {
-    expect(first[v]).toBe(tour.indexOf(v));
-    expect(last[v]).toBe(tour.lastIndexOf(v));
+    expect(first[v]).toBe(tour.indexOf(v) + 1);
+    expect(last[v]).toBe(tour.lastIndexOf(v) + 1);
   }
   for (let a = 0; a < n; a++) {
     for (let b = 0; b < n; b++) {
@@ -58,7 +59,7 @@ function check(graph: Graph, root: NodeId): void {
   // Each node's children come in edge order (spec 4.2).
   for (let v = 0; v < n; v++) {
     const visited = tour.filter(
-      (x, i) => parent[x] === v && tour[i - 1] === v && first[x] === i,
+      (x, i) => parent[x] === v && tour[i - 1] === v && first[x] === i + 1,
     );
     const inEdgeOrder: NodeId[] = [];
     for (const { u, v: w } of graph.edges.values()) {
