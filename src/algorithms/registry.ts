@@ -1,5 +1,6 @@
 import { bfs } from "./bfs.ts";
 import { centroid } from "./centroid.ts";
+import { centroidDecomposition } from "./centroid-decomposition.ts";
 import { dfs } from "./dfs.ts";
 import { diameter } from "./diameter.ts";
 import { eulerTour } from "./euler-tour.ts";
@@ -26,4 +27,5 @@ export const algorithms: readonly AnyAlgorithm[] = [
   lca,
   diameter,
   centroid,
+  centroidDecomposition,
 ];
