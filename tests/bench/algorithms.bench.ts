@@ -11,11 +11,18 @@ const EDGES = Array.from({ length: 1_000 }, (_, i): EdgeSpec => {
   return [u, (u + 1 + 7 * Math.floor(i / N)) % N, i % 97];
 });
 
+/** For algorithms that need a tree (D70): parents spread over the earlier nodes. */
+const TREE_EDGES = Array.from({ length: N - 1 }, (_, i): EdgeSpec => [
+  Math.floor((i + 1) * 0.6),
+  i + 1,
+  i % 97,
+]);
+
 for (const algorithm of algorithms) {
   it(algorithm.id, async ({ bench }) => {
     const graph = buildGraph({
       n: N,
-      edges: EDGES,
+      edges: algorithm.requires.tree === true ? TREE_EDGES : EDGES,
       weighted: true,
       directed: algorithm.requires.directed ?? false,
     });
